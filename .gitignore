@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# GODAS is not redistributed: put pottmp.<year>.nc under data/GODAS_data/ or set GODAS_DIR
+data/GODAS_data/

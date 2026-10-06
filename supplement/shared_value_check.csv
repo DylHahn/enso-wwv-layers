@@ -1,0 +1,223 @@
+check,snippet_in_tex,text_value,supplement_value,tol,status
+Table 4 west V1 swing vs G2(all),True,-0.62,-0.6207,0.005,OK
+Table 4 west V2 swing vs G2(all),True,-0.88,-0.8826,0.005,OK
+Table 4 west D24 swing vs G2(all),True,-22.9,-22.9293,0.05,OK
+Table 4 west D26 swing vs G2(all),True,-13.8,-13.8137,0.05,OK
+Table 4 west thickness La Nina vs G2(all),True,26.6,26.5832,0.05,OK
+Table 4 west thickness El Nino vs G2(all),True,17.5,17.4675,0.05,OK
+Table 4 west V1 swing vs Table S3 (complete seasons; stated tolerance),True,-0.62,-0.6493,0.035,OK
+Table 4 west V2 swing vs Table S3 (complete seasons; stated tolerance),True,-0.88,-0.8796,0.035,OK
+Table 4 west D24 swing vs Table S3 (complete seasons; stated tolerance),True,-22.9,-23.2832,0.55,OK
+Table 4 west D26 swing vs Table S3 (complete seasons; stated tolerance),True,-13.8,-14.3408,0.55,OK
+Table 4 central V1 swing vs G2(all),True,3.67,3.6728,0.005,OK
+Table 4 central V2 swing vs G2(all),True,-1.67,-1.6684,0.005,OK
+Table 4 central D24 swing vs G2(all),True,38.4,38.445,0.05,OK
+Table 4 central D26 swing vs G2(all),True,82.9,82.9091,0.05,OK
+Table 4 central thickness La Nina vs G2(all),True,65.9,65.8587,0.05,OK
+Table 4 central thickness El Nino vs G2(all),True,21.4,21.3946,0.05,OK
+Table 4 central V1 swing vs Table S3 (complete seasons; stated tolerance),True,3.67,3.6552,0.035,OK
+Table 4 central V2 swing vs Table S3 (complete seasons; stated tolerance),True,-1.67,-1.6678,0.035,OK
+Table 4 central D24 swing vs Table S3 (complete seasons; stated tolerance),True,38.4,37.9539,0.55,OK
+Table 4 central D26 swing vs Table S3 (complete seasons; stated tolerance),True,82.9,82.3564,0.55,OK
+Table 4 east V1 swing vs G2(all),True,1.07,1.0719,0.005,OK
+Table 4 east V2 swing vs G2(all),True,0.59,0.5923,0.005,OK
+Table 4 east D24 swing vs G2(all),True,39.9,39.8971,0.05,OK
+Table 4 east D26 swing vs G2(all),True,8.2,8.1893,0.05,OK
+Table 4 east thickness La Nina vs G2(all),True,2.9,2.8808,0.05,OK
+Table 4 east thickness El Nino vs G2(all),True,34.6,34.5886,0.05,OK
+Table 4 east V1 swing vs Table S3 (complete seasons; stated tolerance),True,1.07,1.0855,0.035,OK
+Table 4 east V2 swing vs Table S3 (complete seasons; stated tolerance),True,0.59,0.5824,0.035,OK
+Table 4 east D24 swing vs Table S3 (complete seasons; stated tolerance),True,39.9,39.5454,0.55,OK
+Table 4 east D26 swing vs Table S3 (complete seasons; stated tolerance),True,8.2,8.3384,0.55,OK
+central D26 swing interpolated (H) = 82.9,True,82.9,82.9091,0.05,OK
+central D26 swing lowest placement = 78.2,True,78.2,78.25,0.05,OK
+central D26 swing highest placement = 88.0,True,88.0,88.0,0.05,OK
+central thickness change lowest = -49.5,True,-49.5,-49.5,0.05,OK
+central thickness change highest = -39.8,True,-39.8,-39.75,0.05,OK
+decomposition basin outcropping (surface < 26 C) dV,True,-2.33,-2.3329,0.005,OK
+decomposition basin below a warm surface (>= 26 C) dV,True,0.37,0.3742,0.005,OK
+decomposition basin total V2 (sum of both parts) dV,True,-1.96,-1.9587,0.005,OK
+decomposition basin total V2 (sum of both parts) area_term,True,-1.07,-1.0704,0.005,OK
+decomposition basin total V2 (sum of both parts) thickness_term,True,-0.42,-0.4231,0.005,OK
+decomposition basin total V2 (sum of both parts) cross_term,True,-0.47,-0.4652,0.005,OK
+decomposition central total V2 (sum of both parts) cross_term,True,-1.22,-1.2161,0.005,OK
+decomposition east total V2 (sum of both parts) thickness_term,True,0.97,0.9724,0.005,OK
+decomposition area share 55%,True,55.0,54.6493,0.5,OK
+Table 5 V2 outcropping La Nina,True,3.57,3.5675,0.005,OK
+Table 5 V2 outcropping El Nino,True,1.23,1.2346,0.005,OK
+Table 5 V2 below warm La Nina,True,1.72,1.718,0.005,OK
+Table 5 V2 below warm El Nino,True,2.09,2.0922,0.005,OK
+Table 5 surface<26 central La Nina,True,0.8,0.7984,0.005,OK
+Table 5 surface<26 central El Nino,True,0.1,0.096,0.005,OK
+Table 5 surface<26 east La Nina,True,0.84,0.8385,0.005,OK
+Table 5 surface<26 east El Nino,True,0.49,0.4893,0.005,OK
+Table 3 box 0-50 m w_SST,True,0.752,0.7525,0.0006,OK
+Table 3 box 0-50 m w_feature,True,0.753,0.7533,0.0006,OK
+Table 3 box 0-50 m seeds,True,1.0,1.0,0.005,OK
+Table 3 box 0-50 m r,True,0.99,0.987,0.006,OK
+Table 3 box 50-150 m w_SST,True,0.816,0.8163,0.0006,OK
+Table 3 box 50-150 m w_feature,True,0.684,0.6838,0.0006,OK
+Table 3 box 50-150 m seeds,True,1.0,1.0,0.005,OK
+Table 3 box 50-150 m r,True,0.91,0.9086,0.006,OK
+Table 3 west 0-50 m w_SST,True,0.662,0.6617,0.0006,OK
+Table 3 west 0-50 m w_feature,True,0.794,0.7936,0.0006,OK
+Table 3 west 0-50 m seeds,True,1.0,1.0,0.005,OK
+Table 3 west 0-50 m r,True,0.88,0.8785,0.006,OK
+Table 3 west 50-150 m w_SST,True,0.802,0.8019,0.0006,OK
+Table 3 west 50-150 m w_feature,True,-0.402,-0.4017,0.0006,OK
+Table 3 west 50-150 m seeds,True,0.0,0.0,0.005,OK
+Table 3 west 50-150 m r,True,-0.26,-0.2576,0.006,OK
+Table 3 central 0-50 m w_SST,True,0.784,0.7844,0.0006,OK
+Table 3 central 0-50 m w_feature,True,0.8,0.8002,0.0006,OK
+Table 3 central 0-50 m seeds,True,1.0,1.0,0.005,OK
+Table 3 central 0-50 m r,True,0.98,0.9777,0.006,OK
+Table 3 central 50-150 m w_SST,True,0.849,0.8491,0.0006,OK
+Table 3 central 50-150 m w_feature,True,0.68,0.6801,0.0006,OK
+Table 3 central 50-150 m seeds,True,1.0,1.0,0.005,OK
+Table 3 central 50-150 m r,True,0.9,0.8995,0.006,OK
+Table 3 east 0-50 m w_SST,True,0.669,0.669,0.0006,OK
+Table 3 east 0-50 m w_feature,True,0.851,0.8509,0.0006,OK
+Table 3 east 0-50 m seeds,True,1.0,1.0,0.005,OK
+Table 3 east 0-50 m r,True,0.96,0.9589,0.006,OK
+Table 3 east 50-150 m w_SST,True,0.532,0.5318,0.0006,OK
+Table 3 east 50-150 m w_feature,True,0.496,0.4961,0.0006,OK
+Table 3 east 50-150 m seeds,True,1.0,1.0,0.005,OK
+Table 3 east 50-150 m r,True,0.85,0.8455,0.006,OK
+fixed-depth positive cases west 0-50 m,True,11.0,11.0,0.0,OK
+fixed-depth positive cases west 50-150 m,True,1.0,1.0,0.0,OK
+fixed-depth positive cases box 0-50 m,True,12.0,12.0,0.0,OK
+fixed-depth positive cases central 50-150 m,True,12.0,12.0,0.0,OK
+fixed-depth positive cases east 50-150 m,True,12.0,12.0,0.0,OK
+Table 1 row December First (regenerated from F),True,,,0.0,OK
+Table 1 row December Second (regenerated from F),True,,,0.0,OK
+Table 1 row January First (regenerated from F),True,,,0.0,OK
+Table 1 row January Second (regenerated from F),True,,,0.0,OK
+Table 1 row February First (regenerated from F),True,,,0.0,OK
+Table 1 row February Second (regenerated from F),True,,,0.0,OK
+widest theta range over all 24 cases = 38 deg,True,38.0,38.2215,0.5,OK
+median theta range = 3 deg,True,3.0,3.2405,0.5,OK
+min cosine normal vs centroid direction >= 0.90,True,0.9,0.899,0.005,OK
+median cosine = 0.99,True,0.99,0.9933,0.005,OK
+"r(SST,V2) minimum (most negative) -0.93",True,-0.93,-0.926,0.005,OK
+"r(SST,V2) maximum -0.49",True,-0.49,-0.4898,0.005,OK
+"r(V1,V2) mean about -0.8",True,-0.8,-0.7885,0.02,OK
+threshold 26/27: V1 all 1.0,True,1.0,1.0,0.0,OK
+threshold 26/27: V2 all 0.0,True,0.0,0.0,0.0,OK
+threshold 25: only Nino3 Feb V1 below 1,True,1.0,1.0,0.0,OK
+"strongest removed, V2: exceptions count = 1 (10 seeds)",True,1.0,1.0,0.0,OK
+Nino1+2 Feb V2 expected sign in 32% of 50 seeds,True,32.0,32.0,0.5,OK
+G3 (ii) cases holding in all 50 seeds = 23,True,23.0,23.0,0.0,OK
+period split 1980-1999: 24 of 24,True,24.0,24.0,0.0,OK
+period split 2000-2023: 24 of 24,True,24.0,24.0,0.0,OK
+1980-1999 El Nino seasons = 7,True,7.0,7.0,0.0,OK
+1980-1999 La Nina = 5,True,5.0,5.0,0.0,OK
+2000-2023 El Nino seasons = 9,True,9.0,9.0,0.0,OK
+2000-2023 La Nina = 11,True,11.0,11.0,0.0,OK
+complete El Nino seasons = 14,True,14.0,14.0,0.0,OK
+period 1980-1999 central_thick_change,True,-38.0,-38.0906,0.5,OK
+period 2000-2023 central_thick_change,True,-45.0,-44.5841,0.5,OK
+period 1980-1999 central_D26_swing,True,84.0,83.8244,0.5,OK
+period 2000-2023 central_D26_swing,True,80.0,80.4561,0.5,OK
+period 1980-1999 central_D24_swing,True,46.0,45.7338,0.5,OK
+period 2000-2023 central_D24_swing,True,36.0,35.872,0.5,OK
+period 1980-1999 central_V2_swing,True,-1.79,-1.7922,0.005,OK
+period 2000-2023 central_V2_swing,True,-1.56,-1.5629,0.005,OK
+period 1980-1999 central_V2out_swing,True,-2.19,-2.1878,0.005,OK
+period 2000-2023 central_V2out_swing,True,-1.95,-1.946,0.005,OK
+period 1980-1999 central_V2sub_swing,True,0.4,0.3956,0.005,OK
+period 2000-2023 central_V2sub_swing,True,0.38,0.3831,0.005,OK
+period 1980-1999 central_surfcool_frac_La,True,0.85,0.8454,0.005,OK
+period 2000-2023 central_surfcool_frac_La,True,0.78,0.7771,0.005,OK
+period 1980-1999 central_surfcool_frac_El,True,0.07,0.0675,0.005,OK
+period 2000-2023 central_surfcool_frac_El,True,0.12,0.1187,0.005,OK
+ARI gain Nino 1+2,True,0.22,0.2193,0.005,OK
+ARI gain Nino 1+2 lower,True,0.08,0.0811,0.005,OK
+ARI gain Nino 1+2 upper,True,0.42,0.4165,0.005,OK
+ARI gain Nino 3,True,0.17,0.1748,0.005,OK
+ARI gain Nino 3 lower,True,-0.05,-0.0532,0.005,OK
+ARI gain Nino 3 upper,True,0.27,0.2737,0.005,OK
+ARI gain Nino 3.4,True,-0.1,-0.0959,0.005,OK
+ARI gain Nino 3.4 lower,True,-0.27,-0.2671,0.005,OK
+ARI gain Nino 3.4 upper,True,0.13,0.1307,0.005,OK
+ARI gain Nino 4,True,-0.06,-0.0557,0.005,OK
+ARI gain Nino 4 lower,True,-0.19,-0.1906,0.005,OK
+ARI gain Nino 4 upper,True,0.08,0.0829,0.005,OK
+volume-only minus SST-only Nino 1+2,True,0.22,0.2237,0.005,OK
+  lower,True,0.15,0.1467,0.005,OK
+  upper,True,0.49,0.4926,0.005,OK
+volume-only minus SST-only Nino 3,True,0.08,0.0787,0.005,OK
+  lower,True,-0.07,-0.0655,0.005,OK
+  upper,True,0.3,0.296,0.005,OK
+volume-only minus SST-only Nino 3.4,True,-0.19,-0.189,0.005,OK
+  lower,True,-0.35,-0.3474,0.005,OK
+  upper,True,0.1,0.0955,0.005,OK
+volume-only minus SST-only Nino 4,True,-0.15,-0.1549,0.005,OK
+  lower,True,-0.28,-0.2776,0.005,OK
+  upper,True,0.09,0.0914,0.005,OK
+shared-season Nino 1+2 lower +0.12,True,0.12,0.1178,0.005,OK
+shared-season Nino 1+2 upper +0.49,True,0.49,0.4945,0.005,OK
+Nino3.4 Dec SST-only ARI = 1.0,True,1.0,1.0,0.005,OK
+... lower bound 0.45,True,0.45,0.4516,0.005,OK
+volume-only ARI December,True,0.36,0.3639,0.005,OK
+volume-only ARI January,True,0.5,0.5023,0.005,OK
+volume-only ARI February,True,0.45,0.4455,0.005,OK
+best lead r V24_box150,True,0.71,0.7088,0.005,OK
+best lead r V20_box150,True,0.66,0.6632,0.005,OK
+best lead r V24_box120,True,0.54,0.5403,0.005,OK
+best lead r V20_box120,True,0.52,0.5242,0.005,OK
+headline difference pair-intact 12 lower,True,0.119,0.1193,0.0006,OK
+headline difference pair-intact 12 upper,True,0.274,0.2744,0.0006,OK
+headline difference pair-intact 24 lower,True,0.122,0.1224,0.0006,OK
+headline difference pair-intact 24 upper,True,0.267,0.2668,0.0006,OK
+box/threshold V24_box150 - V24_box120,True,0.17,0.1685,0.005,OK
+  lower,True,0.12,0.1154,0.005,OK
+  upper,True,0.25,0.2489,0.005,OK
+box/threshold V20_box150 - V20_box120,True,0.14,0.139,0.005,OK
+  lower,True,0.09,0.0852,0.005,OK
+  upper,True,0.23,0.2339,0.005,OK
+box/threshold V24_box120 - V20_box120,True,0.02,0.0161,0.005,OK
+  lower,True,-0.03,-0.0331,0.005,OK
+  upper,True,0.05,0.0549,0.005,OK
+box/threshold V24_box150 - V20_box150,True,0.05,0.0456,0.005,OK
+  lower,True,0.01,0.0115,0.005,OK
+  upper,True,0.07,0.0695,0.005,OK
+"V1 best r 1-month lead (0.82, lag +1)",True,0.82,0.8242,0.005,OK
+Table 6 ARI SST only Nino1+2,True,0.21,0.2135,0.0051,OK
+Table 6 ARI SST only Nino3,True,0.36,0.3585,0.0051,OK
+Table 6 ARI SST only Nino3.4,True,0.63,0.6262,0.0051,OK
+Table 6 ARI SST only Nino4,True,0.59,0.5921,0.0051,OK
+Table 6 ARI SST only all,True,0.45,0.4476,0.0051,OK
+"Table 6 ARI SST, V1 Nino1+2",True,0.43,0.4328,0.0051,OK
+"Table 6 ARI SST, V1 Nino3",True,0.53,0.5333,0.0051,OK
+"Table 6 ARI SST, V1 Nino3.4",True,0.53,0.5303,0.0051,OK
+"Table 6 ARI SST, V1 Nino4",True,0.54,0.5364,0.0051,OK
+"Table 6 ARI SST, V1 all",True,0.51,0.5082,0.0051,OK
+"Table 6 ARI SST, V2 Nino1+2",True,0.41,0.4078,0.0051,OK
+"Table 6 ARI SST, V2 Nino3",True,0.36,0.3566,0.0051,OK
+"Table 6 ARI SST, V2 Nino3.4",True,0.43,0.4263,0.0051,OK
+"Table 6 ARI SST, V2 Nino4",True,0.49,0.4906,0.0051,OK
+"Table 6 ARI SST, V2 all",True,0.42,0.4203,0.0051,OK
+"Table 6 ARI V1, V2 (no SST) Nino1+2",True,0.44,0.4372,0.0051,OK
+"Table 6 ARI V1, V2 (no SST) Nino3",True,0.44,0.4372,0.0051,OK
+"Table 6 ARI V1, V2 (no SST) Nino3.4",True,0.44,0.4372,0.0051,OK
+"Table 6 ARI V1, V2 (no SST) Nino4",True,0.44,0.4372,0.0051,OK
+"Table 6 ARI V1, V2 (no SST) all",True,0.44,0.4372,0.0051,OK
+"Table 6 ARI SST, V1, V2 Nino1+2",True,0.45,0.4539,0.0051,OK
+"Table 6 ARI SST, V1, V2 Nino3",True,0.43,0.4284,0.0051,OK
+"Table 6 ARI SST, V1, V2 Nino3.4",True,0.67,0.6714,0.0051,OK
+"Table 6 ARI SST, V1, V2 Nino4",True,0.59,0.5882,0.0051,OK
+"Table 6 ARI SST, V1, V2 all",True,0.54,0.5355,0.0051,OK
+silhouette SST only 0.59,True,0.59,0.586,0.005,OK
+silhouette min 0.43,True,0.43,0.4288,0.005,OK
+silhouette other max 0.49,True,0.49,0.493,0.005,OK
+Sec 3.4 baseline Nino1+2 gain,True,0.04,0.0413,0.0051,OK
+Sec 3.4   lower,True,-0.05,-0.0543,0.0051,OK
+Sec 3.4   upper,True,0.27,0.272,0.0051,OK
+Sec 3.4   shared lower,True,-0.06,-0.0613,0.0051,OK
+Sec 3.4   shared upper,True,0.31,0.3109,0.0051,OK
+Sec 3.4 baseline Nino3 gain,True,0.0,-0.0003,0.0051,OK
+Sec 3.4   lower,True,-0.11,-0.1108,0.0051,OK
+Sec 3.4   upper,True,0.24,0.2366,0.0051,OK
+Sec 3.4 baseline Nino4 gain,True,-0.08,-0.0782,0.0051,OK
+Sec 3.4   lower,True,-0.19,-0.1873,0.0051,OK
+Sec 3.4   upper,True,0.11,0.1131,0.0051,OK

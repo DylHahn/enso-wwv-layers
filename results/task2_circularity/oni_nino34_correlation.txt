@@ -1,0 +1,1 @@
+Correlation between ONI (DJF) and DJF-mean Nino3.4 SST anomaly, 1980-2023: r = 0.9922

@@ -1,0 +1,12 @@
+El Nino - La Nina composite swings (DJF months, 1980-2023):
+  V1 (>=26C):        +4.124e+14 m^3
+  V2 (24-26C):       -1.959e+14 m^3
+  V_total (>=24C):   +2.165e+14 m^3  (52.5% of |V1 swing| survives)
+  V20 (conventional WWV-style, >=20C): +1.071e+14 m^3  (26.0% of |V1 swing| survives)
+
+Category means:
+                    V1            V2     V_total24           V20
+category                                                        
+El Nino   1.286454e+15  3.326896e+14  1.619143e+15  1.996459e+15
+La Nina   8.740597e+14  5.285549e+14  1.402615e+15  1.889368e+15
+Neutral   1.123785e+15  4.501165e+14  1.573901e+15  2.010366e+15

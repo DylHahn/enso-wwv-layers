@@ -1,0 +1,49 @@
+test,region,month,layer,n,frac_wvol_positive
+without strong El Nino,Nino1+2,Dec,V1,41,1.0
+without strong El Nino,Nino1+2,Dec,V2,41,0.0
+without strong El Nino,Nino1+2,Jan,V1,41,1.0
+without strong El Nino,Nino1+2,Jan,V2,41,0.0
+without strong El Nino,Nino1+2,Feb,V1,41,1.0
+without strong El Nino,Nino1+2,Feb,V2,41,0.8
+without strong El Nino,Nino3,Dec,V1,41,1.0
+without strong El Nino,Nino3,Dec,V2,41,0.0
+without strong El Nino,Nino3,Jan,V1,41,1.0
+without strong El Nino,Nino3,Jan,V2,41,0.0
+without strong El Nino,Nino3,Feb,V1,41,1.0
+without strong El Nino,Nino3,Feb,V2,41,0.0
+without strong El Nino,Nino3.4,Dec,V1,41,1.0
+without strong El Nino,Nino3.4,Dec,V2,41,0.0
+without strong El Nino,Nino3.4,Jan,V1,41,1.0
+without strong El Nino,Nino3.4,Jan,V2,41,0.0
+without strong El Nino,Nino3.4,Feb,V1,41,1.0
+without strong El Nino,Nino3.4,Feb,V2,41,0.0
+without strong El Nino,Nino4,Dec,V1,41,1.0
+without strong El Nino,Nino4,Dec,V2,41,0.0
+without strong El Nino,Nino4,Jan,V1,41,1.0
+without strong El Nino,Nino4,Jan,V2,41,0.0
+without strong El Nino,Nino4,Feb,V1,41,1.0
+without strong El Nino,Nino4,Feb,V2,41,0.0
+detrended,Nino1+2,Dec,V1,44,1.0
+detrended,Nino1+2,Dec,V2,44,0.0
+detrended,Nino1+2,Jan,V1,44,1.0
+detrended,Nino1+2,Jan,V2,44,0.0
+detrended,Nino1+2,Feb,V1,44,1.0
+detrended,Nino1+2,Feb,V2,44,0.0
+detrended,Nino3,Dec,V1,44,1.0
+detrended,Nino3,Dec,V2,44,0.0
+detrended,Nino3,Jan,V1,44,1.0
+detrended,Nino3,Jan,V2,44,0.0
+detrended,Nino3,Feb,V1,44,1.0
+detrended,Nino3,Feb,V2,44,0.0
+detrended,Nino3.4,Dec,V1,44,1.0
+detrended,Nino3.4,Dec,V2,44,0.0
+detrended,Nino3.4,Jan,V1,44,1.0
+detrended,Nino3.4,Jan,V2,44,0.0
+detrended,Nino3.4,Feb,V1,44,1.0
+detrended,Nino3.4,Feb,V2,44,0.0
+detrended,Nino4,Dec,V1,44,1.0
+detrended,Nino4,Dec,V2,44,0.0
+detrended,Nino4,Jan,V1,44,1.0
+detrended,Nino4,Jan,V2,44,0.0
+detrended,Nino4,Feb,V1,44,1.0
+detrended,Nino4,Feb,V2,44,0.0

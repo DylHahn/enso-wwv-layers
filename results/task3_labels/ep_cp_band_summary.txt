@@ -1,0 +1,24 @@
+V2 swing relative to La Nina baseline, by band:
+El Nino (all)                                    (n=16): west=-8.833e+13 central=-1.685e+14 east=+5.904e+13
+El Nino - EP                                     (n=7): west=-8.530e+13 central=-2.057e+14 east=+5.033e+13
+El Nino - CP (sign-only, incl. 2002/2009)        (n=9): west=-9.068e+13 central=-1.395e+14 east=+6.581e+13
+El Nino - CP (2002/2009 excluded, sensitivity)   (n=7): west=-9.150e+13 central=-1.245e+14 east=+5.973e+13
+
+El Nino years by group:
+ jf_year  dec_year category ep_cp
+    1980      1979  El Nino    CP
+    1983      1982  El Nino    EP
+    1987      1986  El Nino    EP
+    1988      1987  El Nino    CP
+    1992      1991  El Nino    EP
+    1995      1994  El Nino    CP
+    1998      1997  El Nino    EP
+    2003      2002  El Nino    CP
+    2005      2004  El Nino    CP
+    2007      2006  El Nino    EP
+    2010      2009  El Nino    CP
+    2015      2014  El Nino    CP
+    2016      2015  El Nino    EP
+    2019      2018  El Nino    CP
+    2020      2019  El Nino    CP
+    2024      2023  El Nino    EP

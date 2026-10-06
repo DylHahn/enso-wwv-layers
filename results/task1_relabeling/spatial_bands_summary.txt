@@ -1,0 +1,6 @@
+El Nino - La Nina DJF composite swings by longitude band:
+  west    : V1 swing = -6.207e+13   V2 swing = -8.826e+13
+  central : V1 swing = +3.673e+14   V2 swing = -1.668e+14
+  east    : V1 swing = +1.072e+14   V2 swing = +5.923e+13
+
+Band contributing most to the V2 decrease: 'central' (V2 swing = -1.668e+14)

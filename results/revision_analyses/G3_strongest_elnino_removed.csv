@@ -1,0 +1,73 @@
+test,region,month,layer,variant,n,frac_expected_10seeds,frac_expected_50seeds,median_w_vol
+G3 strongest El Nino removed,Nino1+2,December,V1,(i) all years,44,1.0,1.0,0.7931906136159417
+G3 strongest El Nino removed,Nino1+2,December,V2,(i) all years,44,1.0,1.0,-0.5529192529193612
+G3 strongest El Nino removed,Nino1+2,December,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,1.2949049686052738
+G3 strongest El Nino removed,Nino1+2,December,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-1.4069470384992888
+G3 strongest El Nino removed,Nino1+2,December,V1,(iii) also without 2023/24,40,1.0,1.0,1.2560549453544299
+G3 strongest El Nino removed,Nino1+2,December,V2,(iii) also without 2023/24,40,1.0,1.0,-1.25603395572059
+G3 strongest El Nino removed,Nino1+2,January,V1,(i) all years,44,1.0,1.0,0.5051487338299678
+G3 strongest El Nino removed,Nino1+2,January,V2,(i) all years,44,1.0,1.0,-0.389521887076844
+G3 strongest El Nino removed,Nino1+2,January,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,1.09342264285229
+G3 strongest El Nino removed,Nino1+2,January,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.5302278362920011
+G3 strongest El Nino removed,Nino1+2,January,V1,(iii) also without 2023/24,41,1.0,1.0,1.09342264285229
+G3 strongest El Nino removed,Nino1+2,January,V2,(iii) also without 2023/24,41,1.0,1.0,-0.5302278362920011
+G3 strongest El Nino removed,Nino1+2,February,V1,(i) all years,44,1.0,1.0,1.6364150211074688
+G3 strongest El Nino removed,Nino1+2,February,V2,(i) all years,44,1.0,1.0,-1.3397996959965053
+G3 strongest El Nino removed,Nino1+2,February,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.5201583033797066
+G3 strongest El Nino removed,Nino1+2,February,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,0.2,0.32,0.9249085065218529
+G3 strongest El Nino removed,Nino1+2,February,V1,(iii) also without 2023/24,41,1.0,1.0,0.5201583033797066
+G3 strongest El Nino removed,Nino1+2,February,V2,(iii) also without 2023/24,41,0.2,0.32,0.9249085065218529
+G3 strongest El Nino removed,Nino3,December,V1,(i) all years,44,1.0,1.0,0.8106844636969547
+G3 strongest El Nino removed,Nino3,December,V2,(i) all years,44,1.0,1.0,-0.3936245120510268
+G3 strongest El Nino removed,Nino3,December,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.5912391460186843
+G3 strongest El Nino removed,Nino3,December,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-1.1561929443748393
+G3 strongest El Nino removed,Nino3,December,V1,(iii) also without 2023/24,40,1.0,1.0,0.8447755523565387
+G3 strongest El Nino removed,Nino3,December,V2,(iii) also without 2023/24,40,1.0,1.0,-1.0842693160992778
+G3 strongest El Nino removed,Nino3,January,V1,(i) all years,44,1.0,1.0,0.7223802320098098
+G3 strongest El Nino removed,Nino3,January,V2,(i) all years,44,1.0,1.0,-0.37796492383298225
+G3 strongest El Nino removed,Nino3,January,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.7568963543800054
+G3 strongest El Nino removed,Nino3,January,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.8752453426780177
+G3 strongest El Nino removed,Nino3,January,V1,(iii) also without 2023/24,41,1.0,1.0,0.7568963543800054
+G3 strongest El Nino removed,Nino3,January,V2,(iii) also without 2023/24,41,1.0,1.0,-0.8752453426780177
+G3 strongest El Nino removed,Nino3,February,V1,(i) all years,44,1.0,1.0,0.741918228042714
+G3 strongest El Nino removed,Nino3,February,V2,(i) all years,44,1.0,1.0,-0.7352935778469837
+G3 strongest El Nino removed,Nino3,February,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.630798380318878
+G3 strongest El Nino removed,Nino3,February,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.6035443924036956
+G3 strongest El Nino removed,Nino3,February,V1,(iii) also without 2023/24,41,1.0,1.0,0.630798380318878
+G3 strongest El Nino removed,Nino3,February,V2,(iii) also without 2023/24,41,1.0,1.0,-0.6035443924036956
+G3 strongest El Nino removed,Nino3.4,December,V1,(i) all years,44,1.0,1.0,0.7107900399203275
+G3 strongest El Nino removed,Nino3.4,December,V2,(i) all years,44,1.0,1.0,-0.5484672739249871
+G3 strongest El Nino removed,Nino3.4,December,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.796961138308678
+G3 strongest El Nino removed,Nino3.4,December,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.7929782422839143
+G3 strongest El Nino removed,Nino3.4,December,V1,(iii) also without 2023/24,40,1.0,1.0,0.7665754529598537
+G3 strongest El Nino removed,Nino3.4,December,V2,(iii) also without 2023/24,40,1.0,1.0,-0.7067004950386406
+G3 strongest El Nino removed,Nino3.4,January,V1,(i) all years,44,1.0,1.0,0.7859244017506344
+G3 strongest El Nino removed,Nino3.4,January,V2,(i) all years,44,1.0,1.0,-0.5545257713236318
+G3 strongest El Nino removed,Nino3.4,January,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.7131670694277291
+G3 strongest El Nino removed,Nino3.4,January,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.7351497871957277
+G3 strongest El Nino removed,Nino3.4,January,V1,(iii) also without 2023/24,41,1.0,1.0,0.7131670694277291
+G3 strongest El Nino removed,Nino3.4,January,V2,(iii) also without 2023/24,41,1.0,1.0,-0.7351497871957277
+G3 strongest El Nino removed,Nino3.4,February,V1,(i) all years,44,1.0,1.0,0.7883450083831637
+G3 strongest El Nino removed,Nino3.4,February,V2,(i) all years,44,1.0,1.0,-0.7418449587060135
+G3 strongest El Nino removed,Nino3.4,February,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.8240633831029802
+G3 strongest El Nino removed,Nino3.4,February,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.8138139305158558
+G3 strongest El Nino removed,Nino3.4,February,V1,(iii) also without 2023/24,41,1.0,1.0,0.8240633831029802
+G3 strongest El Nino removed,Nino3.4,February,V2,(iii) also without 2023/24,41,1.0,1.0,-0.8138139305158558
+G3 strongest El Nino removed,Nino4,December,V1,(i) all years,44,1.0,1.0,0.6185015247683656
+G3 strongest El Nino removed,Nino4,December,V2,(i) all years,44,1.0,1.0,-0.7624791925505155
+G3 strongest El Nino removed,Nino4,December,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.5871031937357609
+G3 strongest El Nino removed,Nino4,December,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.8428311766623523
+G3 strongest El Nino removed,Nino4,December,V1,(iii) also without 2023/24,40,1.0,1.0,0.5705091157187662
+G3 strongest El Nino removed,Nino4,December,V2,(iii) also without 2023/24,40,1.0,1.0,-0.8148058672591898
+G3 strongest El Nino removed,Nino4,January,V1,(i) all years,44,1.0,1.0,0.6771830759486852
+G3 strongest El Nino removed,Nino4,January,V2,(i) all years,44,1.0,1.0,-0.6526183051337112
+G3 strongest El Nino removed,Nino4,January,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.6589209639432356
+G3 strongest El Nino removed,Nino4,January,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.977505480222294
+G3 strongest El Nino removed,Nino4,January,V1,(iii) also without 2023/24,41,1.0,1.0,0.6589209639432356
+G3 strongest El Nino removed,Nino4,January,V2,(iii) also without 2023/24,41,1.0,1.0,-0.977505480222294
+G3 strongest El Nino removed,Nino4,February,V1,(i) all years,44,1.0,1.0,0.7218322413084298
+G3 strongest El Nino removed,Nino4,February,V2,(i) all years,44,1.0,1.0,-0.7441559719658044
+G3 strongest El Nino removed,Nino4,February,V1,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,0.6939159883208437
+G3 strongest El Nino removed,Nino4,February,V2,"(ii) without strongest El Nino (1982,1997,2015)",41,1.0,1.0,-0.7155825677282321
+G3 strongest El Nino removed,Nino4,February,V1,(iii) also without 2023/24,41,1.0,1.0,0.6939159883208437
+G3 strongest El Nino removed,Nino4,February,V2,(iii) also without 2023/24,41,1.0,1.0,-0.7155825677282321

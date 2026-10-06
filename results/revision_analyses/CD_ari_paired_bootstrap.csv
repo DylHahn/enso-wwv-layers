@@ -1,0 +1,73 @@
+analysis,comparison,scheme,month,ARI_first,ARI_second,diff,ci_lo,ci_hi
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",per-month,December,0.4128,0.4128,0.0,-0.1057,0.4876
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",per-month,January,0.4783,0.4248,0.0535,-0.1244,0.3422
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",per-month,February,0.5167,0.4464,0.0704,-0.2112,0.4032
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",per-month,DJF mean,0.4693,0.428,0.0413,-0.0543,0.272
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",shared-season,December,0.4128,0.4128,0.0,-0.1094,0.5173
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",shared-season,January,0.4783,0.4248,0.0535,-0.1256,0.3381
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",shared-season,February,0.5167,0.4464,0.0704,-0.1595,0.3936
+C,"(1+2, 3.4, V1) minus (1+2, 3.4)",shared-season,DJF mean,0.4693,0.428,0.0413,-0.0613,0.3109
+C,"(3, 3.4, V1) minus (3, 3.4)",per-month,December,0.669,0.8691,-0.2001,-0.3011,0.5024
+C,"(3, 3.4, V1) minus (3, 3.4)",per-month,January,0.5456,0.4161,0.1294,-0.1267,0.4681
+C,"(3, 3.4, V1) minus (3, 3.4)",per-month,February,0.5013,0.4315,0.0698,-0.2043,0.31
+C,"(3, 3.4, V1) minus (3, 3.4)",per-month,DJF mean,0.572,0.5723,-0.0003,-0.1108,0.2366
+C,"(3, 3.4, V1) minus (3, 3.4)",shared-season,December,0.669,0.8691,-0.2001,-0.2972,0.5019
+C,"(3, 3.4, V1) minus (3, 3.4)",shared-season,January,0.5456,0.4161,0.1294,-0.1396,0.4506
+C,"(3, 3.4, V1) minus (3, 3.4)",shared-season,February,0.5013,0.4315,0.0698,-0.1935,0.3287
+C,"(3, 3.4, V1) minus (3, 3.4)",shared-season,DJF mean,0.572,0.5723,-0.0003,-0.1238,0.2811
+C,"(4, 3.4, V1) minus (4, 3.4)",per-month,December,0.7524,0.8687,-0.1163,-0.4054,0.2024
+C,"(4, 3.4, V1) minus (4, 3.4)",per-month,January,0.4521,0.4823,-0.0303,-0.2172,0.3353
+C,"(4, 3.4, V1) minus (4, 3.4)",per-month,February,0.5387,0.6268,-0.0881,-0.372,0.1985
+C,"(4, 3.4, V1) minus (4, 3.4)",per-month,DJF mean,0.581,0.6593,-0.0782,-0.1873,0.1131
+C,"(4, 3.4, V1) minus (4, 3.4)",shared-season,December,0.7524,0.8687,-0.1163,-0.4064,0.1922
+C,"(4, 3.4, V1) minus (4, 3.4)",shared-season,January,0.4521,0.4823,-0.0303,-0.2085,0.3134
+C,"(4, 3.4, V1) minus (4, 3.4)",shared-season,February,0.5387,0.6268,-0.0881,-0.385,0.1939
+C,"(4, 3.4, V1) minus (4, 3.4)",shared-season,DJF mean,0.581,0.6593,-0.0782,-0.2007,0.116
+C,"(3.4, V1) minus (3.4)  [existing check]",per-month,December,0.8009,1.0,-0.1991,-0.574,0.1441
+C,"(3.4, V1) minus (3.4)  [existing check]",per-month,January,0.4379,0.4116,0.0263,-0.2589,0.4681
+C,"(3.4, V1) minus (3.4)  [existing check]",per-month,February,0.3521,0.4669,-0.1149,-0.381,0.3363
+C,"(3.4, V1) minus (3.4)  [existing check]",per-month,DJF mean,0.5303,0.6262,-0.0959,-0.2506,0.1524
+C,"(3.4, V1) minus (3.4)  [existing check]",shared-season,December,0.8009,1.0,-0.1991,-0.5696,0.1019
+C,"(3.4, V1) minus (3.4)  [existing check]",shared-season,January,0.4379,0.4116,0.0263,-0.2863,0.4757
+C,"(3.4, V1) minus (3.4)  [existing check]",shared-season,February,0.3521,0.4669,-0.1149,-0.4141,0.3353
+C,"(3.4, V1) minus (3.4)  [existing check]",shared-season,DJF mean,0.5303,0.6262,-0.0959,-0.2816,0.1681
+C,"(1+2, V1) minus (1+2)  [existing check]",per-month,December,0.4067,0.3365,0.0702,-0.0661,0.4917
+C,"(1+2, V1) minus (1+2)  [existing check]",per-month,January,0.4294,0.2979,0.1315,-0.021,0.5018
+C,"(1+2, V1) minus (1+2)  [existing check]",per-month,February,0.4624,0.0062,0.4562,0.0733,0.5702
+C,"(1+2, V1) minus (1+2)  [existing check]",per-month,DJF mean,0.4328,0.2135,0.2193,0.0894,0.3976
+C,"(1+2, V1) minus (1+2)  [existing check]",shared-season,December,0.4067,0.3365,0.0702,-0.0852,0.5254
+C,"(1+2, V1) minus (1+2)  [existing check]",shared-season,January,0.4294,0.2979,0.1315,-0.0155,0.5349
+C,"(1+2, V1) minus (1+2)  [existing check]",shared-season,February,0.4624,0.0062,0.4562,0.0806,0.5951
+C,"(1+2, V1) minus (1+2)  [existing check]",shared-season,DJF mean,0.4328,0.2135,0.2193,0.0779,0.4636
+D,"(V1,V2) minus (Nino 1+2 SST only)",per-month,December,0.3639,0.3365,0.0274,-0.1337,0.44
+D,"(V1,V2) minus (Nino 1+2 SST only)",per-month,January,0.5023,0.2979,0.2044,-0.001,0.6814
+D,"(V1,V2) minus (Nino 1+2 SST only)",per-month,February,0.4455,0.0062,0.4393,0.2078,0.7901
+D,"(V1,V2) minus (Nino 1+2 SST only)",per-month,DJF mean,0.4372,0.2135,0.2237,0.1467,0.4926
+D,"(V1,V2) minus (Nino 1+2 SST only)",shared-season,December,0.3639,0.3365,0.0274,-0.1366,0.4911
+D,"(V1,V2) minus (Nino 1+2 SST only)",shared-season,January,0.5023,0.2979,0.2044,0.0271,0.7061
+D,"(V1,V2) minus (Nino 1+2 SST only)",shared-season,February,0.4455,0.0062,0.4393,0.2099,0.7773
+D,"(V1,V2) minus (Nino 1+2 SST only)",shared-season,DJF mean,0.4372,0.2135,0.2237,0.1178,0.4945
+D,"(V1,V2) minus (Nino 3 SST only)",per-month,December,0.3639,0.4067,-0.0428,-0.3156,0.2597
+D,"(V1,V2) minus (Nino 3 SST only)",per-month,January,0.5023,0.4178,0.0846,-0.1889,0.4335
+D,"(V1,V2) minus (Nino 3 SST only)",per-month,February,0.4455,0.2509,0.1945,-0.0627,0.6433
+D,"(V1,V2) minus (Nino 3 SST only)",per-month,DJF mean,0.4372,0.3585,0.0787,-0.0655,0.296
+D,"(V1,V2) minus (Nino 3 SST only)",shared-season,December,0.3639,0.4067,-0.0428,-0.3506,0.2821
+D,"(V1,V2) minus (Nino 3 SST only)",shared-season,January,0.5023,0.4178,0.0846,-0.1755,0.4333
+D,"(V1,V2) minus (Nino 3 SST only)",shared-season,February,0.4455,0.2509,0.1945,-0.016,0.5836
+D,"(V1,V2) minus (Nino 3 SST only)",shared-season,DJF mean,0.4372,0.3585,0.0787,-0.0923,0.3256
+D,"(V1,V2) minus (Nino 3.4 SST only)",per-month,December,0.3639,1.0,-0.6361,-0.7107,0.0441
+D,"(V1,V2) minus (Nino 3.4 SST only)",per-month,January,0.5023,0.4116,0.0907,-0.3754,0.4081
+D,"(V1,V2) minus (Nino 3.4 SST only)",per-month,February,0.4455,0.4669,-0.0215,-0.3692,0.4167
+D,"(V1,V2) minus (Nino 3.4 SST only)",per-month,DJF mean,0.4372,0.6262,-0.189,-0.3474,0.0955
+D,"(V1,V2) minus (Nino 3.4 SST only)",shared-season,December,0.3639,1.0,-0.6361,-0.725,0.026
+D,"(V1,V2) minus (Nino 3.4 SST only)",shared-season,January,0.5023,0.4116,0.0907,-0.3403,0.3672
+D,"(V1,V2) minus (Nino 3.4 SST only)",shared-season,February,0.4455,0.4669,-0.0215,-0.3511,0.3852
+D,"(V1,V2) minus (Nino 3.4 SST only)",shared-season,DJF mean,0.4372,0.6262,-0.189,-0.3416,0.0819
+D,"(V1,V2) minus (Nino 4 SST only)",per-month,December,0.3639,0.6516,-0.2878,-0.5677,0.1157
+D,"(V1,V2) minus (Nino 4 SST only)",per-month,January,0.5023,0.4981,0.0043,-0.307,0.3672
+D,"(V1,V2) minus (Nino 4 SST only)",per-month,February,0.4455,0.6268,-0.1813,-0.3523,0.2831
+D,"(V1,V2) minus (Nino 4 SST only)",per-month,DJF mean,0.4372,0.5921,-0.1549,-0.2776,0.0914
+D,"(V1,V2) minus (Nino 4 SST only)",shared-season,December,0.3639,0.6516,-0.2878,-0.5711,0.0861
+D,"(V1,V2) minus (Nino 4 SST only)",shared-season,January,0.5023,0.4981,0.0043,-0.3106,0.3724
+D,"(V1,V2) minus (Nino 4 SST only)",shared-season,February,0.4455,0.6268,-0.1813,-0.3858,0.3
+D,"(V1,V2) minus (Nino 4 SST only)",shared-season,DJF mean,0.4372,0.5921,-0.1549,-0.3106,0.1379

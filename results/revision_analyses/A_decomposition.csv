@@ -1,0 +1,97 @@
+band,part,quantity,estimate,ci_lo,ci_hi,share_of_dV
+west,outcropping (surface < 26 C),dV,-0.60350161625,-0.8628544504020834,-0.35531476274062523,1.0
+west,outcropping (surface < 26 C),area_term,-0.60350161625,-0.8628544504020834,-0.35531476274062523,1.0
+west,outcropping (surface < 26 C),thickness_term,0.0,0.0,0.0,-0.0
+west,outcropping (surface < 26 C),cross_term,-0.0,-0.0,0.0,0.0
+west,outcropping (surface < 26 C),A_L,0.4738673056666667,,,
+west,outcropping (surface < 26 C),A_E,0.0,,,
+west,outcropping (surface < 26 C),h_L,127.35666905758681,,,
+west,outcropping (surface < 26 C),h_E,127.35666905758681,,,
+west,outcropping (surface < 26 C),V_L,0.60350161625,,,
+west,outcropping (surface < 26 C),V_E,0.0,,,
+west,below a warm surface (>= 26 C),dV,-0.2790495623333333,-0.35500998245372484,-0.2013298169068677,1.0
+west,below a warm surface (>= 26 C),area_term,0.09972078175105208,0.05556813068106365,0.15465104262226018,-0.3573586746283176
+west,below a warm surface (>= 26 C),thickness_term,-0.3497002404433381,-0.44899852350230973,-0.2536835902027532,1.2531832607772035
+west,below a warm surface (>= 26 C),cross_term,-0.029070103641047382,-0.05397928280912265,-0.013073248011868422,0.10417541385111455
+west,below a warm surface (>= 26 C),A_L,5.700410275,,,
+west,below a warm surface (>= 26 C),A_E,6.1742776,,,
+west,below a warm surface (>= 26 C),h_L,21.04402994045898,,,
+west,below a warm surface (>= 26 C),h_E,14.909379563151917,,,
+west,below a warm surface (>= 26 C),V_L,1.199596045,,,
+west,below a warm surface (>= 26 C),V_E,0.9205464826666667,,,
+west,total V2 (sum of both parts),dV,-0.8825511785833333,-1.188917845293931,-0.5940575899744017,1.0
+west,total V2 (sum of both parts),area_term,-0.503780834498948,-0.7081840545762357,-0.29925236420837725,0.570823366082423
+west,total V2 (sum of both parts),thickness_term,-0.3497002404433381,-0.44899852350230973,-0.2536835902027532,0.39623791676837955
+west,total V2 (sum of both parts),cross_term,-0.029070103641047382,-0.05397928280912265,-0.013073248011868422,0.032938717149197584
+central,outcropping (surface < 26 C),dV,-2.0477497643666664,-2.2929774127280043,-1.8047907646689316,1.0
+central,outcropping (surface < 26 C),area_term,-2.1005606905498833,-2.3189802838376776,-1.892651628450563,1.0257897361788002
+central,outcropping (surface < 26 C),thickness_term,0.43909746115989046,0.044084943909398884,0.814187441979366,-0.21442925732465934
+central,outcropping (surface < 26 C),cross_term,-0.386286534976674,-0.7396945798786299,-0.038822434022955564,0.18863952114585922
+central,outcropping (surface < 26 C),A_L,3.94481710625,,,
+central,outcropping (surface < 26 C),A_E,0.4744492132888889,,,
+central,outcropping (surface < 26 C),h_L,60.52847292675843,,,
+central,outcropping (surface < 26 C),h_E,71.65946960754759,,,
+central,outcropping (surface < 26 C),V_L,2.3877375541666668,,,
+central,outcropping (surface < 26 C),V_E,0.3399877898,,,
+central,below a warm surface (>= 26 C),dV,0.37935549306944444,0.2584194647164314,0.5012429312276008,1.0
+central,below a warm surface (>= 26 C),area_term,1.4469444662849644,1.265832081264688,1.6610012694610479,3.8142177791533607
+central,below a warm surface (>= 26 C),thickness_term,-0.23781315886939597,-0.2938333849028081,-0.18377511395001833,-0.6268873476569433
+central,below a warm surface (>= 26 C),cross_term,-0.8297758143461239,-1.0322244948518433,-0.6483175606892083,-2.187330431496417
+central,below a warm surface (>= 26 C),A_L,0.994604967375,,,
+central,below a warm surface (>= 26 C),A_E,4.464972842222223,,,
+central,below a warm surface (>= 26 C),h_L,41.69426753780862,,,
+central,below a warm surface (>= 26 C),h_E,17.78395473321428,,,
+central,below a warm surface (>= 26 C),V_L,0.4146932560416666,,,
+central,below a warm surface (>= 26 C),V_E,0.7940487491111111,,,
+central,total V2 (sum of both parts),dV,-1.668394271297222,-1.9654374798943515,-1.3776116531311837,1.0
+central,total V2 (sum of both parts),area_term,-0.6536162242649188,-0.8442202400796334,-0.4527948240793992,0.39176364694462446
+central,total V2 (sum of both parts),thickness_term,0.2012843022904945,-0.22514340248254291,0.606160955435911,-0.12064552471400568
+central,total V2 (sum of both parts),cross_term,-1.2160623493227978,-1.6812089836578357,-0.8289800356310263,0.7288818777693813
+east,outcropping (surface < 26 C),dV,0.31834979725555557,0.09222973062365118,0.5218624182154891,1.0
+east,outcropping (surface < 26 C),area_term,-0.2400056718718834,-0.3282435845578215,-0.15628324930831478,-0.7539055276332363
+east,outcropping (surface < 26 C),thickness_term,0.9568288415510326,0.7748850847002724,1.1750019957444098,3.005589605521054
+east,outcropping (surface < 26 C),cross_term,-0.3984733724235938,-0.6247108340805972,-0.2335779822196747,-1.2516840778878178
+east,outcropping (surface < 26 C),A_L,4.094254614583334,,,
+east,outcropping (surface < 26 C),A_E,2.3891937165555555,,,
+east,outcropping (surface < 26 C),h_L,14.076076235722425,,,
+east,outcropping (surface < 26 C),h_E,37.44611380355961,,,
+east,outcropping (surface < 26 C),V_L,0.5763104008333334,,,
+east,outcropping (surface < 26 C),V_E,0.8946601980888889,,,
+east,below a warm surface (>= 26 C),dV,0.27394257359027774,0.16585562998588668,0.39430208651911197,1.0
+east,below a warm surface (>= 26 C),area_term,0.22453595639751897,0.14614043508085217,0.30816622861915327,0.8196460793032712
+east,below a warm surface (>= 26 C),thickness_term,0.015610158498016377,-0.001235218026592107,0.03459302274595533,0.05698332425453414
+east,below a warm surface (>= 26 C),cross_term,0.033796458694742376,-0.0026033121056012365,0.08496423323808955,0.1233705964421947
+east,below a warm surface (>= 26 C),A_L,0.7875461398958333,,,
+east,below a warm surface (>= 26 C),A_E,2.49260702,,,
+east,below a warm surface (>= 26 C),h_L,13.168794089264514,,,
+east,below a warm surface (>= 26 C),h_E,15.150920304762325,,,
+east,below a warm surface (>= 26 C),V_L,0.10371032952083334,,,
+east,below a warm surface (>= 26 C),V_E,0.3776529031111111,,,
+east,total V2 (sum of both parts),dV,0.5922923708458333,0.42113740474621525,0.754728976070022,1.0
+east,total V2 (sum of both parts),area_term,-0.015469715474364432,-0.03568408137588373,0.0014249593198432365,-0.026118377064814523
+east,total V2 (sum of both parts),thickness_term,0.972439000049049,0.7815207787411722,1.1957916809473124,1.6418225996400069
+east,total V2 (sum of both parts),cross_term,-0.36467691372885147,-0.5737391103192381,-0.21793296565757903,-0.6157042225751926
+basin,outcropping (surface < 26 C),dV,-2.332901583361111,-2.7251945409308878,-1.9489065175897935,1.0
+basin,outcropping (surface < 26 C),area_term,-2.367471892462735,-2.766005463468339,-1.9684210304626022,1.0148185887258119
+basin,outcropping (surface < 26 C),thickness_term,0.10276942367439845,-0.1734083936560811,0.4322821393282977,-0.044052189945507324
+basin,outcropping (surface < 26 C),cross_term,-0.06819911457277489,-0.3004065351535183,0.11009887722795363,0.02923360121969548
+basin,outcropping (surface < 26 C),A_L,8.5129390265,,,
+basin,outcropping (surface < 26 C),A_E,2.863642929844444,,,
+basin,outcropping (surface < 26 C),h_L,41.907378405325645,,,
+basin,outcropping (surface < 26 C),h_E,43.1145927804608,,,
+basin,outcropping (surface < 26 C),V_L,3.56754957125,,,
+basin,outcropping (surface < 26 C),V_E,1.234647987888889,,,
+basin,below a warm surface (>= 26 C),dV,0.37424850432638873,0.23043056136804763,0.5231934543946495,1.0
+basin,below a warm surface (>= 26 C),area_term,1.2970810505197903,1.065887223554388,1.5501734083608267,3.4658282812763974
+basin,below a warm surface (>= 26 C),thickness_term,-0.5258320227975498,-0.6250053068548492,-0.4257794705845353,-1.4050344001881767
+basin,below a warm surface (>= 26 C),cross_term,-0.3970005233958516,-0.5415922467139599,-0.2776089035648535,-1.0607938810882207
+basin,below a warm surface (>= 26 C),A_L,7.482561382270833,,,
+basin,below a warm surface (>= 26 C),A_E,13.131857462222223,,,
+basin,below a warm surface (>= 26 C),h_L,22.960047272490474,,,
+basin,below a warm surface (>= 26 C),h_E,15.932613805075757,,,
+basin,below a warm surface (>= 26 C),V_L,1.7179996305625,,,
+basin,below a warm surface (>= 26 C),V_E,2.0922481348888886,,,
+basin,total V2 (sum of both parts),dV,-1.9586530790347223,-2.3049691495693896,-1.6064603265989585,1.0
+basin,total V2 (sum of both parts),area_term,-1.0703908419429446,-1.2674785016763805,-0.878255941432825,0.5464933292170671
+basin,total V2 (sum of both parts),thickness_term,-0.42306259912315136,-0.70781217539874,-0.10424176235480745,0.21599669877814615
+basin,total V2 (sum of both parts),cross_term,-0.4651996379686265,-0.7737017358528986,-0.22454523660632938,0.23750997200478688

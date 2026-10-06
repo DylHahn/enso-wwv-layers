@@ -1,0 +1,46 @@
+dec_year,jf_year,oni,category,strength
+1979,1980,0.62,El Nino,weak
+1980,1981,-0.27,Neutral,none
+1981,1982,-0.05,Neutral,none
+1982,1983,2.14,El Nino,very strong
+1983,1984,-0.63,La Nina,weak
+1984,1985,-1.01,La Nina,moderate
+1985,1986,-0.4,Neutral,none
+1986,1987,1.18,El Nino,moderate
+1987,1988,0.63,El Nino,weak
+1988,1989,-1.64,La Nina,strong
+1989,1990,0.18,Neutral,none
+1990,1991,0.35,Neutral,none
+1991,1992,1.54,El Nino,strong
+1992,1993,0.13,Neutral,none
+1993,1994,0.07,Neutral,none
+1994,1995,0.88,El Nino,weak
+1995,1996,-0.88,La Nina,weak
+1996,1997,-0.41,Neutral,none
+1997,1998,2.22,El Nino,very strong
+1998,1999,-1.51,La Nina,strong
+1999,2000,-1.47,La Nina,moderate
+2000,2001,-0.76,La Nina,weak
+2001,2002,-0.15,Neutral,none
+2002,2003,0.9,El Nino,weak
+2003,2004,0.34,Neutral,none
+2004,2005,0.62,El Nino,weak
+2005,2006,-0.86,La Nina,weak
+2006,2007,0.62,El Nino,weak
+2007,2008,-1.76,La Nina,strong
+2008,2009,-0.89,La Nina,weak
+2009,2010,1.47,El Nino,moderate
+2010,2011,-1.29,La Nina,moderate
+2011,2012,-0.71,La Nina,weak
+2012,2013,-0.24,Neutral,none
+2013,2014,-0.24,Neutral,none
+2014,2015,0.73,El Nino,weak
+2015,2016,2.5,El Nino,very strong
+2016,2017,-0.08,Neutral,none
+2017,2018,-0.71,La Nina,weak
+2018,2019,0.99,El Nino,weak
+2019,2020,0.71,El Nino,weak
+2020,2021,-0.99,La Nina,weak
+2021,2022,-0.76,La Nina,weak
+2022,2023,-0.55,La Nina,weak
+2023,2024,1.84,El Nino,strong
