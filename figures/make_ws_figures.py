@@ -134,14 +134,15 @@ if want("5"):
     lon, depth, Tel, Tla = d["lon"], d["depth"], d["Tel"], d["Tla"]; diff = Tel - Tla
     iso = {(t, s): isotherm_depth_2d(T2, depth, t) for t in (24, 26) for s, T2 in (("el", Tel), ("la", Tla))}
     thick = {s: iso[(24, s)] - iso[(26, s)] for s in ("el", "la")}
-    fig = plt.figure(figsize=(7.2, 7.8)); gs = fig.add_gridspec(2, 2, width_ratios=[1, 0.03], height_ratios=[1.45, 1], hspace=0.5, wspace=0.04)
-    a = fig.add_subplot(gs[0, 0]); b = fig.add_subplot(gs[1, 0], sharex=a); cax = fig.add_subplot(gs[0, 1])
+    fig = plt.figure(figsize=(7.2, 10.6)); gs = fig.add_gridspec(3, 2, width_ratios=[1, 0.03], height_ratios=[1.45, 1, 0.95], hspace=0.62, wspace=0.04)
+    a = fig.add_subplot(gs[0, 0]); b = fig.add_subplot(gs[1, 0], sharex=a); c = fig.add_subplot(gs[2, 0], sharex=a); cax = fig.add_subplot(gs[0, 1])
+    SF = pd.read_csv(f"{RESULTS}/revision_analyses/J_surface_below26_by_longitude.csv")   # analysis_J_surface_fraction_by_longitude.py
     levels = np.arange(-6, 7, 1); norm = BoundaryNorm(levels, ncolors=plt.get_cmap("RdBu_r").N)
     pc = a.pcolormesh(lon, depth, diff, cmap="RdBu_r", norm=norm, shading="auto")
     cb = fig.colorbar(pc, cax=cax, ticks=levels[::2]); cb.set_label("El Niño − La Niña temperature (°C)", fontsize=8.5)
     for (t, s, ls) in [(24, "el", "-"), (26, "el", "--"), (24, "la", "-"), (26, "la", "--")]: a.plot(lon, iso[(t, s)], color=RED if s == "el" else BLUE, ls=ls, lw=1.9)
     a.set_ylim(250, 0); a.set_ylabel("Depth (m)"); a.set_title("(a) Temperature change and isotherms (DJF, 5°S–5°N)", pad=18, fontsize=9.5)
-    for ax in (a, b):
+    for ax in (a, b, c):
         for x in (200, 240): ax.axvline(x, color="k", ls=":", lw=1.1)
     for lo, hi, name in [(150, 200, "West"), (200, 240, "Central"), (240, 280, "East")]:
         a.annotate(name, xy=((lo + hi) / 2, 1.0), xycoords=("data", "axes fraction"), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8.5, weight="bold", annotation_clip=False)
@@ -149,11 +150,14 @@ if want("5"):
     b.set_ylabel("24–26°C layer thickness (m)", fontsize=8.5); cen = (lon >= 200) & (lon <= 240)
     tl, te = np.nanmean(thick["la"][cen]), np.nanmean(thick["el"][cen])
     b.set_title(f"(b) Second-layer thickness; central band {tl:.0f} m → {te:.0f} m", fontsize=9.5); b.set_ylim(0, 130); b.grid(alpha=0.3)
-    xt = [150, 180, 210, 240, 270]; b.set_xticks(xt); b.set_xticklabels([f"{v}°E" if v < 180 else ("180°" if v == 180 else f"{360 - v}°W") for v in xt])
-    a.tick_params(labelbottom=False); b.set_xlabel("Longitude"); b.set_xlim(150, 280)
+    xt = [150, 180, 210, 240, 270]; c.set_xticks(xt); c.set_xticklabels([f"{v}°E" if v < 180 else ("180°" if v == 180 else f"{360 - v}°W") for v in xt])
+    c.axvspan(200, 240, color="gold", alpha=0.25); c.plot(SF.lon, SF.frac_LaNina, color=BLUE, lw=1.9); c.plot(SF.lon, SF.frac_ElNino, color=RED, lw=1.9)
+    cc = (SF.lon >= 200) & (SF.lon < 240); c.set_ylim(0, 1.02); c.set_ylabel("Fraction of columns", fontsize=8.5); c.grid(alpha=0.3)
+    c.set_title(f"(c) Surface cooler than 26°C; central band {SF.frac_LaNina[cc].mean() * 100:.0f}% → {SF.frac_ElNino[cc].mean() * 100:.0f}%", fontsize=9.5)
+    a.tick_params(labelbottom=False); b.tick_params(labelbottom=False); c.set_xlabel("Longitude"); c.set_xlim(150, 280); b.set_xlim(150, 280)
     hA = [Line2D([], [], color=RED, lw=1.9, ls="-", label="El Niño, 24°C"), Line2D([], [], color=RED, lw=1.9, ls="--", label="El Niño, 26°C"),
           Line2D([], [], color=BLUE, lw=1.9, ls="-", label="La Niña, 24°C"), Line2D([], [], color=BLUE, lw=1.9, ls="--", label="La Niña, 26°C")]
     a.legend(handles=hA, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=4, frameon=True, fontsize=7.5, columnspacing=1.0, title="Isotherms in (a)", title_fontsize=7.5)
     hB = [Line2D([], [], color=RED, lw=1.9, label="El Niño"), Line2D([], [], color=BLUE, lw=1.9, label="La Niña"), Patch(facecolor="gold", alpha=0.35, label="Central band (160°W–120°W)")]
-    b.legend(handles=hB, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, frameon=True, fontsize=7.5, columnspacing=1.0, title="Thickness in (b)", title_fontsize=7.5)
+    b.legend(handles=hB, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=True, fontsize=7.5, columnspacing=1.0, title="Thickness in (b) and surface fraction in (c)", title_fontsize=7.5)
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight"); plt.close(fig); print("fig 5 saved")

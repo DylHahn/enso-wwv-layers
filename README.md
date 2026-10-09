@@ -13,6 +13,7 @@ GODAS 1980-2023; layers V1 (T >= 26 C) and V2 (24 <= T < 26 C), 5S-5N, 150E-80W.
 | Item | Script(s) | Output |
 |---|---|---|
 | Fig 1 (3-D temperature) | `figures/make_fig1_3d_temperature.py` (needs GODAS) | `figures/fig1_*.png` |
+| Fig 5c data (surface < 26 C by longitude), Nino 3.4 SST by phase | `analysis/task7_revision/analysis_J_surface_fraction_by_longitude.py` (GODAS), `analysis_K_nino34_by_phase_and_crossings.py` | `results/revision_analyses/J_*.csv`, `K_*.csv` |
 | Fig 2, 3, 4, 5 and SI K-means/SVM figures | `figures/make_ws_figures.py` (+ `make_fig_svm.py`, `make_fig_mechanism.py`, `make_fig_motivation.py`) | `figures/fig_*_ws.png` |
 | Monthly V1, V2, V20 series | `analysis/task1_relabeling/compute_timeseries.py` (GODAS) | `results/task1_relabeling/monthly_timeseries.csv` |
 | ONI DJF labels (45 seasons) | `analysis/task3_labels/build_oni_labels.py` | `results/task3_labels/oni_djf_labels.csv` |

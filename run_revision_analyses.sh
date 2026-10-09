@@ -6,7 +6,7 @@ cd "$(dirname "$0")/analysis/task7_revision"
 # python build_cache.py            # only if data/cache is missing; reads GODAS_DIR (pottmp.<year>.nc), slow
 python reproduce_existing.py       # reproduces the numbers already in the paper first
 for s in analysis_A_decomposition analysis_A2_symmetric_decomposition analysis_B_fixed_depth_bands analysis_CD_ari_bootstrap analysis_C2_own_region_gain analysis_E_wwv_box_threshold \
-         analysis_F_svm_stability analysis_G_robustness analysis_H_vertical_resolution analysis_I_period_seasons extra_flag_checks make_summary; do
+         analysis_F_svm_stability analysis_G_robustness analysis_H_vertical_resolution analysis_I_period_seasons analysis_J_surface_fraction_by_longitude analysis_K_nino34_by_phase_and_crossings extra_flag_checks make_summary; do
   echo "== $s"; python $s.py
 done
 

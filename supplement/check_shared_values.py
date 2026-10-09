@@ -126,5 +126,23 @@ base = lambda comp, s="per-month": CD[(CD.comparison == comp) & (CD.month == "DJ
 b12 = base("(1+2, 3.4, V1) minus (1+2, 3.4)"); b12s = base("(1+2, 3.4, V1) minus (1+2, 3.4)", "shared-season"); b3 = base("(3, 3.4, V1) minus (3, 3.4)"); b4 = base("(4, 3.4, V1) minus (4, 3.4)")
 for nm, v, tv in (("baseline Nino1+2 gain", b12["diff"], .04), ("  lower", b12.ci_lo, -.05), ("  upper", b12.ci_hi, .27), ("  shared lower", b12s.ci_lo, -.06), ("  shared upper", b12s.ci_hi, .31), ("baseline Nino3 gain", b3["diff"], .00), ("  lower", b3.ci_lo, -.11), ("  upper", b3.ci_hi, .24), ("baseline Nino4 gain", b4["diff"], -.08), ("  lower", b4.ci_lo, -.19), ("  upper", b4.ci_hi, .11)):
     chk(f"Sec 3.4 {nm}", "Adding $V_1$ to Ni\\~no 1+2 SST and Ni\\~no 3.4 SST together", v, tv, .0051)
+
+# ---- physics paragraph (Sec 3.3), Fig 5c and the 26 C rationale (Sec 2.1)
+for b, tv in (("west", -9.1), ("central", -44.5), ("east", 31.7)):
+    d24, d26 = allp.loc[f"{b}_D24_swing"].estimate, allp.loc[f"{b}_D26_swing"].estimate
+    chk(f"thickness change = dD24 - dD26, {b}", "$\\Delta h=\\Delta D_{24}-\\Delta D_{26}$", d24 - d26, tv, .05); chk(f"thickness change from layer thickness {b}", "$\\Delta h=\\Delta D_{24}-\\Delta D_{26}$", allp.loc[f"{b}_thick_change"].estimate, tv, .05)
+th_la, th_el = allp.loc["central_thick_La"].estimate, allp.loc["central_thick_El"].estimate
+chk("mean gradient La Nina 2/66 = 0.03", "$2/66\\approx0.03", 2 / th_la, 0.03, .0015); chk("mean gradient El Nino 2/21 = 0.09", "$2/21\\approx0.09", 2 / th_el, 0.09, .005)
+chk("El Nino D26 depth about 88 m (5 + swing)", "about 88 to 109~m", 5 + allp.loc["central_D26_swing"].estimate, 88, .5); chk("El Nino D24 depth about 109 m", "about 88 to 109~m", 5 + th_la + allp.loc["central_D24_swing"].estimate, 109, .5)
+Jf = rd("revision_analyses/J_surface_below26_by_longitude.csv"); Jb = rd("revision_analyses/J_band_check.csv").set_index("band")
+chk("Fig 5c central La Nina 80%", "(Figure~\\ref{fig:mechanism}c)", 100 * Jb.loc["central"].frac_LaNina, 80, .5); chk("Fig 5c central El Nino 10%", "(Figure~\\ref{fig:mechanism}c)", 100 * Jb.loc["central"].frac_ElNino, 10, .5)
+chk("Fig 5c El Nino maximum 0.53", "never exceeds 0.53", Jf.frac_ElNino.max(), 0.53, .005)
+def lc(col, lev=0.5):
+    x = Jf[col].values; return [float(Jf.lon[j] + (lev - x[j]) / (x[j + 1] - x[j])) for j in np.where((x[:-1] < lev) & (x[1:] >= lev))[0]]
+chk("La Nina crosses 0.5 at about 158 W", "from about 158$^\\circ$W eastward", 360 - lc("frac_LaNina")[0], 158, 1.0); ce = lc("frac_ElNino")
+chk("El Nino above 0.5 from about 110 W", "between about 110$^\\circ$W and 86$^\\circ$W", 360 - ce[0], 110, 1.0); chk("El Nino back below 0.5 at about 86 W", "between about 110$^\\circ$W and 86$^\\circ$W", 360 - ce[1], 86, 1.0)
+K = rd("revision_analyses/K_nino34_by_phase.csv").set_index("category")
+for nm, v, tv in (("La Nina DJF mean 26.25", K.loc["La Nina", "mean"], 26.25), ("La Nina min 25.35", K.loc["La Nina", "min"], 25.35), ("La Nina max 26.78", K.loc["La Nina", "max"], 26.78), ("El Nino mean 28.28", K.loc["El Nino", "mean"], 28.28), ("Neutral mean 27.22", K.loc["Neutral", "mean"], 27.22)):
+    chk(f"Nino 3.4 SST {nm}", "close to the Ni\\~no 3.4 SST of La Ni\\~na winters", v, tv, .005)
 R = pd.DataFrame(checks); R.to_csv(f"{HERE}/shared_value_check.csv", index=False)
 print(R.status.value_counts().to_string()); print(R[R.status != "OK"][["check", "snippet_in_tex", "text_value", "supplement_value", "tol", "status"]].to_string(index=False))
