@@ -12,4 +12,4 @@ done
 
 # supplement: figures are made by figures/make_ws_figures.py, make_fig_svm.py (S1-S2), make_figS_k345.py (S6-S8), make_figS_raw_series.py (S9);
 # S3-S5 come from analysis/task4_leadlag/phase_diagram.py and task5_robustness/western_boundary_sweep.py, threshold_sweep.py (the sweeps need GODAS_DIR)
-cd ../../supplement && python make_supplement.py && latexmk -pdf si_wwv_adsaa.tex && python check_shared_values.py
+cd ../../supplement && python make_appendix.py && python make_supplement.py && latexmk -pdf si_wwv_adsaa.tex && python check_shared_values.py

@@ -158,9 +158,9 @@ def gains(df, tag, title):
         a = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "per-month")].iloc[0]; b_ = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "shared-season")].iloc[0]
         rows.append(f"{comp.replace('Nino', 'Ni\\~no').replace('V1,V2', '$V_1,V_2$').replace('V1', '$V_1$')} & {f(a.ARI_first, 3)} & {f(a.ARI_second, 3)} & {f(a['diff'], 3, True)} & {iv(a.ci_lo, a.ci_hi, 3, True)} & {iv(b_.ci_lo, b_.ci_hi, 3, True)}")
     rows.append(r"\midrule")
-rows.append(r"\multicolumn{6}{l}{\emph{Own-region gain from adding $V_1$ to SST (main text, Section 3.4)}}\\"); gains(C2, "C2", "")
-rows.append(r"\multicolumn{6}{l}{\emph{Gain from adding $V_1$ to a baseline that already has Ni\~no 3.4 SST}}\\"); gains(CD[CD.analysis == "C"], "C", "")
-rows.append(r"\multicolumn{6}{l}{\emph{Volume only ($V_1,V_2$) minus SST only}}\\"); gains(CD[CD.analysis == "D"], "D", "")
+rows.append(r"\multicolumn{6}{l}{\emph{Own-region gain from adding $V_1$ to SST (main text, Section 3.4)}}"); gains(C2, "C2", "")
+rows.append(r"\multicolumn{6}{l}{\emph{Gain from adding $V_1$ to a baseline that already has Ni\~no 3.4 SST}}"); gains(CD[CD.analysis == "C"], "C", "")
+rows.append(r"\multicolumn{6}{l}{\emph{Volume only ($V_1,V_2$) minus SST only}}"); gains(CD[CD.analysis == "D"], "D", "")
 rows = rows[:-1]
 table(r"Paired-bootstrap differences in ARI against ONI labels (DJF mean; 500 resamples; point estimates with 10 K-means restarts, resamples with 5; K-means seed 0). Columns: ARI of the first and second feature set named, their difference, and 95\% intervals when each calendar month resamples its own seasons (per-month) and when whole seasons are resampled jointly for the three months (shared-season).", "tab:ari_gain", "lccccc", r"Comparison & First & Second & Difference & Per-month interval & Shared-season interval", rows, resize=True)
 

@@ -23,7 +23,8 @@ GODAS 1980-2023; layers V1 (T >= 26 C) and V2 (24 <= T < 26 C), 5S-5N, 150E-80W.
 | Table 5 (outcrop split) | `analysis/task6_submission_checks/outcrop_split.py` | `v2_outcrop_split_*.csv` |
 | Table 6 (ARI vs ONI) | `analysis/task2_circularity/run_circularity_check.py`, `bootstrap_ci.py` | `circularity_results.csv`, `bootstrap_ci_results.csv` |
 | Lead-lag (SI Text S1) | `analysis/task4_leadlag/*.py` | `lagcorr_*.csv`, `block_bootstrap_difference_test.csv` |
-| Supplement (Tables S1-S14, Figures S1-S9) | `supplement/make_supplement.py` (tables from the result CSVs), figure scripts above; `supplement/check_shared_values.py` compares main-text numbers with the CSVs (211 checks) | `supplement/si_wwv_adsaa.pdf` |
+| Appendices of the paper (ADSAA takes no supplementary files): `supplement/make_appendix.py` writes `adsaa/appendix_wwv.tex` from the result CSVs |  | `adsaa/appendix_wwv.tex` |
+| Full supplement (Tables S1-S14, Figures S1-S9; kept here only) | `supplement/make_supplement.py` (tables from the result CSVs), figure scripts above; `supplement/check_shared_values.py` compares main-text numbers with the CSVs (211 checks) | `supplement/si_wwv_adsaa.pdf` |
 | Revision analyses A-H (+ A2 symmetric decomposition, C2 own-region ARI gain, I season lists) | `analysis/task7_revision/*.py` (`run_revision_analyses.sh`) | `results/revision_analyses/RESULTS_SUMMARY.md` |
 
 Check the table numbering against the current manuscript before submission.
