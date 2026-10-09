@@ -1,0 +1,9 @@
+# pip alternative to environment.yml (Python 3.12)
+numpy
+pandas
+scipy
+scikit-learn
+xarray
+netCDF4
+matplotlib
+adjustText

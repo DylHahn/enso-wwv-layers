@@ -2,50 +2,101 @@
 Every table is generated from a CSV written by the analysis scripts; nothing is typed in by hand except captions and the two text sections,
 whose numbers are also read from the CSVs.  Figures are taken from supplement/figures/ (copied there by build_supplement.sh).
 Usage: python make_supplement.py   (then latexmk -pdf si_wwv_adsaa.tex in this folder)."""
+
 import os as _os, sys as _sys
+
 _d = _os.path.dirname(_os.path.abspath(__file__))
-while not _os.path.exists(_os.path.join(_d, "repo_paths.py")) and _d != _os.path.dirname(_d): _d = _os.path.dirname(_d)
+while not _os.path.exists(_os.path.join(_d, "repo_paths.py")) and _d != _os.path.dirname(_d):
+    _d = _os.path.dirname(_d)
 _sys.path.insert(0, _d)
 from repo_paths import RESULTS
 import os
 import numpy as np, pandas as pd
-HERE = os.path.dirname(os.path.abspath(__file__)); RA = f"{RESULTS}/revision_analyses"
-def rd(p): return pd.read_csv(f"{RESULTS}/{p}")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RA = f"{RESULTS}/07_additional_analyses"
+
+
+def rd(p):
+    return pd.read_csv(f"{RESULTS}/{p}")
+
+
 def f(x, n=2, plus=False):
-    s = f"{abs(x):.{n}f}"; 
-    if round(x, n) == 0: return s if not plus else "0." + "0" * n
+    s = f"{abs(x):.{n}f}"
+    if round(x, n) == 0:
+        return s if not plus else "0." + "0" * n
     return ("$-$" + s) if x < 0 else (("$+$" + s) if plus else s)
-def iv(lo, hi, n=2, plus=False): return f"[{f(lo, n, plus)}, {f(hi, n, plus)}]"
+
+
+def iv(lo, hi, n=2, plus=False):
+    return f"[{f(lo, n, plus)}, {f(hi, n, plus)}]"
+
+
 def rngtxt(lo, hi, n=2):
     return f(lo, n) if abs(hi - lo) < 0.5 * 10 ** (-n) else f"[{f(lo, n)}, {f(hi, n)}]"
+
+
 NI = {"Nino1+2": r"Ni\~no 1+2", "Nino3": r"Ni\~no 3", "Nino3.4": r"Ni\~no 3.4", "Nino4": r"Ni\~no 4"}
-MON = {"December": "Dec", "January": "Jan", "February": "Feb"}; LAY = {"First": "First", "Second": "Second"}
+MON = {"December": "Dec", "January": "Jan", "February": "Feb"}
+LAY = {"First": "First", "Second": "Second"}
 out = []
-def W(s): out.append(s)
+
+
+def W(s):
+    out.append(s)
+
+
 def table(caption, label, colspec, header, rows, small=True, long=False, resize=False):
     W(r"\begin{table}[H]" if not long else r"\begin{table}[H]")
     W(r"\caption{" + caption + r"}\label{" + label + "}\n\\centering" + (r"\small" if small else ""))
-    if resize: W(r"\resizebox{\linewidth}{!}{%")
+    if resize:
+        W(r"\resizebox{\linewidth}{!}{%")
     W(r"\begin{tabular}{" + colspec + "}\n\\toprule\n" + header + "\\\\\n\\midrule")
-    for r in rows: W(r + "\\\\" if not r.startswith("\\midrule") else r)
+    for r in rows:
+        W(r + "\\\\" if not r.startswith("\\midrule") else r)
     W(r"\bottomrule" + "\n" + r"\end{tabular}" + ("}" if resize else ""))
     W(r"\end{table}" + "\n")
+
+
 def fig(path, caption, width=0.8, label=""):
-    W(r"\begin{figure}[H]\centering\includegraphics[width=" + f"{width}" + r"\linewidth]{" + path + "}\n\\caption{" + caption + "}" + (r"\label{" + label + "}" if label else "") + r"\end{figure}" + "\n")
+    W(
+        r"\begin{figure}[H]\centering\includegraphics[width="
+        + f"{width}"
+        + r"\linewidth]{"
+        + path
+        + "}\n\\caption{"
+        + caption
+        + "}"
+        + (r"\label{" + label + "}" if label else "")
+        + r"\end{figure}"
+        + "\n"
+    )
+
 
 # ------------------------------------------------------------------ data used by text
-F = rd("revision_analyses/F_svm_stability_normalised.csv")
-LL = {s: rd(f"task4_leadlag/lagcorr_{s}.csv") for s in ("V1", "V2", "V_total24", "WWV_conventional")}
+F = rd("07_additional_analyses/F_svm_stability_normalised.csv")
+LL = {s: rd(f"04_lead_lag/lagcorr_{s}.csv") for s in ("V1", "V2", "V_total24", "WWV_conventional")}
 neff = np.concatenate([v.n_eff.values for v in LL.values()])
-EL = rd("revision_analyses/E_lag_correlations.csv").set_index("series"); EB = rd("revision_analyses/E_block_bootstrap_differences.csv")
-BP = rd("task4_leadlag/beat_persistence.csv"); WB = rd("task5_robustness/western_boundary_sweep.csv"); WB = WB[WB.period == "full"]
+EL = rd("07_additional_analyses/E_lag_correlations.csv").set_index("series")
+EB = rd("07_additional_analyses/E_block_bootstrap_differences.csv")
+BP = rd("04_lead_lag/beat_persistence.csv")
+WB = rd("05_robustness/western_boundary_sweep.csv")
+WB = WB[WB.period == "full"]
 head_row = EB[(EB.comparison == "V24_box150 - V20_box120") & (EB.lags == "own best lag")]
-def ci(boot, blk, row=head_row):
-    r = row[(row.bootstrap == boot) & (row.block_months == blk)].iloc[0]; return r.ci_lo, r.ci_hi
-v1best = LL["V1"].loc[LL["V1"].r.abs().idxmax()]; v2best = LL["V2"].loc[LL["V2"].r.abs().idxmax()]
-w24 = WB[WB.series == "V24"].sort_values("west_boundary"); w20 = WB[WB.series == "V20"].sort_values("west_boundary")
 
-W(r"""\documentclass[11pt]{article}
+
+def ci(boot, blk, row=head_row):
+    r = row[(row.bootstrap == boot) & (row.block_months == blk)].iloc[0]
+    return r.ci_lo, r.ci_hi
+
+
+v1best = LL["V1"].loc[LL["V1"].r.abs().idxmax()]
+v2best = LL["V2"].loc[LL["V2"].r.abs().idxmax()]
+w24 = WB[WB.series == "V24"].sort_values("west_boundary")
+w20 = WB[WB.series == "V20"].sort_values("west_boundary")
+
+W(
+    r"""\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx,booktabs,amsmath,float,xcolor}
 \usepackage[labelfont=bf]{caption}
@@ -60,152 +111,411 @@ W(r"""\documentclass[11pt]{article}
 \noindent\textbf{Contents of this file.} Texts S1--S2; Tables S1--S14; Figures S1--S9.
 
 \noindent All tables are generated by \texttt{supplement/make\_supplement.py} from the CSV files written by the analysis scripts in the repository; all figures come from the scripts in \texttt{figures/}. Seasons are labelled by the year of their January (the 2023/24 season is ``2024'').
-""")
+"""
+)
 
 # ------------------------------------------------------------------ Text S1
 W(r"\subsection*{Text S1. Lead-lag comparison with conventional WWV}")
-W(rf"""Volumes ($V_1$, $V_2$, $V_{{\text{{total}}}}=V_1+V_2$ for $T\geq24^\circ$C over 150$^\circ$E--80$^\circ$W, and a conventional WWV for $T\geq20^\circ$C over 120$^\circ$E--80$^\circ$W, computed with the same procedure) are converted to monthly anomalies from their 1980--2023 climatology and correlated with the Ni\~no 3.4 SST anomaly at lags of $-12$ to $+12$ months (positive lag: volume leads). Significance at 95\% uses an effective sample size that accounts for autocorrelation, which reduces the nominal $n\approx520$ to about {neff.min():.0f}--{neff.max():.0f}. Results: $V_{{\text{{total}}}}$ leads by {int(EL.loc['V24_box150','best_leading_lag'])} months ($r={EL.loc['V24_box150','r_best']:.3f}$); the conventional WWV (120$^\circ$E box, 20$^\circ$C) leads by {int(EL.loc['V20_box120','best_leading_lag'])} months ($r={EL.loc['V20_box120','r_best']:.3f}$); the difference is ${EB[(EB.comparison=='V24_box150 - V20_box120')&(EB.lags=='own best lag')].observed_diff.iloc[0]:+.3f}$. Its 95\% moving-block bootstrap interval (2000 resamples, the two series and Ni\~no 3.4 resampled together, each lagged pair kept intact) is ${ci('pair-intact',12)[0]:+.3f}$ to ${ci('pair-intact',12)[1]:+.3f}$ for 12-month blocks and ${ci('pair-intact',24)[0]:+.3f}$ to ${ci('pair-intact',24)[1]:+.3f}$ for 24-month blocks; if the lag is applied after resampling, so that pairs straddling a block seam mix two blocks, the intervals are ${ci('existing',12)[0]:+.3f}$ to ${ci('existing',12)[1]:+.3f}$ and ${ci('existing',24)[0]:+.3f}$ to ${ci('existing',24)[1]:+.3f}$ (Table~\ref{{tab:lead}}). $V_1$ has the highest correlation ($r={v1best.r:.2f}$) at a lag of ${int(v1best.lag):+d}$ month and $V_2$ has its largest absolute correlation ($r={v2best.r:.2f}$) at a lag of ${int(v2best.lag):+d}$ months, that is, it lags Ni\~no 3.4. A regression of Ni\~no 3.4 at $t+\tau$ on Ni\~no 3.4 and volume at $t$ gives partial correlations of {BP.partial_corr_volume.min():.2f}--{BP.partial_corr_volume.max():.2f} for $\tau=3$, 6 and 9 months for the four box and threshold combinations. The raw lead correlation rises as the western edge of the box moves from 120$^\circ$E to 170$^\circ$E (from {w24.best_lead_r.iloc[0]:.2f} to {w24.best_lead_r.iloc[-1]:.2f} for $24^\circ$C and from {w20.best_lead_r.iloc[0]:.2f} to {w20.best_lead_r.iloc[-1]:.2f} for $20^\circ$C) and as the temperature threshold is raised, whereas the partial correlation peaks near 130--145$^\circ$E and falls with higher thresholds (Figures S4--S5).""")
+W(
+    rf"""Volumes ($V_1$, $V_2$, $V_{{\text{{total}}}}=V_1+V_2$ for $T\geq24^\circ$C over 150$^\circ$E--80$^\circ$W, and a conventional WWV for $T\geq20^\circ$C over 120$^\circ$E--80$^\circ$W, computed with the same procedure) are converted to monthly anomalies from their 1980--2023 climatology and correlated with the Ni\~no 3.4 SST anomaly at lags of $-12$ to $+12$ months (positive lag: volume leads). Significance at 95\% uses an effective sample size that accounts for autocorrelation, which reduces the nominal $n\approx520$ to about {neff.min():.0f}--{neff.max():.0f}. Results: $V_{{\text{{total}}}}$ leads by {int(EL.loc['V24_box150','best_leading_lag'])} months ($r={EL.loc['V24_box150','r_best']:.3f}$); the conventional WWV (120$^\circ$E box, 20$^\circ$C) leads by {int(EL.loc['V20_box120','best_leading_lag'])} months ($r={EL.loc['V20_box120','r_best']:.3f}$); the difference is ${EB[(EB.comparison=='V24_box150 - V20_box120')&(EB.lags=='own best lag')].observed_diff.iloc[0]:+.3f}$. Its 95\% moving-block bootstrap interval (2000 resamples, the two series and Ni\~no 3.4 resampled together, each lagged pair kept intact) is ${ci('pair-intact',12)[0]:+.3f}$ to ${ci('pair-intact',12)[1]:+.3f}$ for 12-month blocks and ${ci('pair-intact',24)[0]:+.3f}$ to ${ci('pair-intact',24)[1]:+.3f}$ for 24-month blocks; if the lag is applied after resampling, so that pairs straddling a block seam mix two blocks, the intervals are ${ci('existing',12)[0]:+.3f}$ to ${ci('existing',12)[1]:+.3f}$ and ${ci('existing',24)[0]:+.3f}$ to ${ci('existing',24)[1]:+.3f}$ (Table~\ref{{tab:lead}}). $V_1$ has the highest correlation ($r={v1best.r:.2f}$) at a lag of ${int(v1best.lag):+d}$ month and $V_2$ has its largest absolute correlation ($r={v2best.r:.2f}$) at a lag of ${int(v2best.lag):+d}$ months, that is, it lags Ni\~no 3.4. A regression of Ni\~no 3.4 at $t+\tau$ on Ni\~no 3.4 and volume at $t$ gives partial correlations of {BP.partial_corr_volume.min():.2f}--{BP.partial_corr_volume.max():.2f} for $\tau=3$, 6 and 9 months for the four box and threshold combinations. The raw lead correlation rises as the western edge of the box moves from 120$^\circ$E to 170$^\circ$E (from {w24.best_lead_r.iloc[0]:.2f} to {w24.best_lead_r.iloc[-1]:.2f} for $24^\circ$C and from {w20.best_lead_r.iloc[0]:.2f} to {w20.best_lead_r.iloc[-1]:.2f} for $20^\circ$C) and as the temperature threshold is raised, whereas the partial correlation peaks near 130--145$^\circ$E and falls with higher thresholds (Figures S4--S5)."""
+)
 W(r"\subsection*{Text S2. Data and reproducibility}")
-W(r"""GODAS monthly potential temperature (NOAA PSL, 1980--2023) is read from the files \texttt{pottmp.<year>.nc}. The Ni\~no SST indices are the NOAA PSL files \texttt{nina1.data}, \texttt{nina3.data}, \texttt{nina34.data} and \texttt{nina4.data} (each carries the header ``ERSST V6'') and the ONI is the CPC file \texttt{oni.ascii.txt} (no version label in the file). Pinned copies of these files, with their retrieval date, are in \texttt{data/indices/}; every analysis reads these copies. Python 3.12 with numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, xarray 2026.7.0 and matplotlib 3.11.1. Seasons are labelled by the year of their January. The record runs from January 1980 to December 2023, so the 1979/80 season has only January and February and the 2023/24 season only December (Table~\ref{tab:seasons}).""")
+W(
+    r"""GODAS monthly potential temperature (NOAA PSL, 1980--2023) is read from the files \texttt{pottmp.<year>.nc}. The Ni\~no SST indices are the NOAA PSL files \texttt{nina1.data}, \texttt{nina3.data}, \texttt{nina34.data} and \texttt{nina4.data} (each carries the header ``ERSST V6'') and the ONI is the CPC file \texttt{oni.ascii.txt} (no version label in the file). Pinned copies of these files, with their retrieval date, are in \texttt{data/indices/}; every analysis reads these copies. Python 3.12 with numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, xarray 2026.7.0 and matplotlib 3.11.1. Seasons are labelled by the year of their January. The record runs from January 1980 to December 2023, so the 1979/80 season has only January and February and the 2023/24 season only December (Table~\ref{tab:seasons})."""
+)
 
 # ------------------------------------------------------------------ Table S1
 rows = []
 for _, r in F.iterrows():
-    rows.append(" & ".join([NI[r.region], MON[r.month], r.layer, rngtxt(r.wS_min, r.wS_max, 3), rngtxt(r.wV_min, r.wV_max, 3), rngtxt(r.nV_min, r.nV_max), rngtxt(r.theta_min, r.theta_max, 0)]))
-table(r"SVM boundary across 50 random K-means initialisations for every region, month and layer, in standardised space: normal vector $(w_{\text{SST}},w_{\text{vol}})$, volume component of the unit normal $n_{\text{vol}}=w_{\text{vol}}/\|w\|$, and angle $\theta=\operatorname{atan2}(n_{\text{vol}},n_{\text{SST}})$ in degrees. A single value means no variation across initialisations. The sign of $w_{\text{vol}}$ never changes.", "tab:svm_ranges", "llcccc c".replace(" ", ""), r"Region & Month & Layer & $w_{\text{SST}}$ & $w_{\text{vol}}$ & $n_{\text{vol}}$ & $\theta$ ($^\circ$)", rows)
+    rows.append(
+        " & ".join(
+            [
+                NI[r.region],
+                MON[r.month],
+                r.layer,
+                rngtxt(r.wS_min, r.wS_max, 3),
+                rngtxt(r.wV_min, r.wV_max, 3),
+                rngtxt(r.nV_min, r.nV_max),
+                rngtxt(r.theta_min, r.theta_max, 0),
+            ]
+        )
+    )
+table(
+    r"SVM boundary across 50 random K-means initialisations for every region, month and layer, in standardised space: normal vector $(w_{\text{SST}},w_{\text{vol}})$, volume component of the unit normal $n_{\text{vol}}=w_{\text{vol}}/\|w\|$, and angle $\theta=\operatorname{atan2}(n_{\text{vol}},n_{\text{SST}})$ in degrees. A single value means no variation across initialisations. The sign of $w_{\text{vol}}$ never changes.",
+    "tab:svm_ranges",
+    "llcccc c".replace(" ", ""),
+    r"Region & Month & Layer & $w_{\text{SST}}$ & $w_{\text{vol}}$ & $n_{\text{vol}}$ & $\theta$ ($^\circ$)",
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S2
-b = rd("task2_circularity/bootstrap_ci_results.csv"); rows = []
+b = rd("02_ari_vs_oni/bootstrap_ci_results.csv")
+rows = []
 for _, r in b.iterrows():
     reg = NI.get(r.region, "All regions")
-    rows.append(f"{reg} & {MON[r.month]} & {r.feature_set.replace('V1, V2 (no SST)', 'V1, V2 (no SST)')} & {f(r.point_ARI, 3)} & {iv(r.ci_lo, r.ci_hi, 3)}".replace("V1", "$V_1$").replace("V2", "$V_2$"))
-table(r"ARI of $K=3$ clustering against ONI labels with bootstrap 95\% intervals (1000 resamples of seasons), by region, month and feature set.", "tab:ari_ci", "lllcc", r"Region & Month & Features & ARI & 95\% interval", rows)
+    rows.append(
+        f"{reg} & {MON[r.month]} & {r.feature_set.replace('V1, V2 (no SST)', 'V1, V2 (no SST)')} & {f(r.point_ARI, 3)} & {iv(r.ci_lo, r.ci_hi, 3)}".replace(
+            "V1", "$V_1$"
+        ).replace(
+            "V2", "$V_2$"
+        )
+    )
+table(
+    r"ARI of $K=3$ clustering against ONI labels with bootstrap 95\% intervals (1000 resamples of seasons), by region, month and feature set.",
+    "tab:ari_ci",
+    "lllcc",
+    r"Region & Month & Features & ARI & 95\% interval",
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S3
-M = rd("task6_submission_checks/bootstrap_mechanism.csv"); names = {"D24_swing": r"24$^\circ$C depth swing (m)", "D26_swing": r"26$^\circ$C depth swing (m)", "thick_la": r"Thickness, La Ni\~na (m)", "thick_el": r"Thickness, El Ni\~no (m)", "thick_change": "Thickness change (m)"}
+M = rd("06_outcrop_and_signs/bootstrap_mechanism.csv")
+names = {
+    "D24_swing": r"24$^\circ$C depth swing (m)",
+    "D26_swing": r"26$^\circ$C depth swing (m)",
+    "thick_la": r"Thickness, La Ni\~na (m)",
+    "thick_el": r"Thickness, El Ni\~no (m)",
+    "thick_change": "Thickness change (m)",
+}
 rows = []
 for _, r in M.iterrows():
-    vol = r.stat.endswith("_m3"); sc = 1e14 if vol else 1.0
-    nm = names.get(r.stat) or (r.stat.replace("_swing_m3", "").replace("V1", "$V_1$").replace("V2", "$V_2$") + r" swing ($10^{14}$ m$^3$)")
+    vol = r.stat.endswith("_m3")
+    sc = 1e14 if vol else 1.0
+    nm = names.get(r.stat) or (
+        r.stat.replace("_swing_m3", "").replace("V1", "$V_1$").replace("V2", "$V_2$") + r" swing ($10^{14}$ m$^3$)"
+    )
     n = 2 if vol else 1
     rows.append(f"{r.band} & {nm} & {f(r.estimate / sc, n)} {iv(r.ci_lo / sc, r.ci_hi / sc, n)}")
-table(r"Mechanism diagnostics by longitude band with 95\% bootstrap intervals (2000 resamples of DJF seasons; 14 El Ni\~no and 16 La Ni\~na complete seasons). Swings are El Ni\~no minus La Ni\~na. Point estimates differ slightly from the main text (Tables 4 and 5), which averages all DJF months of the 45 labelled seasons (16 El Ni\~no seasons, two of them incomplete); the differences are at most about 0.5~m for depths and $0.03\times10^{14}$~m$^3$ for volumes.", "tab:mech_ci", "llc", r"Band & Quantity & Estimate [95\% interval]", rows)
+table(
+    r"Mechanism diagnostics by longitude band with 95\% bootstrap intervals (2000 resamples of DJF seasons; 14 El Ni\~no and 16 La Ni\~na complete seasons). Swings are El Ni\~no minus La Ni\~na. Point estimates differ slightly from the main text (Tables 4 and 5), which averages all DJF months of the 45 labelled seasons (16 El Ni\~no seasons, two of them incomplete); the differences are at most about 0.5~m for depths and $0.03\times10^{14}$~m$^3$ for volumes.",
+    "tab:mech_ci",
+    "llc",
+    r"Band & Quantity & Estimate [95\% interval]",
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S4
-T = rd("task6_submission_checks/threshold_sign_test.csv"); g = T.groupby(["region", "upper_threshold", "layer"]).frac_seeds_wvol_positive.mean().unstack(["upper_threshold", "layer"]); rows = []
+T = rd("06_outcrop_and_signs/threshold_sign_test.csv")
+g = (
+    T.groupby(["region", "upper_threshold", "layer"])
+    .frac_seeds_wvol_positive.mean()
+    .unstack(["upper_threshold", "layer"])
+)
+rows = []
 for reg in NI:
-    rows.append(NI[reg] + " & " + " & ".join(f(g.loc[reg, (th, L)], 2) for th in (24, 25, 26, 27, 28) for L in ("V1", "V2")))
-hdr = r"& \multicolumn{2}{c}{$b=24$} & \multicolumn{2}{c}{$b=25$} & \multicolumn{2}{c}{$b=26$} & \multicolumn{2}{c}{$b=27$} & \multicolumn{2}{c}{$b=28$}\\" + "\nRegion & " + " & ".join(r"$V_1$ & $V_2$" for _ in range(5))
-table(r"Fraction of K-means initialisations (10) with $w_{\text{vol}}>0$, averaged over December--February, for layers redefined by upper boundary $b$: $V_1$ is $T\geq b$ and $V_2$ is $b-2\leq T<b$. The expected pattern is 1.00 for $V_1$ and 0.00 for $V_2$. The $b=26^\circ$C columns are the main-text layers.", "tab:thr", "lcccccccccc", hdr, rows)
+    rows.append(
+        NI[reg] + " & " + " & ".join(f(g.loc[reg, (th, L)], 2) for th in (24, 25, 26, 27, 28) for L in ("V1", "V2"))
+    )
+hdr = (
+    r"& \multicolumn{2}{c}{$b=24$} & \multicolumn{2}{c}{$b=25$} & \multicolumn{2}{c}{$b=26$} & \multicolumn{2}{c}{$b=27$} & \multicolumn{2}{c}{$b=28$}\\"
+    + "\nRegion & "
+    + " & ".join(r"$V_1$ & $V_2$" for _ in range(5))
+)
+table(
+    r"Fraction of K-means initialisations (10) with $w_{\text{vol}}>0$, averaged over December--February, for layers redefined by upper boundary $b$: $V_1$ is $T\geq b$ and $V_2$ is $b-2\leq T<b$. The expected pattern is 1.00 for $V_1$ and 0.00 for $V_2$. The $b=26^\circ$C columns are the main-text layers.",
+    "tab:thr",
+    "lcccccccccc",
+    hdr,
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S5
-C = rd("task6_submission_checks/within_month_correlations.csv"); rows = [f"{NI[r.region]} & {r.month} & {f(r['r(SST,V1)'])} & {f(r['r(SST,V2)'])} & {f(r['r(V1,V2)'])}" for _, r in C.iterrows()]
-table(r"Pearson correlations within each calendar month (44 years): Ni\~no SST with first-layer volume $V_1$, SST with second-layer volume $V_2$, and $V_1$ with $V_2$. Volumes are the same in every region.", "tab:corr", "llccc", r"Region & Month & $r$(SST, $V_1$) & $r$(SST, $V_2$) & $r$($V_1$, $V_2$)", rows)
+C = rd("06_outcrop_and_signs/within_month_correlations.csv")
+rows = [
+    f"{NI[r.region]} & {r.month} & {f(r['r(SST,V1)'])} & {f(r['r(SST,V2)'])} & {f(r['r(V1,V2)'])}"
+    for _, r in C.iterrows()
+]
+table(
+    r"Pearson correlations within each calendar month (44 years): Ni\~no SST with first-layer volume $V_1$, SST with second-layer volume $V_2$, and $V_1$ with $V_2$. Volumes are the same in every region.",
+    "tab:corr",
+    "llccc",
+    r"Region & Month & $r$(SST, $V_1$) & $r$(SST, $V_2$) & $r$($V_1$, $V_2$)",
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S6
-R6 = rd("task6_submission_checks/review_sign_tests.csv"); G3 = rd("revision_analyses/G3_strongest_elnino_removed.csv"); rows = []
+R6 = rd("06_outcrop_and_signs/review_sign_tests.csv")
+G3 = rd("07_additional_analyses/G3_strongest_elnino_removed.csv")
+rows = []
 R6["ok"] = np.where(R6.layer == "V1", R6.frac_wvol_positive == 1, R6.frac_wvol_positive == 0)
 for tname, g_ in R6.groupby("test", sort=False):
     for L, gl in g_.groupby("layer"):
-        exc = "; ".join(f"{NI[r.region]} {r.month} ({100 * (r.frac_wvol_positive if L == 'V1' else 1 - r.frac_wvol_positive):.0f}\\% expected sign)" for _, r in gl[~gl.ok].iterrows()) or "--"
-        rows.append(f"{tname.replace('El Nino', r'El Ni\~no') if False else tname.replace('without strong El Nino', r'Without strongest El Ni\~no years').replace('detrended', 'Linearly detrended')} (10 initialisations) & {L.replace('V1', '$V_1$').replace('V2', '$V_2$')} & {int(gl.ok.sum())} of {len(gl)} & {exc}")
+        exc = (
+            "; ".join(
+                f"{NI[r.region]} {r.month} ({100 * (r.frac_wvol_positive if L == 'V1' else 1 - r.frac_wvol_positive):.0f}\\% expected sign)"
+                for _, r in gl[~gl.ok].iterrows()
+            )
+            or "--"
+        )
+        rows.append(
+            f"{tname.replace('El Nino', r'El Ni\~no') if False else tname.replace('without strong El Nino', r'Without strongest El Ni\~no years').replace('detrended', 'Linearly detrended')} (10 initialisations) & {L.replace('V1', '$V_1$').replace('V2', '$V_2$')} & {int(gl.ok.sum())} of {len(gl)} & {exc}"
+        )
 rows.append(r"\midrule")
 for vn, g_ in G3.groupby("variant", sort=False):
     for L, gl in g_.groupby("layer"):
-        ok = gl.frac_expected_50seeds == 1; exc = "; ".join(f"{NI[r.region]} {r.month} ({100 * r.frac_expected_50seeds:.0f}\\%)" for _, r in gl[~ok].iterrows()) or "--"
-        rows.append(f"{vn.replace('El Nino', r'El Ni\~no')} (50 initialisations) & {L.replace('V1', '$V_1$').replace('V2', '$V_2$')} & {int(ok.sum())} of {len(gl)} & {exc}")
-table(r"Sign test of $w_{\text{vol}}$ for the main-text layers (4 regions $\times$ 3 months = 12 cases per layer). A case counts as consistent when every initialisation gives $w_{\text{vol}}>0$ for $V_1$ or $w_{\text{vol}}<0$ for $V_2$. Upper block: 10 initialisations (strongest El Ni\~no years removed: 1982, 1997, 2015 and the following January and February). Lower block: 50 initialisations, with (i) all years, (ii) without the strongest El Ni\~no seasons and (iii) additionally without the incomplete 2023/24 season.", "tab:sign", "llcl", r"Test & Layer & Consistent cases & Exceptions (share of initialisations with expected sign)", rows, resize=True)
+        ok = gl.frac_expected_50seeds == 1
+        exc = (
+            "; ".join(
+                f"{NI[r.region]} {r.month} ({100 * r.frac_expected_50seeds:.0f}\\%)" for _, r in gl[~ok].iterrows()
+            )
+            or "--"
+        )
+        rows.append(
+            f"{vn.replace('El Nino', r'El Ni\~no')} (50 initialisations) & {L.replace('V1', '$V_1$').replace('V2', '$V_2$')} & {int(ok.sum())} of {len(gl)} & {exc}"
+        )
+table(
+    r"Sign test of $w_{\text{vol}}$ for the main-text layers (4 regions $\times$ 3 months = 12 cases per layer). A case counts as consistent when every initialisation gives $w_{\text{vol}}>0$ for $V_1$ or $w_{\text{vol}}<0$ for $V_2$. Upper block: 10 initialisations (strongest El Ni\~no years removed: 1982, 1997, 2015 and the following January and February). Lower block: 50 initialisations, with (i) all years, (ii) without the strongest El Ni\~no seasons and (iii) additionally without the incomplete 2023/24 season.",
+    "tab:sign",
+    "llcl",
+    r"Test & Layer & Consistent cases & Exceptions (share of initialisations with expected sign)",
+    rows,
+    resize=True,
+)
 
 # ------------------------------------------------------------------ Table S7 seasons
-PC = rd("revision_analyses/I_period_counts.csv"); PS = rd("revision_analyses/I_period_seasons.csv"); rows = []
+PC = rd("07_additional_analyses/I_period_counts.csv")
+PS = rd("07_additional_analyses/I_period_seasons.csv")
+rows = []
 cn = {"El Nino": r"El Ni\~no", "La Nina": r"La Ni\~na", "Neutral": "Neutral"}
+
+
 def seas(lst):
-    inc = set(PS[~PS.complete].jf_year); return " ".join(f"{int(y)}" + ("$^{*}$" if y in inc else "") for y in lst.split())
+    inc = set(PS[~PS.complete].jf_year)
+    return " ".join(f"{int(y)}" + ("$^{*}$" if y in inc else "") for y in lst.split())
+
+
 for _, r in PC.iterrows():
-    rows.append(f"{r.half.replace('(+Dec 2023)', '(+Dec 2023)')} & {cn[r.category]} & {r.labelled} & {r.complete_DJF} & {r.December_table} / {r.January_table} & {seas(r.seasons)}")
-table(r"DJF seasons in each half of the period split (seasons labelled by the year of their January; the first half starts with the 1979/80 season, the second half ends with the December 2023 month of the 2023/24 season). Labelled: ONI-labelled seasons; complete: seasons with December, January and February all in the record; the next column gives the number of seasons available in the December table and in the January/February tables. $^{*}$ Incomplete season (1980: January and February only; 2024: December only), both El Ni\~no. All 45 seasons: 16 El Ni\~no, 16 La Ni\~na, 13 Neutral; 43 complete.", "tab:seasons", "llcccp{5.2cm}", r"Half & Phase & Labelled & Complete & Dec / Jan,Feb & Seasons", rows, resize=False)
+    rows.append(
+        f"{r.half.replace('(+Dec 2023)', '(+Dec 2023)')} & {cn[r.category]} & {r.labelled} & {r.complete_DJF} & {r.December_table} / {r.January_table} & {seas(r.seasons)}"
+    )
+table(
+    r"DJF seasons in each half of the period split (seasons labelled by the year of their January; the first half starts with the 1979/80 season, the second half ends with the December 2023 month of the 2023/24 season). Labelled: ONI-labelled seasons; complete: seasons with December, January and February all in the record; the next column gives the number of seasons available in the December table and in the January/February tables. $^{*}$ Incomplete season (1980: January and February only; 2024: December only), both El Ni\~no. All 45 seasons: 16 El Ni\~no, 16 La Ni\~na, 13 Neutral; 43 complete.",
+    "tab:seasons",
+    "llcccp{5.2cm}",
+    r"Half & Phase & Labelled & Complete & Dec / Jan,Feb & Seasons",
+    rows,
+    resize=False,
+)
 
 # ------------------------------------------------------------------ Table S8 decomposition
-A = rd("revision_analyses/A_decomposition.csv"); A2 = rd("revision_analyses/A2_symmetric_decomposition.csv")
+A = rd("07_additional_analyses/A_decomposition.csv")
+A2 = rd("07_additional_analyses/A2_symmetric_decomposition.csv")
+
+
 def cell(df, band, part, q, n=2):
-    r = df[(df.band == band) & (df.part == part) & (df.quantity == q)].iloc[0]; return f"{f(r.estimate, n, True)} {iv(r.ci_lo, r.ci_hi, n, True)}"
-PARTS = [("outcropping (surface < 26 C)", "Outcropping"), ("below a warm surface (>= 26 C)", "Below warm surface"), ("total V2 (sum of both parts)", "Total")]
+    r = df[(df.band == band) & (df.part == part) & (df.quantity == q)].iloc[0]
+    return f"{f(r.estimate, n, True)} {iv(r.ci_lo, r.ci_hi, n, True)}"
+
+
+PARTS = [
+    ("outcropping (surface < 26 C)", "Outcropping"),
+    ("below a warm surface (>= 26 C)", "Below warm surface"),
+    ("total V2 (sum of both parts)", "Total"),
+]
 rows = []
 for band in ("basin", "west", "central", "east"):
     for key, nm in PARTS:
-        rows.append(f"{band.capitalize() if band != 'basin' else 'Box'} & {nm} & {cell(A, band, key, 'dV')} & {cell(A, band, key, 'area_term')} & {cell(A, band, key, 'thickness_term')} & {cell(A, band, key, 'cross_term')}")
-table(r"Area--thickness decomposition of the El Ni\~no minus La Ni\~na change in second-layer volume ($10^{14}$ m$^3$) with La Ni\~na as the reference state: $\Delta V=\Delta A\,h_{\text{La}}+A_{\text{La}}\,\Delta h+\Delta A\,\Delta h$ (area, thickness and cross terms), with 95\% bootstrap intervals (2000 resamples of seasons within phase; 16 El Ni\~no and 16 La Ni\~na labelled seasons).", "tab:decomp_full", "llcccc", r"Band & Part & $\Delta V$ & Area & Thickness & Cross", rows, resize=True)
-if os.environ.get('SI_SYMMETRIC'):   # symmetric decomposition (analysis A2) is left out of the supplement unless the authors choose to include it
+        rows.append(
+            f"{band.capitalize() if band != 'basin' else 'Box'} & {nm} & {cell(A, band, key, 'dV')} & {cell(A, band, key, 'area_term')} & {cell(A, band, key, 'thickness_term')} & {cell(A, band, key, 'cross_term')}"
+        )
+table(
+    r"Area--thickness decomposition of the El Ni\~no minus La Ni\~na change in second-layer volume ($10^{14}$ m$^3$) with La Ni\~na as the reference state: $\Delta V=\Delta A\,h_{\text{La}}+A_{\text{La}}\,\Delta h+\Delta A\,\Delta h$ (area, thickness and cross terms), with 95\% bootstrap intervals (2000 resamples of seasons within phase; 16 El Ni\~no and 16 La Ni\~na labelled seasons).",
+    "tab:decomp_full",
+    "llcccc",
+    r"Band & Part & $\Delta V$ & Area & Thickness & Cross",
+    rows,
+    resize=True,
+)
+if os.environ.get(
+    "SI_SYMMETRIC"
+):  # symmetric decomposition (analysis A2) is left out of the supplement unless the authors choose to include it
     rows = []
     for band in ("basin", "west", "central", "east"):
         for key, nm in PARTS:
-            rows.append(f"{band.capitalize() if band != 'basin' else 'Box'} & {nm} & {cell(A2, band, key, 'dV')} & {cell(A2, band, key, 'sym_area')} & {cell(A2, band, key, 'sym_thickness')}")
-    table(r"Symmetric version of Table~\ref{tab:decomp_full}: the average of the decompositions with La Ni\~na and with El Ni\~no as the reference state, equivalently the cross term shared equally between the area and thickness terms ($\Delta A\,(h_{\text{La}}+h_{\text{El}})/2$ and $\Delta h\,(A_{\text{La}}+A_{\text{El}})/2$; no cross term). Same data and resamples as Table~\ref{tab:decomp_full}.", "tab:decomp_sym", "llccc", r"Band & Part & $\Delta V$ & Area & Thickness", rows, resize=True)
+            rows.append(
+                f"{band.capitalize() if band != 'basin' else 'Box'} & {nm} & {cell(A2, band, key, 'dV')} & {cell(A2, band, key, 'sym_area')} & {cell(A2, band, key, 'sym_thickness')}"
+            )
+    table(
+        r"Symmetric version of Table~\ref{tab:decomp_full}: the average of the decompositions with La Ni\~na and with El Ni\~no as the reference state, equivalently the cross term shared equally between the area and thickness terms ($\Delta A\,(h_{\text{La}}+h_{\text{El}})/2$ and $\Delta h\,(A_{\text{La}}+A_{\text{El}})/2$; no cross term). Same data and resamples as Table~\ref{tab:decomp_full}.",
+        "tab:decomp_sym",
+        "llccc",
+        r"Band & Part & $\Delta V$ & Area & Thickness",
+        rows,
+        resize=True,
+    )
 
 
 # ------------------------------------------------------------------ Table S9 fixed depth
-B = rd("revision_analyses/B_fixed_depth_by_band_full_grid.csv"); rows = []
+B = rd("07_additional_analyses/B_fixed_depth_by_band_full_grid.csv")
+rows = []
 for area in ("box", "west", "central", "east"):
     for lay in ("0-50 m", "50-150 m"):
         s = B[(B.area == area) & (B.layer == lay)]
-        rows.append(f"{area.capitalize()} & {lay} & {int((s.w_feat > 0).sum())} of {len(s)} & {f(s.r_SST_feature.min())} to {f(s.r_SST_feature.max())}")
-table(r"Fixed-depth control in all 12 region--month cases: number of cases with a positive coefficient on the band-mean temperature in the SVM (seed 0), and range of the within-month correlation of the band-mean temperature with the Ni\~no SST of the same region. ``Box'' is 150$^\circ$E--80$^\circ$W; the bands are west 150$^\circ$E--160$^\circ$W, central 160$^\circ$W--120$^\circ$W, east 120$^\circ$W--80$^\circ$W.", "tab:fixed_all", "llcc", r"Area & Depth band & Positive coefficient & $r$(SST, band mean)", rows)
+        rows.append(
+            f"{area.capitalize()} & {lay} & {int((s.w_feat > 0).sum())} of {len(s)} & {f(s.r_SST_feature.min())} to {f(s.r_SST_feature.max())}"
+        )
+table(
+    r"Fixed-depth control in all 12 region--month cases: number of cases with a positive coefficient on the band-mean temperature in the SVM (seed 0), and range of the within-month correlation of the band-mean temperature with the Ni\~no SST of the same region. ``Box'' is 150$^\circ$E--80$^\circ$W; the bands are west 150$^\circ$E--160$^\circ$W, central 160$^\circ$W--120$^\circ$W, east 120$^\circ$W--80$^\circ$W.",
+    "tab:fixed_all",
+    "llcc",
+    r"Area & Depth band & Positive coefficient & $r$(SST, band mean)",
+    rows,
+)
 
 # ------------------------------------------------------------------ Table S10 ARI gains
-CD = rd("revision_analyses/CD_ari_paired_bootstrap.csv"); C2 = rd("revision_analyses/C2_own_region_ari_gain.csv"); rows = []
+CD = rd("07_additional_analyses/CD_ari_paired_bootstrap.csv")
+C2 = rd("07_additional_analyses/C2_own_region_ari_gain.csv")
+rows = []
+
+
 def gains(df, tag, title):
     for comp in df.comparison.unique():
-        a = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "per-month")].iloc[0]; b_ = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "shared-season")].iloc[0]
-        rows.append(f"{comp.replace('Nino', 'Ni\\~no').replace('V1,V2', '$V_1,V_2$').replace('V1', '$V_1$')} & {f(a.ARI_first, 3)} & {f(a.ARI_second, 3)} & {f(a['diff'], 3, True)} & {iv(a.ci_lo, a.ci_hi, 3, True)} & {iv(b_.ci_lo, b_.ci_hi, 3, True)}")
+        a = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "per-month")].iloc[0]
+        b_ = df[(df.comparison == comp) & (df.month == "DJF mean") & (df.scheme == "shared-season")].iloc[0]
+        rows.append(
+            f"{comp.replace('Nino', 'Ni\\~no').replace('V1,V2', '$V_1,V_2$').replace('V1', '$V_1$')} & {f(a.ARI_first, 3)} & {f(a.ARI_second, 3)} & {f(a['diff'], 3, True)} & {iv(a.ci_lo, a.ci_hi, 3, True)} & {iv(b_.ci_lo, b_.ci_hi, 3, True)}"
+        )
     rows.append(r"\midrule")
-rows.append(r"\multicolumn{6}{l}{\emph{Own-region gain from adding $V_1$ to SST (main text, Section 3.4)}}"); gains(C2, "C2", "")
-rows.append(r"\multicolumn{6}{l}{\emph{Gain from adding $V_1$ to a baseline that already has Ni\~no 3.4 SST}}"); gains(CD[CD.analysis == "C"], "C", "")
-rows.append(r"\multicolumn{6}{l}{\emph{Volume only ($V_1,V_2$) minus SST only}}"); gains(CD[CD.analysis == "D"], "D", "")
+
+
+rows.append(r"\multicolumn{6}{l}{\emph{Own-region gain from adding $V_1$ to SST (main text, Section 3.4)}}")
+gains(C2, "C2", "")
+rows.append(r"\multicolumn{6}{l}{\emph{Gain from adding $V_1$ to a baseline that already has Ni\~no 3.4 SST}}")
+gains(CD[CD.analysis == "C"], "C", "")
+rows.append(r"\multicolumn{6}{l}{\emph{Volume only ($V_1,V_2$) minus SST only}}")
+gains(CD[CD.analysis == "D"], "D", "")
 rows = rows[:-1]
-table(r"Paired-bootstrap differences in ARI against ONI labels (DJF mean; 500 resamples; point estimates with 10 K-means restarts, resamples with 5; K-means seed 0). Columns: ARI of the first and second feature set named, their difference, and 95\% intervals when each calendar month resamples its own seasons (per-month) and when whole seasons are resampled jointly for the three months (shared-season).", "tab:ari_gain", "lccccc", r"Comparison & First & Second & Difference & Per-month interval & Shared-season interval", rows, resize=True)
+table(
+    r"Paired-bootstrap differences in ARI against ONI labels (DJF mean; 500 resamples; point estimates with 10 K-means restarts, resamples with 5; K-means seed 0). Columns: ARI of the first and second feature set named, their difference, and 95\% intervals when each calendar month resamples its own seasons (per-month) and when whole seasons are resampled jointly for the three months (shared-season).",
+    "tab:ari_gain",
+    "lccccc",
+    r"Comparison & First & Second & Difference & Per-month interval & Shared-season interval",
+    rows,
+    resize=True,
+)
 
 # ------------------------------------------------------------------ Table S11 lead-lag
-rows = [f"{s.replace('_', ' ')} & {int(r.best_leading_lag)} & {f(r.r_best, 3)} & {f(r.r_lag3, 3)} & {f(r.r_lag4, 3)} & {f(r.r_lag5, 3)}" for s, r in EL.iterrows()]
-table(r"Lead correlation with the Ni\~no 3.4 anomaly (volume leads) for the four like-for-like series: threshold ($T\geq24$ or $20^\circ$C) and western edge of the box (150 or 120$^\circ$E; east edge 80$^\circ$W).", "tab:lag", "lccccc", r"Series & Best lead (months) & $r$ at best lead & $r$ at 3 & $r$ at 4 & $r$ at 5", rows)
+rows = [
+    f"{s.replace('_', ' ')} & {int(r.best_leading_lag)} & {f(r.r_best, 3)} & {f(r.r_lag3, 3)} & {f(r.r_lag4, 3)} & {f(r.r_lag5, 3)}"
+    for s, r in EL.iterrows()
+]
+table(
+    r"Lead correlation with the Ni\~no 3.4 anomaly (volume leads) for the four like-for-like series: threshold ($T\geq24$ or $20^\circ$C) and western edge of the box (150 or 120$^\circ$E; east edge 80$^\circ$W).",
+    "tab:lag",
+    "lccccc",
+    r"Series & Best lead (months) & $r$ at best lead & $r$ at 3 & $r$ at 4 & $r$ at 5",
+    rows,
+)
 rows = []
 E1 = EB[EB.lags == "own best lag"]
 for comp, g_ in E1.groupby("comparison", sort=False):
     cs = {(r.bootstrap, r.block_months): (r.ci_lo, r.ci_hi) for _, r in g_.iterrows()}
-    rows.append(f"{comp.replace('_', ' ')} & {f(g_.observed_diff.iloc[0], 3, True)} & {iv(*cs[('pair-intact', 12)], 3, True)} & {iv(*cs[('pair-intact', 24)], 3, True)} & {iv(*cs[('existing', 12)], 3, True)} & {iv(*cs[('existing', 24)], 3, True)}")
-table(r"Differences between lead correlations at each series' own best leading lag, with 95\% moving-block bootstrap intervals (2000 resamples). Pair-intact: each lagged pair is kept intact; seam-mixing: the lag is applied after resampling, so pairs straddling a block seam mix two blocks.", "tab:lead", "lccccc", r"Difference & Observed & Pair-intact, 12 mo & Pair-intact, 24 mo & Seam-mixing, 12 mo & Seam-mixing, 24 mo", rows, resize=True)
+    rows.append(
+        f"{comp.replace('_', ' ')} & {f(g_.observed_diff.iloc[0], 3, True)} & {iv(*cs[('pair-intact', 12)], 3, True)} & {iv(*cs[('pair-intact', 24)], 3, True)} & {iv(*cs[('existing', 12)], 3, True)} & {iv(*cs[('existing', 24)], 3, True)}"
+    )
+table(
+    r"Differences between lead correlations at each series' own best leading lag, with 95\% moving-block bootstrap intervals (2000 resamples). Pair-intact: each lagged pair is kept intact; seam-mixing: the lag is applied after resampling, so pairs straddling a block seam mix two blocks.",
+    "tab:lead",
+    "lccccc",
+    r"Difference & Observed & Pair-intact, 12 mo & Pair-intact, 24 mo & Seam-mixing, 12 mo & Seam-mixing, 24 mo",
+    rows,
+    resize=True,
+)
 
 # ------------------------------------------------------------------ Table S12 period results
-G2 = rd("revision_analyses/G2_composites_by_period.csv"); per = list(G2.period.unique()); G1 = rd("revision_analyses/G1_sign_test_by_period.csv")
-nm = {"thick_change": "thickness change (m)", "D26_swing": "$D_{26}$ swing (m)", "D24_swing": "$D_{24}$ swing (m)", "V2_swing": "$V_2$ swing ($10^{14}$ m$^3$)", "V1_swing": "$V_1$ swing ($10^{14}$ m$^3$)", "V2out_swing": "$V_2$ outcropping swing", "V2sub_swing": "$V_2$ below warm surface swing"}
+G2 = rd("07_additional_analyses/G2_composites_by_period.csv")
+per = list(G2.period.unique())
+G1 = rd("07_additional_analyses/G1_sign_test_by_period.csv")
+nm = {
+    "thick_change": "thickness change (m)",
+    "D26_swing": "$D_{26}$ swing (m)",
+    "D24_swing": "$D_{24}$ swing (m)",
+    "V2_swing": "$V_2$ swing ($10^{14}$ m$^3$)",
+    "V1_swing": "$V_1$ swing ($10^{14}$ m$^3$)",
+    "V2out_swing": "$V_2$ outcropping swing",
+    "V2sub_swing": "$V_2$ below warm surface swing",
+}
 rows = []
 for band in ("central", "east", "west"):
     for q, lab in nm.items():
-        key = f"{band}_{q}"; s = G2[G2.quantity == key]
-        if s.empty: continue
-        rows.append(f"{band.capitalize()}: {lab} & " + " & ".join(f"{f(s[s.period == p].estimate.iloc[0], 1 if '(m)' in lab else 2, True)} {iv(s[s.period == p].ci_lo.iloc[0], s[s.period == p].ci_hi.iloc[0], 1 if '(m)' in lab else 2, True)}" for p in per))
+        key = f"{band}_{q}"
+        s = G2[G2.quantity == key]
+        if s.empty:
+            continue
+        rows.append(
+            f"{band.capitalize()}: {lab} & "
+            + " & ".join(
+                f"{f(s[s.period == p].estimate.iloc[0], 1 if '(m)' in lab else 2, True)} {iv(s[s.period == p].ci_lo.iloc[0], s[s.period == p].ci_hi.iloc[0], 1 if '(m)' in lab else 2, True)}"
+                for p in per
+            )
+        )
 other = G2[~G2.quantity.str.match(r"^(west|central|east)_")]
 for q in other.quantity.unique():
-    s = other[other.quantity == q]; rows.append(f"{q.replace('_', ' ')} & " + " & ".join(f(s[s.period == p].estimate.iloc[0], 2) for p in per))
+    s = other[other.quantity == q]
+    rows.append(f"{q.replace('_', ' ')} & " + " & ".join(f(s[s.period == p].estimate.iloc[0], 2) for p in per))
 ok = G1.assign(ok=G1.frac_expected_sign_50seeds == 1).groupby("subset").ok.sum()
-hdr = "Quantity & " + " & ".join(p.replace("(1980-2024 seasons)", "(all seasons)").replace("2000-2023", "2000--2023").replace("1980-1999", "1980--1999") for p in per)
-table(rf"Composites by period (seasons labelled by the year of their January; second half includes the December 2023 month of 2023/24; Table~\ref{{tab:seasons}}), with 95\% bootstrap intervals (2000 resamples of seasons within phase and period). Sign test (50 initialisations, 24 region--month--layer cases): all 24 cases have the expected sign in every initialisation in {int(ok.get('1980-1999', 0))} of 24 cases for 1980--1999 and {int(ok.get('2000-2023', 0))} of 24 for 2000--2023.", "tab:period", "lccc", hdr, rows, resize=True)
+hdr = "Quantity & " + " & ".join(
+    p.replace("(1980-2024 seasons)", "(all seasons)")
+    .replace("2000-2023", "2000--2023")
+    .replace("1980-1999", "1980--1999")
+    for p in per
+)
+table(
+    rf"Composites by period (seasons labelled by the year of their January; second half includes the December 2023 month of 2023/24; Table~\ref{{tab:seasons}}), with 95\% bootstrap intervals (2000 resamples of seasons within phase and period). Sign test (50 initialisations, 24 region--month--layer cases): all 24 cases have the expected sign in every initialisation in {int(ok.get('1980-1999', 0))} of 24 cases for 1980--1999 and {int(ok.get('2000-2023', 0))} of 24 for 2000--2023.",
+    "tab:period",
+    "lccc",
+    hdr,
+    rows,
+    resize=True,
+)
 
 # ------------------------------------------------------------------ Table S13 vertical
-H = rd("revision_analyses/H_isotherm_depth_vertical_sensitivity.csv"); rows = []
+H = rd("07_additional_analyses/H_isotherm_depth_vertical_sensitivity.csv")
+rows = []
 for _, r in H.iterrows():
-    rows.append(f"{r.isotherm_depth} & {r.band.capitalize()} & {f(r.D24_swing, 1, True)} & {f(r.D26_swing, 1, True)} & {f(r.thick_La, 1)} & {f(r.thick_El, 1)} & {f(r.thick_change, 1, True)}")
-table(r"Sensitivity of the isotherm-depth diagnostics to the vertical placement of the isotherm (levels are 10~m apart): linear interpolation between level centres (main text) against placing the isotherm at the upper or lower bracketing level centre. Swings and thickness change are El Ni\~no minus La Ni\~na; thickness is the 24--26$^\circ$C layer in La Ni\~na and El Ni\~no (m).", "tab:vert", "llccccc", r"Isotherm placement & Band & $D_{24}$ swing & $D_{26}$ swing & Thickness La Ni\~na & Thickness El Ni\~no & Change", rows, resize=True)
+    rows.append(
+        f"{r.isotherm_depth} & {r.band.capitalize()} & {f(r.D24_swing, 1, True)} & {f(r.D26_swing, 1, True)} & {f(r.thick_La, 1)} & {f(r.thick_El, 1)} & {f(r.thick_change, 1, True)}"
+    )
+table(
+    r"Sensitivity of the isotherm-depth diagnostics to the vertical placement of the isotherm (levels are 10~m apart): linear interpolation between level centres (main text) against placing the isotherm at the upper or lower bracketing level centre. Swings and thickness change are El Ni\~no minus La Ni\~na; thickness is the 24--26$^\circ$C layer in La Ni\~na and El Ni\~no (m).",
+    "tab:vert",
+    "llccccc",
+    r"Isotherm placement & Band & $D_{24}$ swing & $D_{26}$ swing & Thickness La Ni\~na & Thickness El Ni\~no & Change",
+    rows,
+    resize=True,
+)
 
 # ------------------------------------------------------------------ Table S14 reproducibility
 W(r"\clearpage")
 # ------------------------------------------------------------------ Figures
-FIGS = [("figures/fig_svm12.png", r"As Figure 4 of the main text, for Ni\~no 1+2."), ("figures/fig_svm4.png", r"As Figure 4 of the main text, for Ni\~no 4."),
-        ("figures/phase_diagram.png", r"Composite ENSO-cycle paths (months $-12$ to $+11$ relative to peak January) in (Ni\~no 3.4, $V_1$) and (Ni\~no 3.4, $V_2$) space for El Ni\~no and La Ni\~na."),
-        ("figures/western_boundary_sweep.png", r"Lead correlation and partial correlation beyond persistence as the western edge of the volume box moves from 120$^\circ$E to 170$^\circ$E."),
-        ("figures/threshold_sweep.png", r"As Figure S4, as the temperature threshold is varied from 20$^\circ$C to 28$^\circ$C."),
-        ("figures/figS_k345_Nino3.4.png", r"K-means with $K=3,4,5$ (left to right), December, Ni\~no 3.4, first layer (top) and second layer (bottom). Circles: strong El Ni\~no years; stars: strong La Ni\~na years."),
-        ("figures/figS_k345_Nino1+2.png", r"As Figure S6, for Ni\~no 1+2."), ("figures/figS_k345_Nino4.png", r"As Figure S6, for Ni\~no 4."),
-        ("figures/figS_raw_series.png", r"Unadjusted monthly volume (solid) and Ni\~no 3.4 SST (dotted), 1980--2023, for the first layer (top) and second layer (bottom). The strong seasonal cycle, especially in the second layer, is why the main text uses anomalies for lead-lag and within-month analyses. Shaded bars are strong El Ni\~no (red) and La Ni\~na (blue) years.")]
-for p, c in FIGS: fig(p, c, 0.85 if "k345" not in p else 0.95)
+FIGS = [
+    ("figures/fig_svm12.png", r"As Figure 4 of the main text, for Ni\~no 1+2."),
+    ("figures/fig_svm4.png", r"As Figure 4 of the main text, for Ni\~no 4."),
+    (
+        "figures/phase_diagram.png",
+        r"Composite ENSO-cycle paths (months $-12$ to $+11$ relative to peak January) in (Ni\~no 3.4, $V_1$) and (Ni\~no 3.4, $V_2$) space for El Ni\~no and La Ni\~na.",
+    ),
+    (
+        "figures/western_boundary_sweep.png",
+        r"Lead correlation and partial correlation beyond persistence as the western edge of the volume box moves from 120$^\circ$E to 170$^\circ$E.",
+    ),
+    (
+        "figures/threshold_sweep.png",
+        r"As Figure S4, as the temperature threshold is varied from 20$^\circ$C to 28$^\circ$C.",
+    ),
+    (
+        "figures/fig_kmeans_k345_Nino3.4.png",
+        r"K-means with $K=3,4,5$ (left to right), December, Ni\~no 3.4, first layer (top) and second layer (bottom). Circles: strong El Ni\~no years; stars: strong La Ni\~na years.",
+    ),
+    ("figures/fig_kmeans_k345_Nino1+2.png", r"As Figure S6, for Ni\~no 1+2."),
+    ("figures/fig_kmeans_k345_Nino4.png", r"As Figure S6, for Ni\~no 4."),
+    (
+        "figures/fig_raw_series.png",
+        r"Unadjusted monthly volume (solid) and Ni\~no 3.4 SST (dotted), 1980--2023, for the first layer (top) and second layer (bottom). The strong seasonal cycle, especially in the second layer, is why the main text uses anomalies for lead-lag and within-month analyses. Shaded bars are strong El Ni\~no (red) and La Ni\~na (blue) years.",
+    ),
+]
+for p, c in FIGS:
+    fig(p, c, 0.85 if "k345" not in p else 0.95)
 W(r"\end{document}")
-open(f"{HERE}/si_wwv_adsaa.tex", "w").write("\n".join(out)); print("wrote si_wwv_adsaa.tex")
+open(f"{HERE}/si_wwv_adsaa.tex", "w").write("\n".join(out))
+print("wrote si_wwv_adsaa.tex")

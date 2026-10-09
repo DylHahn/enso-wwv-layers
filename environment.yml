@@ -1,4 +1,4 @@
-name: enso
+name: wwv-layers
 channels: [conda-forge]
 dependencies:
   - python=3.12
@@ -9,4 +9,8 @@ dependencies:
   - xarray
   - netcdf4
   - matplotlib
-# Versions used for the paper results: numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, xarray 2026.7.0, matplotlib 3.11.1
+  - pip
+  - pip:
+      - adjustText
+# Versions used for the results in the paper: numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, xarray 2026.7.0, matplotlib 3.11.1.
+# Code style: black, line length 120 (see pyproject.toml); not needed to run anything.

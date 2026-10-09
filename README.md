@@ -1,37 +1,101 @@
-# Code and derived data: "Two Layers of Equatorial Pacific Warm Water Volume Respond Oppositely to ENSO"
+# Two layers of equatorial Pacific warm water volume respond oppositely to ENSO — code and derived data
 
-GODAS 1980-2023; layers V1 (T >= 26 C) and V2 (24 <= T < 26 C), 5S-5N, 150E-80W.
+Code, derived data and figure scripts for
+
+> Lafarga, D., Bucich, M., Hahn, D. S., and Shen, S. S. P. *Two Layers of Equatorial Pacific Warm Water Volume Respond Oppositely to ENSO.* (submitted to *Advances in Data Science and Adaptive Analysis*).
+
+The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a first layer
+(V1: T ≥ 26 °C) and a second layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
+within-month correlations, composites, an outcrop split, an area–thickness decomposition, bootstrap tests and lead-lag correlations.
+Every number, table, figure and appendix table of the paper can be regenerated from this repository.
+
+## Quick start
+
+```bash
+conda env create -f environment.yml && conda activate wwv-layers      # or: pip install -r requirements.txt
+./run_all.sh --no-godas      # everything that does not need GODAS (uses the derived data that ship in results/ and data/cache/)
+# full pipeline from the raw reanalysis:
+export GODAS_DIR=/path/to/GODAS_data     # folder with pottmp.<year>.nc, see data/README.md
+./run_all.sh
+```
+
+The index files (Niño SST, ONI) are included as pinned copies in `data/indices/`; GODAS is not (about 8 GB, NOAA PSL).
+Outputs go to `results/` (set `RESULTS_DIR` to write elsewhere). A full run takes roughly 20–40 minutes on a laptop.
 
 ## Layout
-- `repo_paths.py`  central paths. `GODAS_DIR` (env var) = folder with NOAA PSL GODAS `pottmp.<year>.nc` (not redistributed; <https://psl.noaa.gov/data/gridded/data.godas.html>). `RESULTS_DIR` (env var, optional) overrides `results/`.
-- `data/indices/`  pinned local copies of the Nino SST index files and CPC ONI used for every result (`RETRIEVED.txt` has retrieval dates). `data/cache/godas_band_cache.npz` = derived band quantities.
-- `analysis/taskN_*/`  scripts; `results/taskN_*/`  their outputs (CSV/PNG/TXT). `analysis/task7_revision/` -> `results/revision_analyses/`.
-- `figures/`  scripts for the manuscript figures (outputs are written next to the scripts).
-- `environment.yml`, `run_revision_analyses.sh`.
 
-## Paper item -> script
-| Item | Script(s) | Output |
+```
+repo_paths.py            central paths (GODAS_DIR, RESULTS_DIR); every script finds it by walking up from its own folder
+run_all.sh               regenerates results, figures and appendix tables, in dependency order
+data/                    pinned NOAA index files, a derived GODAS cache, data/README.md
+analysis/                scripts, one folder per stage (below)
+results/                 outputs of each stage (CSV, a few PNG/TXT), same folder names as analysis/
+figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-5 as submitted
+supplement/              builds the paper's appendix tables, the check that numbers in the text match the results, and a fuller supplement PDF
+```
+
+### Analysis stages
+
+| Stage | Question / content | Scripts (`analysis/<stage>/`) | Main outputs (`results/<stage>/`) |
+|---|---|---|---|
+| `03_event_labels` | ONI-based DJF event labels (El Niño ≥ +0.5, La Niña ≤ −0.5) | `build_oni_labels.py` | `oni_djf_labels.csv` |
+| `01_volumes_composites` | Monthly V1, V2, V_total, V20 and isotherm depths; volumes by longitude band; DJF composites; longitude–depth composite | `compute_timeseries.py` (GODAS), `spatial_bands.py` (GODAS), `composites.py`, `lon_depth_composite.py` (GODAS) | `monthly_timeseries.csv`, `monthly_timeseries_by_band.csv`, `lon_depth_isotherms.csv` |
+| `02_ari_vs_oni` | Do K-means clusters of (SST, volume) recover ONI states? ARI and silhouette by feature set | `run_circularity_check.py`, `bootstrap_ci.py` | `circularity_results.csv`, `bootstrap_ci_results.csv` |
+| `04_lead_lag` | Lead–lag correlation of the volumes with Niño 3.4; conventional WWV (20 °C, 120°E–80°W); phase diagrams | `compute_conventional_wwv.py` (GODAS), `compute_box120_extras.py` (GODAS), `lead_lag_analysis.py`, `followups.py`, `phase_diagram.py` | `lagcorr_*.csv`, `beat_persistence.csv`, `phase_diagram.png` |
+| `05_robustness` | Seed stability of the SVM, anomalies versus raw values, threshold and western-boundary sweeps | `seed_stability.py`, `anomaly_reclustering.py`, `threshold_sweep.py` (GODAS), `western_boundary_sweep.py` (GODAS) | `seed_stability_w_ranges.csv`, `threshold_sweep.csv/.png`, `western_boundary_sweep.csv/.png` |
+| `06_outcrop_and_signs` | Bootstrap of the central-Pacific diagnostics; layer-threshold sign test; V2 outcrop split; sign tests without strong events and detrended; within-month correlations | `bootstrap_and_thresholds.py` (GODAS), `outcrop_split.py` (GODAS), `sign_tests_robustness.py`, `within_month_correlations.py` | `bootstrap_mechanism.csv`, `threshold_sign_test.csv`, `v2_outcrop_split_*.csv`, `review_sign_tests.csv`, `within_month_correlations.csv` |
+| `07_additional_analyses` | Area–thickness decomposition (A, A2), fixed-depth control by band (B), paired-bootstrap ARI gains (C2, CD), box versus threshold in lead–lag (E), SVM stability in standardised space (F), period split and sensitivity (G), vertical resolution (H), season lists (I), surface fraction by longitude (J), Niño 3.4 by phase (K) | `analysis_A…K_*.py`, `build_cache.py` (GODAS), `reproduce_existing.py`, `extra_flag_checks.py`, `common.py` | `A_decomposition.csv`, `B_fixed_depth_by_band_full_grid.csv`, `CD_ari_paired_bootstrap.csv`, `E_*.csv`, `F_svm_stability_normalised.csv`, `G*_*.csv`, … |
+| `exploratory` | Early cross-checks and an eastern/central-Pacific event-type analysis. **Not used for any number or figure in the paper.** | `ep_cp_*.py`, `build_ep_cp_labels.py`, `fixed_depth_clustering.py`, `fixed_lag_and_smoothing.py`, `regenerate_dec_nino34_svm.py` | `results/exploratory/` |
+
+Steps marked (GODAS) read the raw reanalysis; all others run from the derived data in `results/`.
+
+## Where each item of the paper comes from
+
+| Paper item | Script | Output |
 |---|---|---|
-| Fig 1 (3-D temperature) | `figures/make_fig1_3d_temperature.py` (needs GODAS) | `figures/fig1_*.png` |
-| Fig 5c data (surface < 26 C by longitude), Nino 3.4 SST by phase | `analysis/task7_revision/analysis_J_surface_fraction_by_longitude.py` (GODAS), `analysis_K_nino34_by_phase_and_crossings.py` | `results/revision_analyses/J_*.csv`, `K_*.csv` |
-| Fig 2, 3, 4, 5 and SI K-means/SVM figures | `figures/make_ws_figures.py` (+ `make_fig_svm.py`, `make_fig_mechanism.py`, `make_fig_motivation.py`) | `figures/fig_*_ws.png` |
-| Monthly V1, V2, V20 series | `analysis/task1_relabeling/compute_timeseries.py` (GODAS) | `results/task1_relabeling/monthly_timeseries.csv` |
-| ONI DJF labels (45 seasons) | `analysis/task3_labels/build_oni_labels.py` | `results/task3_labels/oni_djf_labels.csv` |
-| Table 1 / Table S1 (SVM normal vectors, seed stability) | `analysis/task5_robustness/seed_stability.py`; revision version `task7_revision/analysis_F_svm_stability.py` | `seed_stability_w_ranges.csv`; `F_svm_stability_normalised.csv`, `F_proposed_Table1.tex` |
-| Table 3 (fixed-depth) | `analysis/task1_relabeling/fixed_depth_clustering.py` | `fixed_depth_svm_geometry.csv` |
-| Table 4 (longitude bands), Fig 5 mechanism | `analysis/task1_relabeling/spatial_bands.py`, `lon_depth_composite.py`; bootstrap `task6_submission_checks/bootstrap_and_thresholds.py` | `composites_by_band.csv`, `lon_depth_isotherms.csv`, `bootstrap_mechanism.csv` |
-| Table 5 (outcrop split) | `analysis/task6_submission_checks/outcrop_split.py` | `v2_outcrop_split_*.csv` |
-| Table 6 (ARI vs ONI) | `analysis/task2_circularity/run_circularity_check.py`, `bootstrap_ci.py` | `circularity_results.csv`, `bootstrap_ci_results.csv` |
-| Lead-lag (SI Text S1) | `analysis/task4_leadlag/*.py` | `lagcorr_*.csv`, `block_bootstrap_difference_test.csv` |
-| Appendices of the paper (ADSAA takes no supplementary files): `supplement/make_appendix.py` writes `adsaa/appendix_wwv.tex` from the result CSVs |  | `adsaa/appendix_wwv.tex` |
-| Full supplement (Tables S1-S14, Figures S1-S9; kept here only) | `supplement/make_supplement.py` (tables from the result CSVs), figure scripts above; `supplement/check_shared_values.py` compares main-text numbers with the CSVs (211 checks) | `supplement/si_wwv_adsaa.pdf` |
-| Revision analyses A-H (+ A2 symmetric decomposition, C2 own-region ARI gain, I season lists) | `analysis/task7_revision/*.py` (`run_revision_analyses.sh`) | `results/revision_analyses/RESULTS_SUMMARY.md` |
+| Figure 1 (GODAS temperature, 3-D) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_clean.png` (submitted version: `figures/paper/Figure_1.png`) |
+| Figures 2, 3 (composites, anomalies) | `figures/make_ws_figures.py 2`, `3` | `fig_composites_ws.png`, `fig_anomalies_ws.png` |
+| Figure 4 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
+| Figure 5 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
+| Table 1 (SVM direction, Niño 3.4) and Table 2 (sign of w_vol by region) | `07/analysis_F_svm_stability.py` | `F_svm_stability_normalised.csv` |
+| Table 3 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
+| Table 4 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
+| Table 5 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |
+| Table 6 (area–thickness decomposition) | `07/analysis_A_decomposition.py` (`A2` is the symmetric variant, not in the paper) | `A_decomposition.csv` |
+| Table 7 (ARI against ONI) | `02/run_circularity_check.py` | `circularity_results.csv` |
+| Section 3.3 surface fractions (Fig 5c) | `07/analysis_J_surface_fraction_by_longitude.py` | `J_surface_below26_by_longitude.csv` |
+| Section 3.4 ARI gains and baseline test | `07/analysis_C2_own_region_gain.py`, `analysis_CD_ari_bootstrap.py` | `C2_own_region_ari_gain.csv`, `CD_ari_paired_bootstrap.csv` |
+| Section 3.5 lead–lag, box versus threshold | `04/lead_lag_analysis.py`, `07/analysis_E_wwv_box_threshold.py` | `lagcorr_*.csv`, `E_lag_correlations.csv`, `E_block_bootstrap_differences.csv` |
+| Appendix A (lead–lag tables, phase diagram, sweeps) | `07/analysis_E…`, `04/phase_diagram.py`, `05/*sweep.py` | as above |
+| Appendix B (season lists) | `07/analysis_I_period_seasons.py` | `I_period_seasons.csv`, `I_period_counts.csv` |
+| Appendix C (robustness tables, K = 3, 4, 5 figure) | `07/analysis_F…`, `06/bootstrap_and_thresholds.py`, `06/sign_tests_robustness.py`, `07/analysis_G…`, `06/within_month_correlations.py`, `07/analysis_B…`, `figures/make_fig_kmeans_k345.py` | `F_*`, `threshold_sign_test.csv`, `review_sign_tests.csv`, `G*_*.csv`, `within_month_correlations.csv`, `B_*` |
+| Appendix D (mechanism intervals, decomposition, vertical resolution) | `06/bootstrap_and_thresholds.py`, `07/analysis_A…`, `07/analysis_H_vertical_resolution.py` | `bootstrap_mechanism.csv`, `A_decomposition.csv`, `H_isotherm_depth_vertical_sensitivity.csv` |
+| Appendix E (ARI comparisons) | `07/analysis_CD…`, `07/analysis_C2…` | `CD_ari_paired_bootstrap.csv`, `C2_own_region_ari_gain.csv` |
+| Appendix tables (LaTeX) | `supplement/make_appendix.py` | `../adsaa/appendix_wwv.tex` |
+| Numbers quoted in the text agree with the results | `supplement/check_shared_values.py` | `supplement/shared_value_check.csv` |
 
-Check the table numbering against the current manuscript before submission.
+Material that is not in the paper (the full supplement tables, Niño 1+2 and Niño 4 figures, period-split composites, the raw-series figure) is in
+`supplement/` (`si_wwv_adsaa.pdf`) and `figures/`.
+
+## Conventions
+
+- **Layers.** V1: T ≥ 26 °C; V2: 24 °C ≤ T < 26 °C; V_total = V1 + V2 (T ≥ 24 °C); V20 (T ≥ 20 °C) is the conventional WWV. Each grid cell is classified by the temperature at its level centre.
+  Volumes are in m³ (tables and figures use 10¹⁴ m³), over 5°S–5°N, 150°E–80°W, 0–250 m (the conventional WWV uses 120°E–80°W).
+- **Seasons.** A DJF season is labelled by the year of its January in the code (`jf_year`: 1983 = Dec 1982 + Jan + Feb 1983). The record runs January 1980–December 2023,
+  so 1979/80 (`jf_year` 1980) has only January and February and 2023/24 (`jf_year` 2024) only December; 43 of the 45 labelled seasons are complete.
+  Composites average all DJF months available for the 45 labelled seasons (16 El Niño, 16 La Niña, 13 Neutral); `06/bootstrap_and_thresholds.py` uses only the 43 complete seasons.
+- **Random numbers.** All bootstraps and K-means runs are seeded. The number of K-means initialisations differs by analysis (50 for the SVM-direction tables and the period split,
+  10 for the threshold sweep and the sign tests of stage 06, one fixed seed for the ARI scores); see Section 2.5 of the paper.
+- **Regions.** Niño 1+2, 3, 3.4 and 4 SST from the NOAA PSL files; volumes are the same basin-wide quantity for every region.
 
 ## Reproducibility notes
-- All scripts read the pinned index files in `data/indices/` (the original task scripts downloaded them from NOAA at run time). With the pinned files, the 24 outputs of the non-GODAS original scripts (tasks 2-6) and the two GODAS sweeps (threshold, western boundary) were regenerated and match the stored results to 1e-9.
-- Composites in the paper average all DJF months of the 45 ONI-labelled seasons (16 El Nino, 16 La Nina, 13 Neutral), including the incomplete 1979/80 (Jan-Feb only) and 2023/24 (Dec only) seasons; the Table S3 bootstrap uses the 43 complete seasons. See `results/revision_analyses/I_period_seasons.csv`.
-- Every `task7_revision` output in `results/revision_analyses/` was regenerated from this folder and is byte-identical to the original run (A, CD and F checked after the move).
-- `results/task6_submission_checks/review_ari_gain_bootstrap.csv` is kept as originally produced. Re-running `review_checks.py` gives identical point estimates but different bootstrap CIs (e.g. Nino 3.4: [-0.24, 0.16] original, [-0.29, 0.18] rerun) although the seed is fixed. This file is superseded by `CD_ari_paired_bootstrap.csv` and is not used for a number in the paper.
-- Scripts that read GODAS need `GODAS_DIR`; scripts that read only the CSVs/cache run without it.
+
+- With the pinned index files, every script reproduces the stored results to 1e-9 (checked by running `run_all.sh` on a clean copy of the repository).
+- The first run of `figures/make_ws_figures.py 5` and of `06/bootstrap_and_thresholds.py` reads GODAS once and writes a small cache next to its outputs.
+- `supplement/check_shared_values.py` compares more than 200 numbers quoted in `adsaa/wwv_adsaa.tex` with the result files; run it after any change.
+- Python scripts are formatted with `black` (line length 120).
+
+## License and citation
+
+Code and derived data: MIT license (`LICENSE`); the NOAA input files remain under NOAA's terms. Please cite the paper and, once archived, the Zenodo record (`CITATION.cff`).
+Contact: Samuel S. P. Shen, sshen@sdsu.edu (corresponding author); Dylan S. Hahn, dhahn4065@sdsu.edu.

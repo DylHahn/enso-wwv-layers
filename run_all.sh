@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Regenerate every result, figure and appendix table of the paper.
+#
+#   ./run_all.sh                 full pipeline, starting from GODAS (set GODAS_DIR first)
+#   ./run_all.sh --no-godas      skip the steps that read GODAS and use the derived data that ship in results/ and data/cache/
+#
+# Outputs go to results/ (override with RESULTS_DIR), figures to figures/, appendix tables to ../adsaa/appendix_wwv.tex.
+# Total run time is roughly 20-40 minutes on a laptop; the GODAS steps add a few minutes of I/O.
+set -euo pipefail
+cd "$(dirname "$0")"
+PY=${PYTHON:-python}
+NOGODAS=0; [[ "${1:-}" == "--no-godas" ]] && NOGODAS=1
+if [[ $NOGODAS -eq 0 && -z "${GODAS_DIR:-}" && ! -d data/GODAS_data ]]; then
+  echo "GODAS_DIR is not set (folder with pottmp.<year>.nc from NOAA PSL). Set it, or run with --no-godas."; exit 1
+fi
+run()   { echo "== $1"; $PY "analysis/$1.py"; }                       # needs no GODAS
+rung()  { if [[ $NOGODAS -eq 1 ]]; then echo "-- skipped (GODAS): $1"; else run "$1"; fi; }   # reads GODAS
+
+# 03 event labels -> 01 volumes and composites
+run  03_event_labels/build_oni_labels
+rung 01_volumes_composites/compute_timeseries
+rung 01_volumes_composites/spatial_bands
+run  01_volumes_composites/composites
+rung 01_volumes_composites/lon_depth_composite
+# 02 ARI against ONI labels
+run  02_ari_vs_oni/run_circularity_check
+run  02_ari_vs_oni/bootstrap_ci
+# 04 lead-lag
+rung 04_lead_lag/compute_conventional_wwv
+rung 04_lead_lag/compute_box120_extras
+run  04_lead_lag/lead_lag_analysis
+run  04_lead_lag/followups
+run  04_lead_lag/phase_diagram
+# 05 robustness
+run  05_robustness/seed_stability
+run  05_robustness/anomaly_reclustering
+rung 05_robustness/threshold_sweep
+rung 05_robustness/western_boundary_sweep
+# 06 outcrop split and sign tests
+rung 06_outcrop_and_signs/bootstrap_and_thresholds
+rung 06_outcrop_and_signs/outcrop_split
+run  06_outcrop_and_signs/sign_tests_robustness
+run  06_outcrop_and_signs/within_month_correlations
+# 07 additional analyses (decomposition, period split, ARI baselines, lead-lag box/threshold, ...)
+rung 07_additional_analyses/build_cache
+run  07_additional_analyses/reproduce_existing
+for s in analysis_A_decomposition analysis_A2_symmetric_decomposition analysis_B_fixed_depth_bands analysis_CD_ari_bootstrap analysis_C2_own_region_gain \
+         analysis_E_wwv_box_threshold analysis_F_svm_stability analysis_G_robustness analysis_H_vertical_resolution analysis_I_period_seasons; do
+  run 07_additional_analyses/$s
+done
+rung 07_additional_analyses/analysis_J_surface_fraction_by_longitude
+run  07_additional_analyses/analysis_K_nino34_by_phase_and_crossings
+run  07_additional_analyses/extra_flag_checks
+
+# figures (outputs are written next to the scripts)
+echo "== figures"
+$PY figures/make_ws_figures.py all            # Figures 2-5; Figure 5 needs the GODAS composite on first use
+for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
+$PY figures/make_fig_kmeans_k345.py
+$PY figures/make_fig_raw_series.py
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 1
+
+# appendix tables of the paper, full supplement, and the check that numbers quoted in the text agree with the results
+echo "== appendix"
+(cd supplement && $PY make_appendix.py && $PY make_supplement.py && $PY check_shared_values.py)

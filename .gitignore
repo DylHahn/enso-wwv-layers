@@ -10,3 +10,6 @@ __pycache__/
 *.synctex.gz
 # GODAS is not redistributed: put pottmp.<year>.nc under data/GODAS_data/ or set GODAS_DIR
 data/GODAS_data/
+
+# caches that are rebuilt from GODAS on first use
+results/**/godas_cache.npz
