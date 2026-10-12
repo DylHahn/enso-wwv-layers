@@ -105,7 +105,7 @@ W(
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
 \begin{document}
 \title{Supporting Information for ``Two Layers of Equatorial Pacific Warm Water Volume Respond Oppositely to {ENSO}''}
-\author{Danielle Lafarga, Meg Bucich, Dylan S. Hahn, and Samuel S. P. Shen\\ \small San Diego State University}
+\author{Dylan S. Hahn, Meg Bucich, Danielle Lafarga, and Samuel S. P. Shen\\ \small San Diego State University}
 \date{}
 \maketitle
 \noindent\textbf{Contents of this file.} Texts S1--S2; Tables S1--S14; Figures S1--S9.
