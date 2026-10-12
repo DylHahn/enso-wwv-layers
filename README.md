@@ -31,7 +31,7 @@ data/                    pinned NOAA index files, a derived GODAS cache, data/RE
 analysis/                scripts, one folder per stage (below)
 results/                 outputs of each stage (CSV, a few PNG/TXT), same folder names as analysis/
 figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-5 as submitted
-supplement/              builds the paper's appendix tables, the check that numbers in the text match the results, and a fuller supplement PDF
+supplement/              builds the paper's appendix tables and checks that numbers in the text match the results
 ```
 
 ### Analysis stages
@@ -45,7 +45,6 @@ supplement/              builds the paper's appendix tables, the check that numb
 | `05_robustness` | Seed stability of the SVM, anomalies versus raw values, threshold and western-boundary sweeps | `seed_stability.py`, `anomaly_reclustering.py`, `threshold_sweep.py` (GODAS), `western_boundary_sweep.py` (GODAS) | `seed_stability_w_ranges.csv`, `threshold_sweep.csv/.png`, `western_boundary_sweep.csv/.png` |
 | `06_outcrop_and_signs` | Bootstrap of the central-Pacific diagnostics; layer-threshold sign test; V2 outcrop split; sign tests without strong events and detrended; within-month correlations | `bootstrap_and_thresholds.py` (GODAS), `outcrop_split.py` (GODAS), `sign_tests_robustness.py`, `within_month_correlations.py` | `bootstrap_mechanism.csv`, `threshold_sign_test.csv`, `v2_outcrop_split_*.csv`, `review_sign_tests.csv`, `within_month_correlations.csv` |
 | `07_additional_analyses` | Area–thickness decomposition (A, A2), fixed-depth control by band (B), paired-bootstrap ARI gains (C2, CD), box versus threshold in lead–lag (E), SVM stability in standardised space (F), period split and sensitivity (G), vertical resolution (H), season lists (I), surface fraction by longitude (J), Niño 3.4 by phase (K) | `analysis_A…K_*.py`, `build_cache.py` (GODAS), `reproduce_existing.py`, `extra_flag_checks.py`, `common.py` | `A_decomposition.csv`, `B_fixed_depth_by_band_full_grid.csv`, `CD_ari_paired_bootstrap.csv`, `E_*.csv`, `F_svm_stability_normalised.csv`, `G*_*.csv`, … |
-| `exploratory` | Early cross-checks and an eastern/central-Pacific event-type analysis. **Not used for any number or figure in the paper.** | `ep_cp_*.py`, `build_ep_cp_labels.py`, `fixed_depth_clustering.py`, `fixed_lag_and_smoothing.py`, `regenerate_dec_nino34_svm.py` | `results/exploratory/` |
 
 Steps marked (GODAS) read the raw reanalysis; all others run from the derived data in `results/`.
 
@@ -71,11 +70,10 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Appendix C (robustness tables, K = 3, 4, 5 figure) | `07/analysis_F…`, `06/bootstrap_and_thresholds.py`, `06/sign_tests_robustness.py`, `07/analysis_G…`, `06/within_month_correlations.py`, `07/analysis_B…`, `figures/make_fig_kmeans_k345.py` | `F_*`, `threshold_sign_test.csv`, `review_sign_tests.csv`, `G*_*.csv`, `within_month_correlations.csv`, `B_*` |
 | Appendix D (mechanism intervals, decomposition, vertical resolution) | `06/bootstrap_and_thresholds.py`, `07/analysis_A…`, `07/analysis_H_vertical_resolution.py` | `bootstrap_mechanism.csv`, `A_decomposition.csv`, `H_isotherm_depth_vertical_sensitivity.csv` |
 | Appendix E (ARI comparisons) | `07/analysis_CD…`, `07/analysis_C2…` | `CD_ari_paired_bootstrap.csv`, `C2_own_region_ari_gain.csv` |
-| Appendix tables (LaTeX) | `supplement/make_appendix.py` | `../adsaa/appendix_wwv.tex` |
-| Numbers quoted in the text agree with the results | `supplement/check_shared_values.py` | `supplement/shared_value_check.csv` |
+| Appendix tables (LaTeX) | `supplement/make_appendix.py` | `supplement/appendix_wwv.tex` (generated) |
+| Numbers quoted in the text agree with the results | `supplement/check_shared_values.py` | `supplement/shared_value_check.csv` (generated) |
 
-Material that is not in the paper (the full supplement tables, Niño 1+2 and Niño 4 figures, period-split composites, the raw-series figure) is in
-`supplement/` (`si_wwv_adsaa.pdf`) and `figures/`.
+Figures that are not in the paper (Niño 1+2 and Niño 4 SVM and K = 3–5 figures, the raw-series figure) are also in `figures/`.
 
 ## Conventions
 

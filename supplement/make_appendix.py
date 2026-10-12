@@ -1,7 +1,7 @@
 """Build the appendices of the paper (appendix_wwv.tex, ADSAA takes no supplementary files) from the current analysis outputs in results/.
 Every table is generated from a CSV written by the analysis scripts; nothing is typed in by hand except captions and the two text sections,
-whose numbers are also read from the CSVs.  Figures are taken from supplement/figures/ (copied there by build_supplement.sh).
-Usage: python make_appendix.py   -> supplement/appendix_wwv.tex (also copied to ../../adsaa/ if that folder exists), \\input by wwv_adsaa.tex.  (The full supplement is still built by make_supplement.py for the repository.)
+whose numbers are also read from the CSVs.
+Usage: python make_appendix.py   -> supplement/appendix_wwv.tex (also copied to ../../adsaa/ if that folder exists), \\input by wwv_adsaa.tex.
 """
 
 import os as _os, sys as _sys

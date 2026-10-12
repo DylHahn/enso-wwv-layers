@@ -23,6 +23,5 @@ for _stage in (
     "05_robustness",
     "06_outcrop_and_signs",
     "07_additional_analyses",
-    "exploratory",
 ):
     os.makedirs(os.path.join(RESULTS, _stage), exist_ok=True)

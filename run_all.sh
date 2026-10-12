@@ -60,6 +60,6 @@ $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
 [[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 1
 
-# appendix tables of the paper, full supplement, and the check that numbers quoted in the text agree with the results
+# appendix tables of the paper and the check that numbers quoted in the text agree with the results
 echo "== appendix"
-(cd supplement && $PY make_appendix.py && $PY make_supplement.py && $PY check_shared_values.py)
+(cd supplement && $PY make_appendix.py && $PY check_shared_values.py)

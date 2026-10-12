@@ -1,5 +1,0 @@
-Dec 1997: expected EP, got EP  [OK]
-Dec 2015: expected EP, got EP  [OK]
-Dec 2002: expected CP, got CP  [OK]
-Dec 2004: expected CP, got CP  [OK]
-Dec 2009: expected CP, got CP  [OK]
