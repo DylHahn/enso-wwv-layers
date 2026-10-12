@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper (and the archived release, once a DOI exists)."
 title: "Code and derived data for: Two Layers of Equatorial Pacific Warm Water Volume Respond Oppositely to ENSO"
 authors:
-  - family-names: Lafarga
-    given-names: Danielle
-  - family-names: Bucich
-    given-names: Meg
   - family-names: Hahn
     given-names: Dylan S.
+  - family-names: Bucich
+    given-names: Meg
+  - family-names: Lafarga
+    given-names: Danielle
   - family-names: Shen
     given-names: Samuel S. P.
 license: MIT
