@@ -398,7 +398,7 @@ for fs, vals in T6.items():
         s_ = S[S.fs == fs] if reg is None else S[(S.fs == fs) & (S.region == reg)]
         chk(
             f"ARI {fs} {reg or 'all'}",
-            "all feature sets and months are in the code repository",
+            "all feature sets and months are in the reproducibility repository",
             s_.ARI.mean(),
             tv,
             0.0051,
