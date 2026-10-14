@@ -22,22 +22,13 @@ from matplotlib.patches import Patch
 from matplotlib.colors import BoundaryNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from paper_style import RED, BLUE, GRAY, DPI, apply_style
+
 R = RESULTS + ""
 sys.path.insert(0, f"{ANALYSIS}/02_ari_vs_oni")
 sys.path.insert(0, f"{ANALYSIS}/01_volumes_composites")
-DPI = 300
-RED, BLUE, GRAY = "#d62728", "#1f77b4", "#7f7f7f"
-plt.rcParams.update(
-    {
-        "font.family": "DejaVu Sans",
-        "font.size": 9,
-        "axes.titlesize": 10,
-        "axes.labelsize": 9.5,
-        "xtick.labelsize": 8.5,
-        "ytick.labelsize": 8.5,
-        "legend.fontsize": 8.5,
-    }
-)
+apply_style()
 which = sys.argv[1] if len(sys.argv) > 1 else "all"
 
 
