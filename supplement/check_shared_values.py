@@ -95,17 +95,17 @@ chk("central D26 swing highest placement = 88.0", "78.2 and 88.0", Hall.D26_swin
 chk("central thickness change lowest = -49.5", "$-39.8$ and $-49.5$", Hall.thick_change.min(), -49.5, 0.05)
 chk("central thickness change highest = -39.8", "$-39.8$ and $-49.5$", Hall.thick_change.max(), -39.8, 0.05)
 # ---- decomposition numbers (Table 6 main vs A)
-for b, p, q, tv in (
-    ("basin", "outcropping (surface < 26 C)", "dV", -2.33),
-    ("basin", "below a warm surface (>= 26 C)", "dV", 0.37),
-    ("basin", "total V2 (sum of both parts)", "dV", -1.96),
-    ("basin", "total V2 (sum of both parts)", "area_term", -1.07),
-    ("basin", "total V2 (sum of both parts)", "thickness_term", -0.42),
-    ("basin", "total V2 (sum of both parts)", "cross_term", -0.47),
-    ("central", "total V2 (sum of both parts)", "cross_term", -1.22),
-    ("east", "total V2 (sum of both parts)", "thickness_term", 0.97),
+for b, p, q, tv, snip in (
+    ("basin", "outcropping (surface < 26 C)", "dV", -2.33, "($-2.37$ of $-2.33$)"),
+    ("basin", "below a warm surface (>= 26 C)", "dV", 0.37, "($+0.37$; interval"),
+    ("basin", "total V2 (sum of both parts)", "dV", -1.96, "of the total $-1.96$"),
+    ("basin", "total V2 (sum of both parts)", "area_term", -1.07, "the area term is $-1.07\\times10^{14}$"),
+    ("basin", "total V2 (sum of both parts)", "thickness_term", -0.42, "the thickness term $-0.42$"),
+    ("basin", "total V2 (sum of both parts)", "cross_term", -0.47, "the cross term $-0.47$"),
+    ("central", "total V2 (sum of both parts)", "cross_term", -1.22, "$-1.22$ (73\\%) cross term"),
+    ("east", "total V2 (sum of both parts)", "thickness_term", 0.97, "through thickness ($+0.97$)"),
 ):
-    chk(f"decomposition {b} {p} {q}", "tab:decomp", Ak(b, p, q).estimate, tv, 0.005)
+    chk(f"decomposition {b} {p} {q}", snip, Ak(b, p, q).estimate, tv, 0.005)
 chk(
     "decomposition area share 55%",
     "that is 55\\%, 22\\% and 24\\%",
@@ -162,21 +162,9 @@ def sgn(x, n):
     return ("$+$" if x >= 0 else "$-$") + f"{abs(x):.{n}f}"
 
 
-for (m, l), r in Fn.iterrows():
-    snip = f"{m} & {l} & {sgn(r.nV_mean, 2)} [{sgn(r.nV_min, 2)}, {sgn(r.nV_max, 2)}] & {sgn(r.theta_mean, 0)} [{sgn(r.theta_min, 0)}, {sgn(r.theta_max, 0)}] & {sgn(r.theta_d_mean, 0)} [{sgn(r.theta_d_min, 0)}, {sgn(r.theta_d_max, 0)}]"
-    checks.append(
-        dict(
-            check=f"Table 1 row {m} {l} (regenerated from F)",
-            snippet_in_tex=snip in TEX,
-            text_value=np.nan,
-            supplement_value=np.nan,
-            tol=0,
-            status="OK" if snip in TEX else "MISMATCH",
-        )
-    )
 chk(
     "widest theta range over all 24 cases = 38 deg",
-    "widest range of $\\theta$ is $38^\\circ$",
+    "widest range of the angle is $38^\\circ$",
     (F.theta_max - F.theta_min).max(),
     38,
     0.5,
@@ -267,7 +255,7 @@ chk("2000-2023 El Nino seasons = 9", "9 El Ni\\~no and 11 La Ni\\~na seasons", P
 chk("2000-2023 La Nina = 11", "9 El Ni\\~no and 11 La Ni\\~na seasons", PC.loc[(h2, "La Nina")].labelled, 11, 0)
 chk(
     "complete El Nino seasons = 14",
-    "falls in 1981--2023: 14 El Ni\\~no",
+    "the 43 complete seasons (14 El Ni\\~no, 16 La Ni\\~na)",
     PC.loc[("all", "El Nino")].complete_DJF,
     14,
     0,
@@ -346,7 +334,7 @@ EL = rd("07_additional_analyses/E_lag_correlations.csv").set_index("series")
 EB = rd("07_additional_analyses/E_block_bootstrap_differences.csv")
 E1 = EB[EB.lags == "own best lag"]
 for s, tv in (("V24_box150", 0.71), ("V20_box150", 0.66), ("V24_box120", 0.54), ("V20_box120", 0.52)):
-    chk(f"best lead r {s}", "best leading-lag correlation", EL.loc[s].r_best, tv, 0.005)
+    chk(f"best lead r {s}", "best lead correlation: ", EL.loc[s].r_best, tv, 0.005)
 hd = E1[E1.comparison == "V24_box150 - V20_box120"]
 for boot, blk, lo, hi in (("pair-intact", 12, 0.119, 0.274), ("pair-intact", 24, 0.122, 0.267)):
     r = hd[(hd.bootstrap == boot) & (hd.block_months == blk)].iloc[0]
@@ -408,7 +396,7 @@ T6 = {
 for fs, vals in T6.items():
     for reg, tv in zip(("Nino1+2", "Nino3", "Nino3.4", "Nino4", None), vals):
         s_ = S[S.fs == fs] if reg is None else S[(S.fs == fs) & (S.region == reg)]
-        chk(f"Table 6 ARI {fs} {reg or 'all'}", "tab:ari", s_.ARI.mean(), tv, 0.0051)
+        chk(f"ARI {fs} {reg or 'all'}", "circularity_results.csv", s_.ARI.mean(), tv, 0.0051)
 sil = S.groupby("fs").silhouette.mean()
 chk("silhouette SST only 0.59", "(0.59 for SST alone against 0.43--0.49)", sil["SST only"], 0.59, 0.005)
 chk("silhouette min 0.43", "0.43--0.49", sil.min(), 0.43, 0.005)
@@ -498,7 +486,7 @@ Ms = rd("07_additional_analyses/M_ari_seed_sensitivity.csv")
 Ms["w"] = Ms.p95 - Ms.p05
 chk(
     "ARI seed range at most 0.05",
-    "by at most 0.05 (5th to 95th percentile range)",
+    "by at most 0.05 and keeps",
     float(Ms[~Ms.features.str.startswith("gain")].w.max()),
     0.05,
     0.005,

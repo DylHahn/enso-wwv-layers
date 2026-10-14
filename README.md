@@ -7,7 +7,7 @@ Code, derived data and figure scripts for
 The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a first layer
 (V1: T ≥ 26 °C) and a second layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
 within-month correlations, composites, an outcrop split, an area–thickness decomposition, bootstrap tests and lead-lag correlations.
-Every number, table, figure and appendix table of the paper can be regenerated from this repository.
+Every number, table and figure of the paper can be regenerated from this repository; results that the paper only mentions (the full set of tables behind the sensitivity tests) are in `results/`.
 
 ## Quick start
 
@@ -30,7 +30,7 @@ run_all.sh               regenerates results, figures and appendix tables, in de
 data/                    pinned NOAA index files, a derived GODAS cache, data/README.md
 analysis/                scripts, one folder per stage (below)
 results/                 outputs of each stage (CSV, a few PNG/TXT), same folder names as analysis/
-figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-5 as submitted
+figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-4 as submitted
 supplement/              builds the paper's appendix tables and checks that numbers in the text match the results
 ```
 
@@ -53,23 +53,22 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Paper item | Script | Output |
 |---|---|---|
 | Figure 1 (GODAS temperature, 3-D) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_clean.png` (submitted version: `figures/paper/Figure_1.png`) |
-| Figures 2, 3 (composites, anomalies) | `figures/make_ws_figures.py 2`, `3` | `fig_composites_ws.png`, `fig_anomalies_ws.png` |
-| Figure 4 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
-| Figure 5 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
-| Table 1 (SVM direction, Niño 3.4) and Table 2 (sign of w_vol by region) | `07/analysis_F_svm_stability.py` | `F_svm_stability_normalised.csv` |
-| Table 3 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
-| Table 4 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
-| Table 5 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |
-| Table 6 (area–thickness decomposition) | `07/analysis_A_decomposition.py` (`A2` is the symmetric variant, not in the paper) | `A_decomposition.csv` |
-| Table 7 (ARI against ONI) | `02/run_circularity_check.py` | `circularity_results.csv` |
+| Figure 2 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
+| Figure 3 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
+| Figure 4 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
+| Appendix Table 1 (SVM direction by region, month, layer) and the sign statements of Section 3.1 | `07/analysis_F_svm_stability.py` | `F_svm_stability_normalised.csv` |
+| Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
+| Table 2 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
+| Table 3 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |
+| Area–thickness decomposition (Section 3.3 text; `A2` is the symmetric variant, not in the paper) | `07/analysis_A_decomposition.py` | `A_decomposition.csv` |
+| ARI against ONI (Section 3.4 text) | `02/run_circularity_check.py` | `circularity_results.csv` |
 | Section 3.3 surface fractions (Fig 5c) | `07/analysis_J_surface_fraction_by_longitude.py` | `J_surface_below26_by_longitude.csv` |
 | Section 3.4 ARI gains and baseline test | `07/analysis_C2_own_region_gain.py`, `analysis_CD_ari_bootstrap.py` | `C2_own_region_ari_gain.csv`, `CD_ari_paired_bootstrap.csv` |
 | Section 3.5 lead–lag, box versus threshold, interpolated 20 °C WWV | `04/lead_lag_analysis.py`, `04/interpolated_z20_wwv.py`, `07/analysis_E_wwv_box_threshold.py`, `07/analysis_O_lag_reselection_bootstrap.py` | `lagcorr_*.csv`, `E_lag_correlations.csv`, `E_block_bootstrap_differences.csv` |
-| Appendix A (lead–lag tables, phase diagram, sweeps) | `07/analysis_E…`, `04/phase_diagram.py`, `05/*sweep.py` | as above |
-| Appendix B (season lists, complete versus all seasons) | `07/analysis_I_period_seasons.py`, `07/analysis_L_complete_vs_all_seasons.py` | `I_period_seasons.csv`, `I_period_counts.csv` |
-| Appendix C (robustness tables, K = 3, 4, 5 figure) | `07/analysis_F…`, `06/bootstrap_and_thresholds.py`, `06/sign_tests_robustness.py`, `07/analysis_G…`, `06/within_month_correlations.py`, `07/analysis_B…`, `figures/make_fig_kmeans_k345.py` | `F_*`, `threshold_sign_test.csv`, `review_sign_tests.csv`, `G*_*.csv`, `within_month_correlations.csv`, `B_*` |
-| Appendix D (mechanism intervals, decomposition, vertical resolution) | `06/bootstrap_and_thresholds.py`, `07/analysis_A…`, `07/analysis_H_vertical_resolution.py`, `07/analysis_N_layer_gradient.py` | `bootstrap_mechanism.csv`, `A_decomposition.csv`, `H_isotherm_depth_vertical_sensitivity.csv` |
-| Appendix E (ARI comparisons, seed sensitivity) | `07/analysis_CD…`, `07/analysis_C2…`, `07/analysis_M_ari_seed_sensitivity.py` | `CD_ari_paired_bootstrap.csv`, `C2_own_region_ari_gain.csv` |
+| Appendix A (lead–lag best-lag table, sweeps figure) | `07/analysis_E…`, `05/*sweep.py` | `E_lag_correlations.csv`, `threshold_sweep.png`, `western_boundary_sweep.png` |
+| Appendix B (season lists) | `07/analysis_I_period_seasons.py` | `I_period_seasons.csv`, `I_period_counts.csv` |
+| Appendix C (SVM direction by region, month and layer; layer-threshold sweep) | `07/analysis_F…`, `06/bootstrap_and_thresholds.py` | `F_svm_stability_normalised.csv`, `threshold_sign_test.csv` |
+| Appendix D (bootstrap intervals of the mechanism diagnostics) | `06/bootstrap_and_thresholds.py` | `bootstrap_mechanism.csv` |
 | Appendix tables (LaTeX) | `supplement/make_appendix.py` | `supplement/appendix_wwv.tex` (generated) |
 | Numbers quoted in the text agree with the results | `supplement/check_shared_values.py` | `supplement/shared_value_check.csv` (generated) |
 
