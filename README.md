@@ -7,7 +7,7 @@ Code, derived data and figure scripts for
 The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a first layer
 (V1: T ≥ 26 °C) and a second layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
 within-month correlations, composites, an outcrop split, an area–thickness decomposition, bootstrap tests and lead-lag correlations.
-Every number, table and figure of the paper can be regenerated from this repository; results that the paper only mentions (the full set of tables behind the sensitivity tests) are in `results/`.
+Every number, table and figure of the paper can be regenerated from this repository; the tables behind the robustness and sensitivity tests that the paper only summarizes are in `results/`.
 
 ## Quick start
 
@@ -26,12 +26,12 @@ Outputs go to `results/` (set `RESULTS_DIR` to write elsewhere). A full run take
 
 ```
 repo_paths.py            central paths (GODAS_DIR, RESULTS_DIR); every script finds it by walking up from its own folder
-run_all.sh               regenerates results, figures and appendix tables, in dependency order
+run_all.sh               regenerates results and figures, in dependency order
 data/                    pinned NOAA index files, a derived GODAS cache, data/README.md
 analysis/                scripts, one folder per stage (below)
 results/                 outputs of each stage (CSV, a few PNG/TXT), same folder names as analysis/
 figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-4 as submitted
-supplement/              builds the paper's appendix tables and checks that numbers in the text match the results
+checks/                  checks that the numbers quoted in the paper match the results
 ```
 
 ### Analysis stages
@@ -56,7 +56,6 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Figure 2 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
 | Figure 3 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
 | Figure 4 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
-| Appendix Table 1 (SVM direction by region, month, layer) and the sign statements of Section 3.1 | `07/analysis_F_svm_stability.py` | `F_svm_stability_normalised.csv` |
 | Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
 | Table 2 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
 | Table 3 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |
@@ -65,12 +64,7 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Section 3.3 surface fractions (Fig 5c) | `07/analysis_J_surface_fraction_by_longitude.py` | `J_surface_below26_by_longitude.csv` |
 | Section 3.4 ARI gains and baseline test | `07/analysis_C2_own_region_gain.py`, `analysis_CD_ari_bootstrap.py` | `C2_own_region_ari_gain.csv`, `CD_ari_paired_bootstrap.csv` |
 | Section 3.5 lead–lag, box versus threshold, interpolated 20 °C WWV | `04/lead_lag_analysis.py`, `04/interpolated_z20_wwv.py`, `07/analysis_E_wwv_box_threshold.py`, `07/analysis_O_lag_reselection_bootstrap.py` | `lagcorr_*.csv`, `E_lag_correlations.csv`, `E_block_bootstrap_differences.csv` |
-| Appendix A (lead–lag best-lag table, sweeps figure) | `07/analysis_E…`, `05/*sweep.py` | `E_lag_correlations.csv`, `threshold_sweep.png`, `western_boundary_sweep.png` |
-| Appendix B (season lists) | `07/analysis_I_period_seasons.py` | `I_period_seasons.csv`, `I_period_counts.csv` |
-| Appendix C (SVM direction by region, month and layer; layer-threshold sweep) | `07/analysis_F…`, `06/bootstrap_and_thresholds.py` | `F_svm_stability_normalised.csv`, `threshold_sign_test.csv` |
-| Appendix D (bootstrap intervals of the mechanism diagnostics) | `06/bootstrap_and_thresholds.py` | `bootstrap_mechanism.csv` |
-| Appendix tables (LaTeX) | `supplement/make_appendix.py` | `supplement/appendix_wwv.tex` (generated) |
-| Numbers quoted in the text agree with the results | `supplement/check_shared_values.py` | `supplement/shared_value_check.csv` (generated) |
+| Numbers quoted in the text agree with the results | `checks/check_shared_values.py` | `checks/shared_value_check.csv` (generated) |
 
 Figures that are not in the paper (Niño 1+2 and Niño 4 SVM and K = 3–5 figures, the raw-series figure) are also in `figures/`.
 
@@ -89,7 +83,7 @@ Figures that are not in the paper (Niño 1+2 and Niño 4 SVM and K = 3–5 figur
 
 - With the pinned index files, every script reproduces the stored results to 1e-9 (checked by running `run_all.sh` on a clean copy of the repository).
 - The first run of `figures/make_ws_figures.py 5` and of `06/bootstrap_and_thresholds.py` reads GODAS once and writes a small cache next to its outputs.
-- `supplement/check_shared_values.py` compares more than 200 numbers quoted in `adsaa/wwv_adsaa.tex` with the result files; run it after any change.
+- `checks/check_shared_values.py` compares more than 200 numbers quoted in `adsaa/wwv_adsaa.tex` with the result files; run it after any change.
 - Python scripts are formatted with `black` (line length 120).
 
 ## License and citation

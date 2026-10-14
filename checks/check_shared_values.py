@@ -1,4 +1,4 @@
-"""Check that numbers quoted in the main text (adsaa/wwv_adsaa.tex) agree with the values in the supplement tables / result CSVs.
+"""Check that numbers quoted in the main text (adsaa/wwv_adsaa.tex) agree with the values in the result CSVs.
 Each check = (what, snippet that must occur in the tex, value recomputed from the CSVs, tolerance).  Prints OK / MISMATCH and writes shared_value_check.csv.
 Usage: python check_shared_values.py [path/to/wwv_adsaa.tex]"""
 

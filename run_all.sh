@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Regenerate every result, figure and appendix table of the paper.
+# Regenerate every result and figure of the paper.
 #
 #   ./run_all.sh                 full pipeline, starting from GODAS (set GODAS_DIR first)
 #   ./run_all.sh --no-godas      skip the steps that read GODAS and use the derived data that ship in results/ and data/cache/
 #
-# Outputs go to results/ (override with RESULTS_DIR), figures to figures/, appendix tables to ../adsaa/appendix_wwv.tex.
+# Outputs go to results/ (override with RESULTS_DIR), figures to figures/.
 # Total run time is roughly 20-40 minutes on a laptop; the GODAS steps add a few minutes of I/O.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -66,6 +66,6 @@ $PY figures/make_fig_raw_series.py
 
 run  07_additional_analyses/analysis_N_layer_gradient     # reads figures/mechanism_composite.npz, built by the figure scripts above
 
-# appendix tables of the paper and the check that numbers quoted in the text agree with the results
-echo "== appendix"
-(cd supplement && $PY make_appendix.py && $PY check_shared_values.py)
+# check that numbers quoted in the text agree with the results
+echo "== checks"
+(cd checks && $PY check_shared_values.py)
