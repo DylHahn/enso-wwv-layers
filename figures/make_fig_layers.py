@@ -14,50 +14,27 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
-from paper_style import V1C, V2C, DPI, apply_style
+from paper_style import V1C, V2C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
 
 apply_style()
 HERE = _d
 c = np.load(f"{HERE}/mechanism_composite.npz", allow_pickle=True)
 lon, depth = c["lon"], c["depth"]
-FAC = 5
 
-
-def smooth(T):
-    """Add a surface row (depth 0 = top level), fill land by the nearest valid value along longitude, interpolate cubically."""
-    T = np.vstack([T[:1], T])
-    d = np.concatenate([[0.0], depth])
-    valid = ~np.isnan(T)
-    F = T.copy()
-    for k in range(F.shape[0]):
-        row = F[k]
-        if np.isnan(row).any() and valid[k].any():
-            idx = np.where(valid[k], np.arange(row.size), -1)
-            np.maximum.accumulate(idx, out=idx)
-            row[:] = np.where(idx >= 0, row[np.maximum(idx, 0)], row[valid[k]][0])
-    Z = zoom(F, FAC, order=3, mode="nearest")
-    M = zoom(valid.astype(float), FAC, order=1, mode="nearest") > 0.5
-    zl = np.interp(np.linspace(0, lon.size - 1, Z.shape[1]), np.arange(lon.size), lon)
-    zd = np.interp(np.linspace(0, d.size - 1, Z.shape[0]), np.arange(d.size), d)
-    return zl, zd, np.where(M, Z, np.nan)
-
-
-fig, axs = plt.subplots(2, 1, figsize=(7.0, 5.6), sharex=True)
+fig, axs = plt.subplots(2, 1, figsize=(7.0, 5.8), sharex=True)
 for ax, T, title in (
-    (axs[0], c["Tla"], "(a) La Niña composite (DJF)"),
-    (axs[1], c["Tel"], "(b) El Niño composite (DJF)"),
+    (axs[0], c["Tla"], "(a) La Ni\u00f1a composite (DJF)"),
+    (axs[1], c["Tel"], "(b) El Ni\u00f1o composite (DJF)"),
 ):
-    zl, zd, Z = smooth(T)
-    ax.contourf(zl, zd, Z, levels=[-10, 24, 26, 40], colors=["#ffffff", V2C, V1C])
-    ax.contour(zl, zd, Z, levels=[24, 26], colors="k", linewidths=1.1, linestyles=["-", "--"])
-    for x in (200, 240):
-        ax.axvline(x, color="gray", ls=":", lw=1)
+    zl, zd, Z = smooth_section(T, lon, depth)
+    ax.contourf(zl, zd, Z, levels=[-10, 24, 26, 40], colors=[(1, 1, 1, 0), V2C, V1C], hatches=[None, "///", None])
+    ax.contour(zl, zd, Z, levels=[24, 26], colors="k", linewidths=1.2, linestyles=["-", "--"])
     ax.set_ylim(250, 0)
     ax.set_xlim(150, 280)
     ax.set_ylabel("Depth (m)")
     ax.set_title(title)
-    for x, lab in ((175, "West"), (220, "Central"), (260, "East")):
-        ax.text(x, 243, lab, ha="center", va="bottom", fontsize=8.5, color="0.25")
+mark_bands(axs, names_on=axs[0])
+axs[0].set_title(axs[0].get_title(), pad=18)
 axs[0].annotate(
     "second layer reaches the surface",
     xy=(222, 4),
@@ -65,6 +42,7 @@ axs[0].annotate(
     ha="center",
     fontsize=8.5,
     arrowprops=dict(arrowstyle="->", lw=1),
+    bbox=dict(fc="white", ec="none", alpha=0.7, pad=1.5),
 )
 axs[1].annotate(
     "second layer below a warm surface",
@@ -73,24 +51,24 @@ axs[1].annotate(
     ha="center",
     fontsize=8.5,
     arrowprops=dict(arrowstyle="->", lw=1),
+    bbox=dict(fc="white", ec="none", alpha=0.7, pad=1.5),
 )
-xt = [150, 180, 210, 240, 270]
-axs[1].set_xticks(xt)
-axs[1].set_xticklabels([f"{v}°E" if v < 180 else (f"{360 - v}°W" if v > 180 else "180°") for v in xt])
+lon_ticks(axs[1])
 axs[1].set_xlabel("Longitude")
 fig.legend(
     handles=[
-        Patch(fc=V1C, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
-        Patch(fc=V2C, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
-        Patch(fc="white", ec="0.6", label="$T<24^\\circ$C"),
-        plt.Line2D([], [], color="k", ls="--", lw=1.1, label="26$^\\circ$C isotherm"),
-        plt.Line2D([], [], color="k", ls="-", lw=1.1, label="24$^\\circ$C isotherm"),
+        Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
+        Patch(fc=V2C, ec="#3b6f94", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
+        Patch(fc="white", ec="0.5", lw=0.5, label="$T<24^\\circ$C"),
+        plt.Line2D([], [], color="k", ls="--", lw=1.2, label="26$^\\circ$C isotherm"),
+        plt.Line2D([], [], color="k", ls="-", lw=1.2, label="24$^\\circ$C isotherm"),
+        Patch(fc="#fff2b3", ec="k", ls=":", lw=1.0, label="central band"),
     ],
     loc="lower center",
     ncol=3,
     frameon=False,
     bbox_to_anchor=(0.5, -0.02),
 )
-fig.tight_layout(rect=(0, 0.09, 1, 1))
+fig.tight_layout(rect=(0, 0.1, 1, 1))
 fig.savefig(f"{HERE}/fig_layers_ws.png", dpi=DPI, bbox_inches="tight")
 print("saved fig_layers_ws.png")

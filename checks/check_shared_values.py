@@ -396,7 +396,13 @@ T6 = {
 for fs, vals in T6.items():
     for reg, tv in zip(("Nino1+2", "Nino3", "Nino3.4", "Nino4", None), vals):
         s_ = S[S.fs == fs] if reg is None else S[(S.fs == fs) & (S.region == reg)]
-        chk(f"ARI {fs} {reg or 'all'}", "circularity_results.csv", s_.ARI.mean(), tv, 0.0051)
+        chk(
+            f"ARI {fs} {reg or 'all'}",
+            "all feature sets and months are in the code repository",
+            s_.ARI.mean(),
+            tv,
+            0.0051,
+        )
 sil = S.groupby("fs").silhouette.mean()
 chk("silhouette SST only 0.59", "(0.59 for SST alone against 0.43--0.49)", sil["SST only"], 0.59, 0.005)
 chk("silhouette min 0.43", "0.43--0.49", sil.min(), 0.43, 0.005)

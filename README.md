@@ -53,7 +53,7 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Paper item | Script | Output |
 |---|---|---|
 | Figure 1 (layer definitions on the composite sections) | `figures/make_fig_layers.py` (needs `figures/mechanism_composite.npz`, built by `make_ws_figures.py 5`) | `fig_layers_ws.png` |
-| Figure 2 (GODAS temperature, 3-D) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_clean.png` (submitted version: `figures/paper/Figure_1.png`) |
+| Figure 2 (three December sections: neutral, El Niño, La Niña) | `figures/make_fig_sections.py` (GODAS) | `fig_examples_ws.png` (the 3-D view `make_fig1_3d_temperature.py` is not used in the paper) |
 | Figure 3 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
 | Figure 4 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
 | Figure 5 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |

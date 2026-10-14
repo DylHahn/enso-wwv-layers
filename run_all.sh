@@ -65,7 +65,8 @@ $PY figures/make_fig_leadlag.py                  # Figure 7
 for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
-[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 2
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig_sections.py            # Figure 2
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # optional 3-D view (not in the paper)
 
 run  07_additional_analyses/analysis_N_layer_gradient     # reads figures/mechanism_composite.npz, built by the figure scripts above
 

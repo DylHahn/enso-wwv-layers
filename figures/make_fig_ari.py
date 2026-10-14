@@ -17,7 +17,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from paper_style import GRAY, V1C, DARK, DPI, apply_style
+from paper_style import GRAY, V1C, BLACK, DPI, apply_style
 
 apply_style()
 HERE = _d
@@ -62,7 +62,7 @@ ax.errorbar(
     cd["diff"],
     yerr=[cd["diff"] - cd.ci_lo, cd.ci_hi - cd["diff"]],
     fmt="s",
-    color=DARK,
+    color=BLACK,
     capsize=3,
     label="$V_1$ added to the region's SST and Niño 3.4 SST",
 )

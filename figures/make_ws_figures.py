@@ -23,7 +23,7 @@ from matplotlib.colors import BoundaryNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from paper_style import RED, BLUE, GRAY, DPI, apply_style
+from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, apply_style
 
 R = RESULTS + ""
 sys.path.insert(0, f"{ANALYSIS}/02_ari_vs_oni")
@@ -187,7 +187,7 @@ if want("4"):
                 c0 = b - w[0] * sc.mean_[0] / sc.scale_[0] - w[1] * sc.mean_[1] / sc.scale_[1]
                 xr, yr = np.ptp(X[:, 0]), np.ptp(X[:, 1])
                 xs = np.linspace(X[:, 0].min() - 0.3 * xr, X[:, 0].max() + 0.3 * xr, 50)
-                for off, st, lw, colr in ((0, "-", 1.6, "k"), (1, "--", 1.0, "magenta"), (-1, "--", 1.0, "magenta")):
+                for off, st, lw, colr in ((0, "-", 1.6, "k"), (1, "--", 1.0, "0.35"), (-1, "--", 1.0, "0.35")):
                     ax.plot(xs, (off - c0 - a1 * xs) / a2, st, color=colr, lw=lw, zorder=3)
                 for k in range(3):
                     P = X[co == k]
@@ -252,7 +252,7 @@ if want("4"):
             Line2D([], [], marker="*", ls="", color=BLUE, mec="k", ms=9, label="Strong La Niña"),
             Line2D([], [], marker="o", ls="", mfc="none", mec="k", ms=8, label="Support vector"),
             Line2D([], [], color="k", lw=1.6, label="SVM boundary"),
-            Line2D([], [], color="magenta", ls="--", lw=1.0, label="Margin"),
+            Line2D([], [], color="0.35", ls="--", lw=1.0, label="Margin"),
         ]
         for c, nme in zip(CL, ("La Niña-like", "Neutral", "El Niño-like")):
             handles.append(Patch(facecolor=c, alpha=0.4, label=nme + " cluster"))
@@ -310,7 +310,7 @@ if want("5"):
     cb = fig.colorbar(pc, cax=cax, ticks=levels[::2])
     cb.set_label("El Niño − La Niña temperature (°C)", fontsize=8.5)
     for t, s, ls in [(24, "el", "-"), (26, "el", "--"), (24, "la", "-"), (26, "la", "--")]:
-        a.plot(lon, iso[(t, s)], color=RED if s == "el" else BLUE, ls=ls, lw=1.9)
+        a.plot(lon, iso[(t, s)], color=RED if s == "el" else BLUE, ls=ls, lw=2.3 if s == "el" else 1.4)
     a.set_ylim(250, 0)
     a.set_ylabel("Depth (m)")
     a.set_title("(a) Temperature change and isotherms (DJF, 5°S–5°N)", pad=18, fontsize=9.5)
@@ -330,8 +330,8 @@ if want("5"):
             weight="bold",
             annotation_clip=False,
         )
-    b.axvspan(200, 240, color="gold", alpha=0.25)
-    b.plot(lon, thick["la"], color=BLUE, lw=1.9)
+    b.axvspan(200, 240, color=CENTRAL, alpha=0.35, lw=0)
+    b.plot(lon, thick["la"], color=BLUE, lw=1.9, ls="--")
     b.plot(lon, thick["el"], color=RED, lw=1.9)
     b.set_ylabel("24–26°C layer thickness (m)", fontsize=8.5)
     cen = (lon >= 200) & (lon <= 240)
@@ -342,8 +342,8 @@ if want("5"):
     xt = [150, 180, 210, 240, 270]
     c.set_xticks(xt)
     c.set_xticklabels([f"{v}°E" if v < 180 else ("180°" if v == 180 else f"{360 - v}°W") for v in xt])
-    c.axvspan(200, 240, color="gold", alpha=0.25)
-    c.plot(SF.lon, SF.frac_LaNina, color=BLUE, lw=1.9)
+    c.axvspan(200, 240, color=CENTRAL, alpha=0.35, lw=0)
+    c.plot(SF.lon, SF.frac_LaNina, color=BLUE, lw=1.9, ls="--")
     c.plot(SF.lon, SF.frac_ElNino, color=RED, lw=1.9)
     cc = (SF.lon >= 200) & (SF.lon < 240)
     c.set_ylim(0, 1.02)
@@ -359,10 +359,10 @@ if want("5"):
     c.set_xlim(150, 280)
     b.set_xlim(150, 280)
     hA = [
-        Line2D([], [], color=RED, lw=1.9, ls="-", label="El Niño, 24°C"),
-        Line2D([], [], color=RED, lw=1.9, ls="--", label="El Niño, 26°C"),
-        Line2D([], [], color=BLUE, lw=1.9, ls="-", label="La Niña, 24°C"),
-        Line2D([], [], color=BLUE, lw=1.9, ls="--", label="La Niña, 26°C"),
+        Line2D([], [], color=RED, lw=2.3, ls="-", label="El Niño, 24°C"),
+        Line2D([], [], color=RED, lw=2.3, ls="--", label="El Niño, 26°C"),
+        Line2D([], [], color=BLUE, lw=1.4, ls="-", label="La Niña, 24°C"),
+        Line2D([], [], color=BLUE, lw=1.4, ls="--", label="La Niña, 26°C"),
     ]
     a.legend(
         handles=hA,
@@ -376,9 +376,9 @@ if want("5"):
         title_fontsize=7.5,
     )
     hB = [
-        Line2D([], [], color=RED, lw=1.9, label="El Niño"),
-        Line2D([], [], color=BLUE, lw=1.9, label="La Niña"),
-        Patch(facecolor="gold", alpha=0.35, label="Central band (160°W–120°W)"),
+        Line2D([], [], color=RED, lw=1.9, ls="-", label="El Niño"),
+        Line2D([], [], color=BLUE, lw=1.9, ls="--", label="La Niña"),
+        Patch(facecolor=CENTRAL, edgecolor="k", linestyle=":", label="Central band (160°W–120°W)"),
     ]
     b.legend(
         handles=hB,

@@ -18,7 +18,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from paper_style import PURPLE, DARK, DPI, apply_style
+from paper_style import BLACK, MID, DPI, apply_style
 
 _sys.path.insert(0, f"{ANALYSIS}/07_additional_analyses")
 from common import load_sst
@@ -46,15 +46,25 @@ n = len(y)
 lags = np.arange(0, 13)
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6))
 ax = axs[0]
-style = {
-    "V24_box150": (PURPLE, "-", "24°C, 150°E–80°W"),
-    "V20_box150": (DARK, "-", "20°C, 150°E–80°W"),
-    "V24_box120": (PURPLE, "--", "24°C, 120°E–80°W"),
-    "V20_box120": (DARK, "--", "20°C, 120°E–80°W (conventional)"),
+style = {  # 24 C black, 20 C gray; box 150E solid, 120E dashed; marker shape repeats the threshold
+    "V24_box150": (BLACK, "-", "o", "24\u00b0C, 150\u00b0E\u201380\u00b0W"),
+    "V20_box150": (MID, "-", "s", "20\u00b0C, 150\u00b0E\u201380\u00b0W"),
+    "V24_box120": (BLACK, "--", "o", "24\u00b0C, 120\u00b0E\u201380\u00b0W"),
+    "V20_box120": (MID, "--", "s", "20\u00b0C, 120\u00b0E\u201380\u00b0W (conventional)"),
 }
-for s, (col, ls, lab) in style.items():
+for s, (col, ls, mk, lab) in style.items():
     x = df[s + "_a"].values
-    ax.plot(lags, [np.corrcoef(x[: n - l], y[l:])[0, 1] for l in lags], color=col, ls=ls, lw=1.8, label=lab)
+    ax.plot(
+        lags,
+        [np.corrcoef(x[: n - l], y[l:])[0, 1] for l in lags],
+        color=col,
+        ls=ls,
+        lw=1.8,
+        marker=mk,
+        ms=4,
+        markevery=2,
+        label=lab,
+    )
 ax.set_xlabel("Lag (months); volume leads Niño 3.4")
 ax.set_ylabel("Correlation with Niño 3.4")
 ax.set_title("(a) Lead–lag correlation")
@@ -63,13 +73,42 @@ ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False,
 ax = axs[1]
 WB = pd.read_csv(f"{RESULTS}/05_robustness/western_boundary_sweep.csv")
 WB = WB[WB.period == "full"]
-for s, col, lab in (("V24", PURPLE, "24°C"), ("V20", DARK, "20°C")):
+for s, col, mk, lab in (("V24", BLACK, "o", "24°C"), ("V20", MID, "s", "20°C")):
     g = WB[WB.series == s].sort_values("west_boundary")
-    ax.plot(g.west_boundary, g.best_lead_r, color=col, ls="-", lw=1.8, label=f"{lab}: best lead correlation")
-    ax.plot(g.west_boundary, g.partial_corr_tau3, color=col, ls=":", lw=1.8, label=f"{lab}: partial, 3-month lead")
+    ax.plot(
+        g.west_boundary,
+        g.best_lead_r,
+        color=col,
+        ls="-",
+        lw=1.8,
+        marker=mk,
+        ms=4,
+        markevery=2,
+        label=f"{lab}: best lead correlation",
+    )
+    ax.plot(
+        g.west_boundary,
+        g.partial_corr_tau3,
+        color=col,
+        ls=":",
+        lw=1.8,
+        marker=mk,
+        ms=4,
+        markevery=2,
+        label=f"{lab}: partial, 3-month lead",
+    )
 ax.set_xlabel("Western edge of the box (°E)")
 ax.set_ylabel("Correlation")
 ax.set_title("(b) Box width")
+ax.text(
+    0.03,
+    0.96,
+    "raw lead correlation is not forecast skill",
+    transform=ax.transAxes,
+    fontsize=7.5,
+    va="top",
+    style="italic",
+)
 ax.grid(alpha=0.3)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
 fig.tight_layout()
