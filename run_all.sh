@@ -60,6 +60,8 @@ done
 echo "== figures"
 $PY figures/make_ws_figures.py all            # Figures 3-5 of the paper; the mechanism figure needs the GODAS composite on first use
 $PY figures/make_fig_layers.py                   # Figure 1
+$PY figures/make_fig_ari.py                      # Figure 6
+$PY figures/make_fig_leadlag.py                  # Figure 7
 for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
