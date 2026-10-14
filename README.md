@@ -30,7 +30,7 @@ run_all.sh               regenerates results and figures, in dependency order
 data/                    pinned NOAA index files, a derived GODAS cache, data/README.md
 analysis/                scripts, one folder per stage (below)
 results/                 outputs of each stage (CSV, a few PNG/TXT), same folder names as analysis/
-figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-4 as submitted
+figures/                 figure scripts and their PNG outputs; figures/paper/ holds the final Figures 1-5 as submitted
 checks/                  checks that the numbers quoted in the paper match the results
 ```
 
@@ -52,10 +52,11 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 
 | Paper item | Script | Output |
 |---|---|---|
-| Figure 1 (GODAS temperature, 3-D) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_clean.png` (submitted version: `figures/paper/Figure_1.png`) |
-| Figure 2 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
-| Figure 3 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
-| Figure 4 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
+| Figure 1 (layer definitions on the composite sections) | `figures/make_fig_layers.py` (needs `figures/mechanism_composite.npz`, built by `make_ws_figures.py 5`) | `fig_layers_ws.png` |
+| Figure 2 (GODAS temperature, 3-D) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_clean.png` (submitted version: `figures/paper/Figure_1.png`) |
+| Figure 3 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
+| Figure 4 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
+| Figure 5 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
 | Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
 | Table 2 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
 | Table 3 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |

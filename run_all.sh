@@ -58,11 +58,12 @@ done
 
 # figures (outputs are written next to the scripts)
 echo "== figures"
-$PY figures/make_ws_figures.py all            # Figures 2-5; Figure 5 needs the GODAS composite on first use
+$PY figures/make_ws_figures.py all            # Figures 3-5 of the paper; the mechanism figure needs the GODAS composite on first use
+$PY figures/make_fig_layers.py                   # Figure 1
 for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
-[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 1
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 2
 
 run  07_additional_analyses/analysis_N_layer_gradient     # reads figures/mechanism_composite.npz, built by the figure scripts above
 
