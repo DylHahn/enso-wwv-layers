@@ -29,6 +29,7 @@ run  02_ari_vs_oni/bootstrap_ci
 rung 04_lead_lag/compute_conventional_wwv
 rung 04_lead_lag/compute_box120_extras
 run  04_lead_lag/lead_lag_analysis
+rung 04_lead_lag/interpolated_z20_wwv
 run  04_lead_lag/followups
 run  04_lead_lag/phase_diagram
 # 05 robustness
@@ -51,6 +52,9 @@ done
 rung 07_additional_analyses/analysis_J_surface_fraction_by_longitude
 run  07_additional_analyses/analysis_K_nino34_by_phase_and_crossings
 run  07_additional_analyses/extra_flag_checks
+for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity analysis_O_lag_reselection_bootstrap; do
+  run 07_additional_analyses/$s
+done
 
 # figures (outputs are written next to the scripts)
 echo "== figures"
@@ -59,6 +63,8 @@ for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
 [[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 1
+
+run  07_additional_analyses/analysis_N_layer_gradient     # reads figures/mechanism_composite.npz, built by the figure scripts above
 
 # appendix tables of the paper and the check that numbers quoted in the text agree with the results
 echo "== appendix"

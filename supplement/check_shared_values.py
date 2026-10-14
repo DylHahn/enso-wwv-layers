@@ -80,7 +80,7 @@ for b, (v1, v2, d24, d26, tl, te) in T4.items():
         "D26 swing": (M.loc[(b.capitalize(), "D26_swing")].estimate, d26, 0.55),
     }
     for nm, (sv, tv, tol) in s3.items():
-        chk(f"Table 4 {b} {nm} vs Table S3 (complete seasons; stated tolerance)", "at most about 0.5~m", sv, tv, tol)
+        chk(f"Table 4 {b} {nm} vs Table S3 (complete seasons; stated tolerance)", "at most about 0.6~m", sv, tv, tol)
 # ---- isotherm interpolation numbers in 3.3
 chk(
     "central D26 swing interpolated (H) = 82.9",
@@ -193,14 +193,14 @@ T = rd("06_outcrop_and_signs/threshold_sign_test.csv")
 Tg = T.groupby(["region", "upper_threshold", "layer"]).frac_seeds_wvol_positive.mean()
 chk(
     "threshold 26/27: V1 all 1.0",
-    "every region, month and initialisation",
+    "every region, month and initialization",
     float(T[T.upper_threshold.isin([26, 27]) & (T.layer == "V1")].frac_seeds_wvol_positive.min()),
     1.0,
     0,
 )
 chk(
     "threshold 26/27: V2 all 0.0",
-    "every region, month and initialisation",
+    "every region, month and initialization",
     float(T[T.upper_threshold.isin([26, 27]) & (T.layer == "V2")].frac_seeds_wvol_positive.max()),
     0.0,
     0,
@@ -231,14 +231,14 @@ g3 = G3[
 ].iloc[0]
 chk(
     "Nino1+2 Feb V2 expected sign in 32% of 50 seeds",
-    "32\\% of 50 initialisations",
+    "32\\% of 50 initializations",
     g3.frac_expected_50seeds * 100,
     32,
     0.5,
 )
 chk(
     "G3 (ii) cases holding in all 50 seeds = 23",
-    "23 of 24 cases hold in every initialisation",
+    "23 of 24 cases hold in every initialization",
     int(((G3.variant.str.startswith("(ii)")) & (G3.frac_expected_50seeds == 1)).sum()),
     23,
     0,
@@ -247,7 +247,7 @@ G1 = rd("07_additional_analyses/G1_sign_test_by_period.csv")
 for per in ("1980-1999", "2000-2023"):
     chk(
         f"period split {per}: 24 of 24",
-        "all 24 cases have the expected sign in every one of 50 initialisations",
+        "all 24 cases have the expected sign in every one of 50 initializations",
         int((G1[G1.subset == per].frac_expected_sign_50seeds == 1).sum()),
         24,
         0,
@@ -447,8 +447,65 @@ for b, tv in (("west", -9.1), ("central", -44.5), ("east", 31.7)):
         0.05,
     )
 th_la, th_el = allp.loc["central_thick_La"].estimate, allp.loc["central_thick_El"].estimate
-chk("mean gradient La Nina 2/66 = 0.03", "$2/66\\approx0.03", 2 / th_la, 0.03, 0.0015)
-chk("mean gradient El Nino 2/21 = 0.09", "$2/21\\approx0.09", 2 / th_el, 0.09, 0.005)
+Ng = rd("07_additional_analyses/N_layer_gradient.csv").set_index(["phase", "band"])
+chk(
+    "effective gradient scale La Nina 0.03",
+    "$0.03^\\circ$C~m$^{-1}$ in the La Ni\\~na central band",
+    Ng.loc[("La Nina", "central"), "effective_scale_2C_over_thickness"],
+    0.03,
+    0.0015,
+)
+chk(
+    "effective gradient scale El Nino 0.09",
+    "$0.09^\\circ$C~m$^{-1}$ in El Ni\\~no ($h=21$",
+    Ng.loc[("El Nino", "central"), "effective_scale_2C_over_thickness"],
+    0.09,
+    0.005,
+)
+chk(
+    "actual mean gradient La Nina 0.019",
+    "is $0.019^\\circ$C~m$^{-1}$ in La Ni\\~na",
+    Ng.loc[("La Nina", "central"), "mean_dTdz_C_per_m"],
+    0.019,
+    0.0005,
+)
+chk(
+    "actual mean gradient El Nino 0.098",
+    "$0.098^\\circ$C~m$^{-1}$ in El Ni\\~no",
+    Ng.loc[("El Nino", "central"), "mean_dTdz_C_per_m"],
+    0.098,
+    0.0005,
+)
+chk(
+    "temperature drop across layer La Nina 1.2",
+    "only 1.2$^\\circ$C",
+    Ng.loc[("La Nina", "central"), "mean_temperature_drop_C"],
+    1.2,
+    0.05,
+)
+Z = rd("04_lead_lag/interpolated_z20_lagcorr.csv")
+Z5 = Z[Z.lag == 5].set_index("method").r
+chk("level-centre conventional WWV best r 0.524", "from 0.524 to 0.527", Z5["level-centre"], 0.524, 0.0005)
+chk("interpolated conventional WWV best r 0.527", "from 0.524 to 0.527", Z5["interpolated Z20"], 0.527, 0.0005)
+Ob = rd("07_additional_analyses/O_lag_reselection_bootstrap.csv")
+Oh = Ob[Ob.comparison == "V24_box150 - V20_box120"].set_index("block_months")
+chk("headline difference +0.18", "difference $+0.18$,", Oh.loc[12, "observed_diff"], 0.18, 0.005)
+chk("lag re-selection interval 12, low", "$+0.110$ to $+0.272$", Oh.loc[12, "ci_lo"], 0.110, 0.0005)
+chk("lag re-selection interval 12, high", "$+0.110$ to $+0.272$", Oh.loc[12, "ci_hi"], 0.272, 0.0005)
+chk("lag re-selection interval 24, low", "$+0.104$ to $+0.280$", Oh.loc[24, "ci_lo"], 0.104, 0.0005)
+chk("lag re-selection interval 24, high", "$+0.104$ to $+0.280$", Oh.loc[24, "ci_hi"], 0.280, 0.0005)
+Ms = rd("07_additional_analyses/M_ari_seed_sensitivity.csv")
+Ms["w"] = Ms.p95 - Ms.p05
+chk(
+    "ARI seed range at most 0.05",
+    "by at most 0.05 (5th to 95th percentile range)",
+    float(Ms[~Ms.features.str.startswith("gain")].w.max()),
+    0.05,
+    0.005,
+)
+g12 = Ms[(Ms.region == "Nino1+2") & Ms.features.str.startswith("gain")].iloc[0]
+chk("Nino1+2 gain seed range low 0.20", "between 0.20 and 0.24", g12.p05, 0.20, 0.005)
+chk("Nino1+2 gain seed range high 0.24", "between 0.20 and 0.24", g12.p95, 0.24, 0.005)
 chk(
     "El Nino D26 depth about 88 m (5 + swing)", "about 88 to 109~m", 5 + allp.loc["central_D26_swing"].estimate, 88, 0.5
 )
