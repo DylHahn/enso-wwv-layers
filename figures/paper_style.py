@@ -1,6 +1,6 @@
 """Shared style for the figures of the paper: one font, one set of sizes, one palette, one set of conventions.
 ENSO phases: El Nino red, La Nina blue, Neutral gray.  Layers: first layer V1 orange (solid fill), second layer V2 light blue (hatched fill).
-Comparison series (thresholds, feature sets) use black and gray with line style and marker shape, never an extra hue.
+Figure 7 separates the two temperature thresholds with an Okabe-Ito blue/vermillion pair and repeats the distinction with marker shape (circle, square) and line style, so that it also reads in grayscale.
 The central band (160W-120W) is a pale yellow band bounded by dotted lines in every figure that shows the bands; the band names sit above
 the top panel.  Legends sit outside the axes.  Longitude runs 150E to 80W (150-280 on the 0-360 axis), depth increases downward.
 smooth_section() interpolates a longitude-depth section to a finer grid for display only."""
@@ -12,7 +12,11 @@ from scipy.ndimage import zoom
 RED, BLUE, GRAY = "#d62728", "#1f77b4", "#7f7f7f"  # El Nino, La Nina, Neutral
 V1C, V2C = "#e0761b", "#9ec5e0"  # first and second layer
 CENTRAL = "#fff2b3"  # central-band shading
-BLACK, MID = "#222222", "#8c8c8c"  # comparison series
+BLACK, MID = "#222222", "#8c8c8c"  # comparison series (grayscale)
+TH24, TH20 = (
+    "#0072B2",
+    "#D55E00",
+)  # Figure 7: 24 C threshold blue, 20 C threshold vermillion (Okabe-Ito, colorblind-safe)
 DPI = 300
 BANDS = ((150, 200, "West"), (200, 240, "Central"), (240, 280, "East"))
 

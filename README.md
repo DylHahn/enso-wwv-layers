@@ -53,12 +53,12 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Paper item | Script | Output |
 |---|---|---|
 | Figure 1 (layer definitions on the composite sections) | `figures/make_fig_layers.py` (needs `figures/mechanism_composite.npz`, built by `make_ws_figures.py 5`) | `fig_layers_ws.png` |
-| Figure 2 (three December sections: neutral, El Niño, La Niña) | `figures/make_fig_sections.py` (GODAS) | `fig_examples_ws.png` (the 3-D view `make_fig1_3d_temperature.py` is not used in the paper) |
+| Figure 2 (three Decembers: 3-D cutaway and equatorial sections; GODAS temperature, not EOFs) | `figures/make_fig1_3d_temperature.py` (GODAS) | `fig1_3d_temperature_ws.png` (a flat-section alternative, `make_fig_sections.py`, is not used in the paper) |
 | Figure 3 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
 | Figure 4 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
 | Figure 5 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
 | Figure 6 (ARI against ONI by region, with bootstrap intervals) | `figures/make_fig_ari.py` | `fig_ari_ws.png` |
-| Figure 7 (lead–lag correlation and box width) | `figures/make_fig_leadlag.py` | `fig_leadlag_ws.png` |
+| Figure 7 (lead–lag correlation and box width; color, grayscale and vector versions) | `figures/make_fig_leadlag.py` | `fig_leadlag_ws.png/.pdf/.eps`, `fig_leadlag_ws_gray.png/.pdf` |
 | Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
 | Table 2 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
 | Table 3 (outcrop split) | `06/outcrop_split.py`, `07/analysis_A_decomposition.py` | `v2_outcrop_split_*.csv`, `A_table5_reproduction_check.csv` |

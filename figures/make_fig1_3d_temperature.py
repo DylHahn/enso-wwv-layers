@@ -48,16 +48,11 @@ LON0, LON1, LAT1, ZMAX = 140.0, 300.0, 60.0, 250.0
 SIGMA = (0.7, 1.0, 1.2)  # Gaussian smoothing in (depth level, lat cell, lon cell) before interpolation
 DL, DZ, DLAT = 0.5, 2.0, 0.5  # fine grid: lon deg, depth m, lat deg
 FS = 9.5
-plt.rcParams.update(
-    {
-        "font.family": "DejaVu Sans",
-        "font.size": FS,
-        "axes.labelsize": FS,
-        "axes.titlesize": FS + 1,
-        "xtick.labelsize": FS - 1,
-        "ytick.labelsize": FS - 1,
-    }
-)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paper_style import apply_style, lon_ticks, mark_bands, DPI
+from matplotlib.lines import Line2D
+
+apply_style()
 XT = [140, 180, 220, 260, 300]
 XTL = ["140°E", "180°", "140°W", "100°W", "60°W"]
 
@@ -184,7 +179,7 @@ def block(ax, d):
     ax.tick_params(axis="y", pad=3, labelsize=FS - 1)
 
 
-def section(ax, d, last=False):
+def section(ax, d, last=False, first=False):
     Tm = np.where(d["msec"], d["Tsec"], np.nan)
     ax.pcolormesh(
         d["lonf"],
@@ -195,13 +190,15 @@ def section(ax, d, last=False):
         zorder=0,
     )
     ax.contourf(d["lonf"], d["zf"], Tm, levels=EDGES, colors=COLORS, extend="max")
-    ax.contour(d["lonf"], d["zf"], Tm, levels=EDGES[1:-1], colors="k", linewidths=0.35, alpha=0.5)
+    ax.contour(d["lonf"], d["zf"], Tm, levels=[24], colors="k", linewidths=1.2, linestyles="-")
+    ax.contour(d["lonf"], d["zf"], Tm, levels=[26], colors="k", linewidths=1.2, linestyles="--")
+    ax.contour(d["lonf"], d["zf"], Tm, levels=[20], colors="0.35", linewidths=1.2, linestyles=":")
     ax.set_ylim(ZMAX, 0)
-    ax.set_xlim(LON0, LON1)
+    ax.set_xlim(150, 280)
     ax.set_ylabel("Depth (m)")
     ax.set_xlabel("Longitude" if last else "")
-    ax.set_xticks(XT)
-    ax.set_xticklabels(XTL)
+    lon_ticks(ax)
+    mark_bands([ax], names_on=ax if first else None)
 
 
 fig = plt.figure(figsize=(7.4, 9.6))
@@ -214,11 +211,14 @@ for i, (yr, title) in enumerate(CASES):
     block(ax3, d)
     ax3.text2D(0.0, 1.0, title, transform=ax3.transAxes, fontsize=FS + 1, va="top")
     ax2 = fig.add_subplot(gs[i, 1])
-    section(ax2, d, last=(i == 2))
+    section(ax2, d, last=(i == 2), first=(i == 0))
     if i == 0:
-        ax2.set_title("Equatorial section (0°N)", fontsize=FS + 1)
+        ax2.set_title("Equatorial section (0°N)", fontsize=FS + 1, pad=18)
 handles = [Patch(facecolor=c, edgecolor="0.4", lw=0.4, label=f"{EDGES[k]}–{EDGES[k+1]}") for k, c in enumerate(COLORS)]
 handles += [
+    Line2D([], [], color="k", lw=1.2, ls="-", label="24 °C isotherm"),
+    Line2D([], [], color="k", lw=1.2, ls="--", label="26 °C isotherm"),
+    Line2D([], [], color="0.35", lw=1.2, ls=":", label="20 °C isotherm"),
     Patch(facecolor=COOL, edgecolor="0.4", lw=0.4, label="< 20 (surface map only)"),
     Patch(facecolor="white", edgecolor="0.4", lw=0.4, label="blank: < 20 at depth"),
     Patch(facecolor=LAND, edgecolor="0.4", lw=0.4, label="Land / sea floor"),
@@ -226,7 +226,7 @@ handles += [
 fig.legend(
     handles=handles,
     loc="lower center",
-    ncol=4,
+    ncol=5,
     title="Temperature class (°C)",
     title_fontsize=FS - 0.5,
     fontsize=FS - 1.5,
@@ -235,6 +235,6 @@ fig.legend(
     columnspacing=1.0,
     handlelength=1.4,
 )
-out = f"{OUT}/fig1_3d_temperature_{palette}.png"
-fig.savefig(out, dpi=300)
+out = f"{OUT}/fig1_3d_temperature_ws.png"
+fig.savefig(out, dpi=DPI)
 print("saved", out)
