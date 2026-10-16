@@ -399,7 +399,7 @@ for fs, vals in T6.items():
         s_ = S[S.fs == fs] if reg is None else S[(S.fs == fs) & (S.region == reg)]
         chk(
             f"ARI {fs} {reg or 'all'}",
-            "all feature sets and months are in the reproducibility repository",
+            "We score $K=3$ clusterings from five feature sets",
             s_.ARI.mean(),
             tv,
             0.0051,
