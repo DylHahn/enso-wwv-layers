@@ -35,8 +35,8 @@ regions = ["Niño 1+2", "Niño 3", "Niño 3.4", "Niño 4"]
 x = np.arange(4)
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1, 1.1]})
 ax = axs[0]
-ax.bar(x - 0.19, C2.ARI_second, 0.36, color=GRAY, label="SST only")
-ax.bar(x + 0.19, C2.ARI_first, 0.36, color=V1C, label="SST and $V_1$")
+ax.bar(x - 0.19, C2.ARI_second, 0.36, color=GRAY, edgecolor="k", linewidth=0.6, label="SST only")
+ax.bar(x + 0.19, C2.ARI_first, 0.36, color=V1C, edgecolor="k", linewidth=0.6, hatch="///", label="SST and $V_1$")
 ax.set_xticks(x)
 ax.set_xticklabels(regions, fontsize=8)
 ax.set_ylabel("ARI against ONI labels")
