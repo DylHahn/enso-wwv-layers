@@ -10,7 +10,8 @@ import matplotlib
 from scipy.ndimage import zoom
 
 RED, BLUE, GRAY = "#d62728", "#1f77b4", "#7f7f7f"  # El Nino, La Nina, Neutral
-V1C, V2C = "#e0761b", "#9ec5e0"  # first and second layer
+V1C, V2C = "#e0761b", "#9ec5e0"  # first and second layer (fills)
+V2LINE = "#2f6a96"  # second layer as a line colour (the fill colour is too light for lines)
 CENTRAL = "#fff2b3"  # central-band shading
 BLACK, MID = "#222222", "#8c8c8c"  # comparison series (grayscale)
 TH24, TH20 = (

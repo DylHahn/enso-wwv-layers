@@ -23,7 +23,7 @@ from matplotlib.colors import BoundaryNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, apply_style
+from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, V1C, V2LINE, apply_style
 
 R = RESULTS + ""
 sys.path.insert(0, f"{ANALYSIS}/02_ari_vs_oni")
@@ -109,22 +109,25 @@ if want("3"):
     r2 = np.corrcoef(d.SSTa, d.V2a)[0, 1]
     el, la = (1982, 1997, 2015), (1988, 1998, 1999, 2007, 2010)
     fig, axs = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True, gridspec_kw={"hspace": 0.28})
-    for ax, col, ttl, lim, r in (
-        (axs[0], "V1a", "(a) First layer ($T\\geq26^\\circ$C)", 6, r1),
-        (axs[1], "V2a", "(b) Second layer ($24^\\circ$C$\\leq T<26^\\circ$C)", 3.2, r2),
+    print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.3f}  V2 {r2:+.3f}")
+    assert abs(r1 - 0.78) < 0.005 and abs(r2 + 0.75) < 0.005
+    for ax, col, ttl, lim, r, lc in (
+        (axs[0], "V1a", "(a) First layer $V_1$ and Niño 3.4", 6, r1, V1C),
+        (axs[1], "V2a", "(b) Second layer $V_2$ and Niño 3.4", 3.2, r2, V2LINE),
     ):
         for y in el:
-            ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), color=RED, alpha=0.2, lw=0)
+            ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor=RED, alpha=0.2, lw=0)
+            ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor="none", edgecolor=RED, hatch="///", alpha=0.35, lw=0)
         for y in la:
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), color=BLUE, alpha=0.2, lw=0)
-        ax.plot(d.time, d[col] / 1e14, "k", lw=1.3)
+        ax.plot(d.time, d[col] / 1e14, color=lc, lw=1.4)
         ax.axhline(0, color="k", lw=0.5, alpha=0.6)
         ax.set_ylim(-lim, lim)
         ax.set_ylabel(r"Volume anomaly ($10^{14}$ m$^3$)", fontsize=8.5)
-        ax.grid(alpha=0.3)
-        ax.set_title((ttl + f", correlation with Niño 3.4: {r:+.2f}").replace("-", "−"), fontsize=9)
+        ax.grid(color="#dcdcdc", lw=0.6)
+        ax.set_title((ttl + f" (correlation {r:+.2f})").replace("-", "−"), fontsize=10)
         tw = ax.twinx()
-        tw.plot(d.time, d.SSTa, "k", lw=1.3, ls=":")
+        tw.plot(d.time, d.SSTa, "k", lw=1.2, ls=":")
         tw.set_ylim(-2.5, 2.5)
         tw.set_ylabel("Niño 3.4 SST anomaly (°C)", fontsize=8.5)
     ax = axs[1]
@@ -134,12 +137,13 @@ if want("3"):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     plt.setp(ax.get_xticklabels(), rotation=60, ha="right", fontsize=7.5)
     handles = [
-        Line2D([], [], color="k", lw=1.3, label="Volume anomaly (left axis)"),
+        Line2D([], [], color=V1C, lw=1.4, label="$V_1$ anomaly (left axis, panel a)"),
+        Line2D([], [], color=V2LINE, lw=1.4, label="$V_2$ anomaly (left axis, panel b)"),
         Line2D([], [], color="k", lw=1.3, ls=":", label="Niño 3.4 SST anomaly (right axis)"),
-        Patch(facecolor=RED, alpha=0.3, label="Strong El Niño year"),
-        Patch(facecolor=BLUE, alpha=0.3, label="Strong La Niña year"),
+        Patch(facecolor="#f3c6c6", edgecolor=RED, hatch="///", lw=0, label="Strong El Niño year (hatched)"),
+        Patch(facecolor="#bcd5e8", lw=0, label="Strong La Niña year (plain)"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=True, fontsize=8, bbox_to_anchor=(0.5, -0.07))
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.075))
     fig.savefig(f"{HERE}/fig_anomalies_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 3 saved")
