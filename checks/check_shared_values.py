@@ -51,6 +51,7 @@ Hi = H[H.isotherm_depth == "interpolated"].set_index("band")
 M = rd("06_outcrop_and_signs/bootstrap_mechanism.csv").set_index(["band", "stat"])
 A = rd("07_additional_analyses/A_decomposition.csv")
 Ak = lambda b, p, q: A[(A.band == b) & (A.part == p) & (A.quantity == q)].iloc[0]
+chk("east V2 net gain (gross-exchange sentence)", "in the east band, $+0.59", allp.loc["east_V2_swing"].estimate, 0.59, 0.005)
 # ---- Table 4 (main) vs G2 'all' (same frame) and vs Table S3 (complete seasons; stated tolerance)
 T4 = {
     "west": (-0.62, -0.88, -22.9, -13.8, 26.6, 17.5),
@@ -73,7 +74,6 @@ for b, (v1, v2, d24, d26, tl, te) in T4.items():
             tv,
             tol,
         )
-chk("east V2 net gain (gross-exchange sentence)", "in the east band, $+0.59", allp.loc["east_V2_swing"].estimate, 0.59, 0.005)
     s3 = {
         "V1 swing": (M.loc[(b.capitalize(), "V1_swing_m3")].estimate / 1e14, v1, 0.035),
         "V2 swing": (M.loc[(b.capitalize(), "V2_swing_m3")].estimate / 1e14, v2, 0.035),
