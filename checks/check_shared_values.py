@@ -537,6 +537,21 @@ for _c in ("V1", "V2", "SST"):
 chk("pooled anomaly correlation V1 with Nino 3.4 = +0.78", "($r=+0.78$)", np.corrcoef(_d.SSTa, _d.V1a)[0, 1], 0.78, 0.005)
 chk("pooled anomaly correlation V2 with Nino 3.4 = -0.75", "$r=-0.75$)", np.corrcoef(_d.SSTa, _d.V2a)[0, 1], -0.75, 0.005)
 
+# ---- EN4 central-band check (Section 3.3), results/08_en4_check/en4_vs_godas.csv
+_e = rd("08_en4_check/en4_vs_godas.csv").set_index("quantity")
+_snip = "The central-band result does not depend on GODAS"
+for _nm, _q, _p, _tv, _tol in (
+    ("EN4 central V2 swing -1.68", "central_V2_swing", "EN4", -1.68, 0.005),
+    ("GODAS central V2 swing -1.67 (same code)", "central_V2_swing", "GODAS", -1.67, 0.005),
+    ("EN4 central thickness La Nina 66 m", "central_thick_La", "EN4", 66, 0.5),
+    ("EN4 central thickness El Nino 20 m", "central_thick_El", "EN4", 20, 0.5),
+    ("EN4 central surface<26 La Nina 70%", "central_surfcool_frac_La", "EN4", 0.70, 0.005),
+    ("EN4 central surface<26 El Nino 7%", "central_surfcool_frac_El", "EN4", 0.07, 0.005),
+    ("EN4 box V2 outcropping La Nina 3.0", "box_V2out_La", "EN4", 3.0, 0.05),
+    ("EN4 box V2 outcropping El Nino 0.9", "box_V2out_El", "EN4", 0.9, 0.05),
+):
+    chk(_nm, _snip, _e.loc[_q, _p], _tv, _tol)
+
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)
 print(R.status.value_counts().to_string())
