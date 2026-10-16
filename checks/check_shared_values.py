@@ -539,7 +539,7 @@ chk("pooled anomaly correlation V2 with Nino 3.4 = -0.75", "$r=-0.75$)", np.corr
 
 # ---- EN4 central-band check (Section 3.3), results/08_en4_check/en4_vs_godas.csv
 _e = rd("08_en4_check/en4_vs_godas.csv").set_index("quantity")
-_snip = "The central-band result is reproduced in EN4"
+_snip = "The central-band result is consistent with EN4"
 for _nm, _q, _p, _tv, _tol in (
     ("EN4 central V2 swing -1.68", "central_V2_swing", "EN4", -1.68, 0.005),
     ("GODAS central V2 swing -1.67 (same code)", "central_V2_swing", "GODAS", -1.67, 0.005),
