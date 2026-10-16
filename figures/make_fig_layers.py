@@ -14,9 +14,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
-from paper_style import RED as V1C, V2C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
+from paper_style import RED as V1C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
+V2W = "#f6b26b"  # second layer: light orange (both layers are warm water)
 
 apply_style()
+plt.rcParams["hatch.color"] = "#a85a10"
 HERE = _d
 c = np.load(f"{HERE}/mechanism_composite.npz", allow_pickle=True)
 lon, depth = c["lon"], c["depth"]
@@ -27,7 +29,7 @@ for ax, T, title in (
     (axs[1], c["Tel"], "(b) El Ni\u00f1o composite (DJF)"),
 ):
     zl, zd, Z = smooth_section(T, lon, depth)
-    ax.contourf(zl, zd, Z, levels=[-10, 24, 26, 40], colors=[(1, 1, 1, 0), V2C, V1C], hatches=[None, "///", None])
+    ax.contourf(zl, zd, Z, levels=[-10, 24, 26, 40], colors=[(1, 1, 1, 0), V2W, V1C], hatches=[None, "///", None])
     ax.contour(zl, zd, Z, levels=[24, 26], colors="k", linewidths=1.2, linestyles=["-", "--"])
     ax.set_ylim(250, 0)
     ax.set_xlim(150, 280)
@@ -40,7 +42,7 @@ axs[1].set_xlabel("Longitude")
 fig.legend(
     handles=[
         Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
-        Patch(fc=V2C, ec="#3b6f94", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
+        Patch(fc=V2W, ec="#a85a10", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
         Patch(fc="white", ec="0.5", lw=0.5, label="$T<24^\\circ$C"),
         plt.Line2D([], [], color="k", ls="--", lw=1.2, label="26$^\\circ$C isotherm"),
         plt.Line2D([], [], color="k", ls="-", lw=1.2, label="24$^\\circ$C isotherm"),
