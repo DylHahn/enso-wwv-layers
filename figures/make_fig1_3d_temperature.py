@@ -201,9 +201,9 @@ def section(ax, d, last=False, first=False):
     mark_bands([ax], names_on=ax if first else None)
 
 
-fig = plt.figure(figsize=(7.4, 9.6))
+fig = plt.figure(figsize=(7.4, 8.1))
 gs = fig.add_gridspec(
-    3, 2, width_ratios=[1.12, 1.0], hspace=0.30, wspace=0.16, left=0.02, right=0.955, top=0.955, bottom=0.135
+    3, 2, width_ratios=[1.12, 1.0], hspace=0.30, wspace=0.16, left=0.02, right=0.955, top=0.95, bottom=0.15
 )
 for i, (yr, title) in enumerate(CASES):
     d = fields(yr)

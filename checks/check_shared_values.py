@@ -529,6 +529,17 @@ for nm, v, tv in (
     ("Neutral mean 27.22", K.loc["Neutral", "mean"], 27.22),
 ):
     chk(f"Nino 3.4 SST {nm}", "close to the Ni\\~no 3.4 SST of La Ni\\~na winters", v, tv, 0.005)
+# ---- pooled monthly anomaly correlations with Nino 3.4 (Figure 4 and Section 3.1), shown to two decimals
+_ts = pd.read_csv(f"{RESULTS}/01_volumes_composites/monthly_timeseries.csv", parse_dates=["time"])
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "analysis", "02_ari_vs_oni"))
+from run_circularity_check import load_sst as _lsst, REGIONS as _REG
+
+_d = _ts.merge(_lsst(_REG["Nino3.4"]), on="time")
+for _c in ("V1", "V2", "SST"):
+    _d[_c + "a"] = _d[_c] - _d.groupby(_d.time.dt.month)[_c].transform("mean")
+chk("pooled anomaly correlation V1 with Nino 3.4 = +0.78", "($r=+0.78$)", np.corrcoef(_d.SSTa, _d.V1a)[0, 1], 0.78, 0.005)
+chk("pooled anomaly correlation V2 with Nino 3.4 = -0.75", "$r=-0.75$)", np.corrcoef(_d.SSTa, _d.V2a)[0, 1], -0.75, 0.005)
+
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)
 print(R.status.value_counts().to_string())

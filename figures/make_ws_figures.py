@@ -109,8 +109,8 @@ if want("3"):
     r2 = np.corrcoef(d.SSTa, d.V2a)[0, 1]
     el, la = (1982, 1997, 2015), (1988, 1998, 1999, 2007, 2010)
     fig, axs = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True, gridspec_kw={"hspace": 0.28})
-    print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.3f}  V2 {r2:+.3f}")
-    assert abs(r1 - 0.78) < 0.005 and abs(r2 + 0.75) < 0.005
+    print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.4f}  V2 {r2:+.4f}  (shown to two decimals)")
+    assert round(r1, 2) == 0.78 and round(r2, 2) == -0.75
     for ax, col, ttl, lim, r, lc in (
         (axs[0], "V1a", "(a) First layer $V_1$ and Niño 3.4", 6, r1, V1C),
         (axs[1], "V2a", "(b) Second layer $V_2$ and Niño 3.4", 3.2, r2, V2LINE),
@@ -140,8 +140,8 @@ if want("3"):
         Line2D([], [], color=V1C, lw=1.4, label="$V_1$ anomaly (left axis, panel a)"),
         Line2D([], [], color=V2LINE, lw=1.4, label="$V_2$ anomaly (left axis, panel b)"),
         Line2D([], [], color="k", lw=1.3, ls=":", label="Niño 3.4 SST anomaly (right axis)"),
-        Patch(facecolor="#f3c6c6", edgecolor=RED, hatch="///", lw=0, label="Strong El Niño year (hatched)"),
-        Patch(facecolor="#bcd5e8", lw=0, label="Strong La Niña year (plain)"),
+        Patch(facecolor="#f3c6c6", edgecolor=RED, hatch="///", lw=0, label="Strong El Niño year"),
+        Patch(facecolor="#bcd5e8", lw=0, label="Strong La Niña year"),
     ]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.075))
     fig.savefig(f"{HERE}/fig_anomalies_ws.png", dpi=DPI, bbox_inches="tight")
