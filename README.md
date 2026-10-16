@@ -1,4 +1,4 @@
-# Layer-resolved warm water volume reveals a central-Pacific outcropping signal in ENSO — code and derived data
+# Layer-resolved warm water volume reveals a central-Pacific outcropping component in ENSO — code and derived data
 
 Code, derived data and figure scripts for
 
