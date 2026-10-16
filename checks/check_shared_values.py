@@ -73,6 +73,7 @@ for b, (v1, v2, d24, d26, tl, te) in T4.items():
             tv,
             tol,
         )
+chk("east V2 net gain (gross-exchange sentence)", "in the east band, $+0.59", allp.loc["east_V2_swing"].estimate, 0.59, 0.005)
     s3 = {
         "V1 swing": (M.loc[(b.capitalize(), "V1_swing_m3")].estimate / 1e14, v1, 0.035),
         "V2 swing": (M.loc[(b.capitalize(), "V2_swing_m3")].estimate / 1e14, v2, 0.035),
