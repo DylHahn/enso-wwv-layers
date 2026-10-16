@@ -384,10 +384,10 @@ if want("5"):
         Line2D([], [], color=BLUE, lw=1.9, ls="--", label="La Niña"),
         Patch(facecolor=CENTRAL, edgecolor="k", linestyle=":", label="Central band (160°W–120°W)"),
     ]
-    b.legend(
+    c.legend(
         handles=hB,
         loc="upper center",
-        bbox_to_anchor=(0.5, -0.12),
+        bbox_to_anchor=(0.5, -0.3),
         ncol=3,
         frameon=True,
         fontsize=7.5,

@@ -35,24 +35,6 @@ for ax, T, title in (
     ax.set_title(title)
 mark_bands(axs, names_on=axs[0])
 axs[0].set_title(axs[0].get_title(), pad=18)
-axs[0].annotate(
-    "second layer reaches the surface",
-    xy=(222, 4),
-    xytext=(222, 62),
-    ha="center",
-    fontsize=8.5,
-    arrowprops=dict(arrowstyle="->", lw=1),
-    bbox=dict(fc="white", ec="none", alpha=0.7, pad=1.5),
-)
-axs[1].annotate(
-    "second layer below a warm surface",
-    xy=(222, 100),
-    xytext=(222, 160),
-    ha="center",
-    fontsize=8.5,
-    arrowprops=dict(arrowstyle="->", lw=1),
-    bbox=dict(fc="white", ec="none", alpha=0.7, pad=1.5),
-)
 lon_ticks(axs[1])
 axs[1].set_xlabel("Longitude")
 fig.legend(
