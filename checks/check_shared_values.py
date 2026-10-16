@@ -552,6 +552,23 @@ for _nm, _q, _p, _tv, _tol in (
 ):
     chk(_nm, _snip, _e.loc[_q, _p], _tv, _tol)
 
+# ---- 2 C class volumes (Table 1 and Section 3.1), results/01_volumes_composites/class_volumes_djf.csv
+_cv = rd("01_volumes_composites/class_volumes_djf.csv").set_index("class_C")
+_tab = {
+    "20-22": (1.98, 1.86, 1.77, -0.22),
+    "22-24": (2.88, 2.51, 2.02, -0.86),
+    "24-26": (5.29, 4.50, 3.32, -1.96),
+    "26-28": (5.21, 5.77, 5.46, 0.26),
+    ">=28": (3.53, 5.47, 7.37, 3.84),
+    "sum (>=20)": (18.89, 20.10, 19.94, 1.04),
+}
+for _cl, _vals in _tab.items():
+    for _col, _tv in zip(("La Nina", "Neutral", "El Nino", "El Nino minus La Nina"), _vals):
+        chk(f"class table {_cl} {_col}", "tab:classes", _cv.loc[_cl, _col], _tv, 0.005)
+chk("text: >=28 C share of V1 gain +3.84", "($+3.84$ of $+4.10", _cv.loc[">=28", "El Nino minus La Nina"], 3.84, 0.005)
+chk("text: V1 gain +4.10 = 26-28 + >=28", "($+3.84$ of $+4.10", _cv.loc["26-28", "El Nino minus La Nina"] + _cv.loc[">=28", "El Nino minus La Nina"], 4.10, 0.005)
+chk("text: volume above 20 C rises +1.04", "rises by only $+1.04", _cv.loc["sum (>=20)", "El Nino minus La Nina"], 1.04, 0.005)
+
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)
 print(R.status.value_counts().to_string())
