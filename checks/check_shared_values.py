@@ -127,6 +127,8 @@ for nm, v, tv in (
     ("surface<26 east El Nino", O.loc["El Nino"].frac_east_count, 0.49),
 ):
     chk(f"Table 5 {nm}", "tab:outcrop", v, tv, 0.005)
+chk("abstract V2 outcropping La Nina (3.6)", "falls from 3.6 to $1.2", O.loc["La Nina"].V2_out, 3.6, 0.05)
+chk("abstract V2 outcropping El Nino (1.2)", "falls from 3.6 to $1.2", O.loc["El Nino"].V2_out, 1.2, 0.05)
 # ---- Table 3 (fixed depth, December Nino 3.4) vs B
 B = rd("07_additional_analyses/B_fixed_depth_by_band_full_grid.csv")
 Bd = B[(B.region == "Nino3.4") & (B.month == "December")].set_index(["area", "layer"])
