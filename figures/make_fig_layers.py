@@ -14,11 +14,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
-from paper_style import RED as V1C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
-V2W = "#f6b26b"  # second layer: light orange (both layers are warm water)
+V1C = "#b2182b"  # first layer: dark red (warmest, darkest)
+from paper_style import DPI, apply_style, lon_ticks, mark_bands, smooth_section
+V2W = "#fdd49e"  # second layer: light orange (both layers are warm water)
 
 apply_style()
-plt.rcParams["hatch.color"] = "#a85a10"
+plt.rcParams["hatch.color"] = "#b35806"
 HERE = _d
 c = np.load(f"{HERE}/mechanism_composite.npz", allow_pickle=True)
 lon, depth = c["lon"], c["depth"]
@@ -42,7 +43,7 @@ axs[1].set_xlabel("Longitude")
 fig.legend(
     handles=[
         Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
-        Patch(fc=V2W, ec="#a85a10", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
+        Patch(fc=V2W, ec="#b35806", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
         Patch(fc="white", ec="0.5", lw=0.5, label="$T<24^\\circ$C"),
         plt.Line2D([], [], color="k", ls="--", lw=1.2, label="26$^\\circ$C isotherm"),
         plt.Line2D([], [], color="k", ls="-", lw=1.2, label="24$^\\circ$C isotherm"),
