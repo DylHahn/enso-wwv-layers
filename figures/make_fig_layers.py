@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
-from paper_style import V1C, V2C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
+from paper_style import RED as V1C, V2C, DPI, apply_style, lon_ticks, mark_bands, smooth_section
 
 apply_style()
 HERE = _d

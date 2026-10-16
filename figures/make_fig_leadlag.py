@@ -21,7 +21,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from paper_style import BLACK, MID, BLUE, RED, DPI, apply_style
+from paper_style import BLACK, MID, RED, V1C as ORANGE, DPI, apply_style
 
 _sys.path.insert(0, f"{ANALYSIS}/07_additional_analyses")
 from common import load_sst
@@ -53,7 +53,7 @@ GRID = "#dcdcdc"
 
 
 def draw(gray, stem):
-    c24, c20 = (BLACK, MID) if gray else (BLUE, RED)
+    c24, c20 = (BLACK, MID) if gray else (RED, ORANGE)
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6))
     ax = axs[0]
     style = {
