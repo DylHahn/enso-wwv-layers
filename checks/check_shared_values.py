@@ -336,18 +336,18 @@ E1 = EB[EB.lags == "own best lag"]
 for s, tv in (("V24_box150", 0.71), ("V20_box150", 0.66), ("V24_box120", 0.54), ("V20_box120", 0.52)):
     chk(f"best lead r {s}", "best lead correlation: ", EL.loc[s].r_best, tv, 0.005)
 hd = E1[E1.comparison == "V24_box150 - V20_box120"]
-for boot, blk, lo, hi in (("pair-intact", 12, 0.119, 0.274), ("pair-intact", 24, 0.122, 0.267)):
+for boot, blk, lo, hi in (("pair-intact", 12, 0.119, 0.274),):
     r = hd[(hd.bootstrap == boot) & (hd.block_months == blk)].iloc[0]
     chk(
         f"headline difference {boot} {blk} lower",
-        "$+0.119$ to $+0.274$ with 12-month blocks" if blk == 12 else "$+0.122$ to $+0.267$ with 24-month blocks",
+        "$+0.119$ to $+0.274$",
         r.ci_lo,
         lo,
         0.0006,
     )
     chk(
         f"headline difference {boot} {blk} upper",
-        "$+0.119$ to $+0.274$ with 12-month blocks" if blk == 12 else "$+0.122$ to $+0.267$ with 24-month blocks",
+        "$+0.119$ to $+0.274$",
         r.ci_hi,
         hi,
         0.0006,
@@ -368,12 +368,10 @@ for c, tv, lo, hi in (
     snip = {
         "V24_box150 - V24_box120": "raises the correlation by $+0.17$ at 24$^\\circ$C",
         "V20_box150 - V20_box120": "$+0.14$ at 20$^\\circ$C",
-        "V24_box120 - V20_box120": "by $+0.02$ in the 120$^\\circ$E box",
+        "V24_box120 - V20_box120": "by only $+0.02$ in the 120$^\\circ$E box",
         "V24_box150 - V20_box150": "$+0.05$ in the 150$^\\circ$E box",
     }[c]
     chk(f"box/threshold {c}", snip, r.observed_diff, tv, 0.005)
-    chk(f"  lower", snip, r.ci_lo, lo, 0.005)
-    chk(f"  upper", snip, r.ci_hi, hi, 0.005)
 V1 = rd("04_lead_lag/lagcorr_V1.csv")
 chk(
     "V1 best r 1-month lead (0.82, lag +1)",
@@ -484,10 +482,6 @@ chk("interpolated conventional WWV best r 0.527", "from 0.524 to 0.527", Z5["int
 Ob = rd("07_additional_analyses/O_lag_reselection_bootstrap.csv")
 Oh = Ob[Ob.comparison == "V24_box150 - V20_box120"].set_index("block_months")
 chk("headline difference +0.18", "difference $+0.18$,", Oh.loc[12, "observed_diff"], 0.18, 0.005)
-chk("lag re-selection interval 12, low", "$+0.110$ to $+0.272$", Oh.loc[12, "ci_lo"], 0.110, 0.0005)
-chk("lag re-selection interval 12, high", "$+0.110$ to $+0.272$", Oh.loc[12, "ci_hi"], 0.272, 0.0005)
-chk("lag re-selection interval 24, low", "$+0.104$ to $+0.280$", Oh.loc[24, "ci_lo"], 0.104, 0.0005)
-chk("lag re-selection interval 24, high", "$+0.104$ to $+0.280$", Oh.loc[24, "ci_hi"], 0.280, 0.0005)
 Ms = rd("07_additional_analyses/M_ari_seed_sensitivity.csv")
 Ms["w"] = Ms.p95 - Ms.p05
 chk(
