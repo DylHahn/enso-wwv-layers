@@ -44,7 +44,7 @@ checks/                  checks that the numbers quoted in the paper match the r
 | `04_lead_lag` | Lead–lag correlation of the volumes with Niño 3.4; conventional WWV (20 °C, 120°E–80°W); phase diagrams | `compute_conventional_wwv.py` (GODAS), `compute_box120_extras.py` (GODAS), `lead_lag_analysis.py`, `followups.py`, `phase_diagram.py`, `interpolated_z20_wwv.py` (GODAS) | `lagcorr_*.csv`, `beat_persistence.csv`, `phase_diagram.png` |
 | `05_robustness` | Seed stability of the SVM, anomalies versus raw values, threshold and western-boundary sweeps | `seed_stability.py`, `anomaly_reclustering.py`, `threshold_sweep.py` (GODAS), `western_boundary_sweep.py` (GODAS) | `seed_stability_w_ranges.csv`, `threshold_sweep.csv/.png`, `western_boundary_sweep.csv/.png` |
 | `06_outcrop_and_signs` | Bootstrap of the central-Pacific diagnostics; layer-threshold sign test; V2 outcrop split; sign tests without strong events and detrended; within-month correlations | `bootstrap_and_thresholds.py` (GODAS), `outcrop_split.py` (GODAS), `sign_tests_robustness.py`, `within_month_correlations.py` | `bootstrap_mechanism.csv`, `threshold_sign_test.csv`, `v2_outcrop_split_*.csv`, `review_sign_tests.csv`, `within_month_correlations.csv` |
-| `07_additional_analyses` | Area–thickness decomposition (A, A2), fixed-depth control by band (B), paired-bootstrap ARI gains (C2, CD), box versus threshold in lead–lag (E), SVM stability in standardised space (F), period split and sensitivity (G), vertical resolution (H), season lists (I), surface fraction by longitude (J), Niño 3.4 by phase (K), complete versus all seasons (L), ARI seed sensitivity (M), layer gradient (N), lag re-selection bootstrap (O) | `analysis_A…K_*.py`, `build_cache.py` (GODAS), `reproduce_existing.py`, `extra_flag_checks.py`, `common.py` | `A_decomposition.csv`, `B_fixed_depth_by_band_full_grid.csv`, `CD_ari_paired_bootstrap.csv`, `E_*.csv`, `F_svm_stability_normalised.csv`, `G*_*.csv`, … |
+| `07_additional_analyses` | Area–thickness decomposition (A, A2), fixed-depth control by band (B), paired-bootstrap ARI gains (C2, CD), box versus threshold in lead–lag (E), SVM stability in standardised space (F), period split and sensitivity (G), vertical resolution (H), season lists (I), surface fraction by longitude (J), Niño 3.4 by phase (K), complete versus all seasons (L), ARI seed sensitivity (M), layer gradient (N), lag re-selection bootstrap (O), ARI with V1 taken 0–6 months before the SST month (P) | `analysis_A…K_*.py`, `build_cache.py` (GODAS), `reproduce_existing.py`, `extra_flag_checks.py`, `common.py` | `A_decomposition.csv`, `B_fixed_depth_by_band_full_grid.csv`, `CD_ari_paired_bootstrap.csv`, `E_*.csv`, `F_svm_stability_normalised.csv`, `G*_*.csv`, … |
 | `08_en4_check` | Second product: EN4 (EN.4.2.2) versus GODAS for the band swings, outcrop split and central-band bootstrap, through identical code (Section 3.3) | `download_en4_subset.py` (network, about 14 GB streamed, 49 MB kept), `en4_mechanism_check.py` (GODAS + EN4) | `en4_vs_godas.csv`, `en4_vs_godas_table.txt` |
 
 Steps marked (GODAS) read the raw reanalysis; all others run from the derived data in `results/`.
@@ -59,7 +59,7 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Figure 4 (monthly V1, V2 and Niño 3.4 anomalies with strong-event bands) | `figures/make_ws_figures.py 3` | `fig_anomalies_ws.png` |
 | Figure 5 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
 | Figure 6 (mechanism; panel c from stage 07 J) | `figures/make_ws_figures.py 5` | `fig_mechanism_ws.png` |
-| Figure 7 (ARI against ONI by region, with bootstrap intervals) | `figures/make_fig_ari.py` | `fig_ari_ws.png` |
+| Figure 7 (ARI against ONI by region, with bootstrap intervals; panel b triangles and panel c from stage 07 P) | `figures/make_fig_ari.py` | `fig_ari_ws.png` |
 | Figure 8 (lead–lag correlation and box width; color, grayscale and vector versions) | `figures/make_fig_leadlag.py` | `fig_leadlag_ws.png/.pdf/.eps`, `fig_leadlag_ws_gray.png/.pdf` |
 | Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |
 | Table 2 (swings by longitude band) | `01/lon_depth_composite.py`, `07/analysis_G_robustness.py` | `lon_depth_isotherms.csv`, `G2_composites_by_period.csv` |
@@ -68,6 +68,7 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | ARI against ONI (Section 3.4 text) | `02/run_circularity_check.py` | `circularity_results.csv` |
 | Section 3.3 surface fractions (Fig 5c) | `07/analysis_J_surface_fraction_by_longitude.py` | `J_surface_below26_by_longitude.csv` |
 | Section 3.4 ARI gains and baseline test | `07/analysis_C2_own_region_gain.py`, `analysis_CD_ari_bootstrap.py` | `C2_own_region_ari_gain.csv`, `CD_ari_paired_bootstrap.csv` |
+| Section 3.4 ARI with V1 leading SST by 0–6 months, and the explanation of the region dependence (SST–ONI correlation, skewness, warm-cluster size) | `07/analysis_P_lagged_v1_ari.py` | `P_lagged_v1_ari.csv`, `P_lagged_v1_by_month.csv`, `P_lagged_v1_diagnostics.csv` |
 | Section 3.5 lead–lag, box versus threshold, interpolated 20 °C WWV | `04/lead_lag_analysis.py`, `04/interpolated_z20_wwv.py`, `07/analysis_E_wwv_box_threshold.py`, `07/analysis_O_lag_reselection_bootstrap.py` | `lagcorr_*.csv`, `E_lag_correlations.csv`, `E_block_bootstrap_differences.csv` |
 | Numbers quoted in the text agree with the results | `checks/check_shared_values.py` | `checks/shared_value_check.csv` (generated) |
 
@@ -76,7 +77,7 @@ Figures that are not in the paper (Niño 1+2 and Niño 4 SVM and K = 3–5 figur
 ## Conventions
 
 - **Layers.** V1: T ≥ 26 °C; V2: 24 °C ≤ T < 26 °C; V_total = V1 + V2 (T ≥ 24 °C); V20 (T ≥ 20 °C) is the conventional WWV. Each grid cell is classified by the temperature at its level centre.
-  Volumes are in m³ (tables and figures use 10¹⁴ m³), over 5°S–5°N, 150°E–80°W, 0–250 m (the conventional WWV uses 120°E–80°W).
+  Volumes in the result files are in m³ or 10¹⁴ m³, as stated in each script; the paper's tables and figures use 10⁶ km³ (= 10¹⁵ m³), over 5°S–5°N, 150°E–80°W, 0–250 m (the conventional WWV uses 120°E–80°W).
 - **Seasons.** A DJF season is labelled by the year of its January in the code (`jf_year`: 1983 = Dec 1982 + Jan + Feb 1983). The record runs January 1980–December 2023,
   so 1979/80 (`jf_year` 1980) has only January and February and 2023/24 (`jf_year` 2024) only December; 43 of the 45 labelled seasons are complete.
   Composites average all DJF months available for the 45 labelled seasons (16 El Niño, 16 La Niña, 13 Neutral); `06/bootstrap_and_thresholds.py` uses only the 43 complete seasons.

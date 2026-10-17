@@ -27,6 +27,7 @@ def rd(p):
 
 
 checks = []
+U = 10.0  # volumes in the text are in 10^6 km^3 = 10 x (10^14 m^3), the unit of the result CSVs
 
 
 def chk(what, snippet, value, text_value, tol):
@@ -51,32 +52,32 @@ Hi = H[H.isotherm_depth == "interpolated"].set_index("band")
 M = rd("06_outcrop_and_signs/bootstrap_mechanism.csv").set_index(["band", "stat"])
 A = rd("07_additional_analyses/A_decomposition.csv")
 Ak = lambda b, p, q: A[(A.band == b) & (A.part == p) & (A.quantity == q)].iloc[0]
-chk("east V2 net gain (gross-exchange sentence)", "in the east band, $+0.59", allp.loc["east_V2_swing"].estimate, 0.59, 0.005)
+chk("east V2 net gain (gross-exchange sentence)", "in the east band, $+0.059", allp.loc["east_V2_swing"].estimate / U, 0.059, 0.0005)
 # ---- Table 4 (main) vs G2 'all' (same frame) and vs Table S3 (complete seasons; stated tolerance)
 T4 = {
-    "west": (-0.62, -0.88, -22.9, -13.8, 26.6, 17.5),
-    "central": (3.67, -1.67, 38.4, 82.9, 65.9, 21.4),
-    "east": (1.07, 0.59, 39.9, 8.2, 2.9, 34.6),
+    "west": (-0.062, -0.088, -22.9, -13.8, 26.6, 17.5),
+    "central": (0.367, -0.167, 38.4, 82.9, 65.9, 21.4),
+    "east": (0.107, 0.059, 39.9, 8.2, 2.9, 34.6),
 }
 for b, (v1, v2, d24, d26, tl, te) in T4.items():
-    for nm, key, tv, tol in (
-        ("V1 swing", "V1_swing", v1, 0.005),
-        ("V2 swing", "V2_swing", v2, 0.005),
-        ("D24 swing", "D24_swing", d24, 0.05),
-        ("D26 swing", "D26_swing", d26, 0.05),
-        ("thickness La Nina", "thick_La", tl, 0.05),
-        ("thickness El Nino", "thick_El", te, 0.05),
+    for nm, key, tv, tol, sc in (
+        ("V1 swing", "V1_swing", v1, 0.0005, U),
+        ("V2 swing", "V2_swing", v2, 0.0005, U),
+        ("D24 swing", "D24_swing", d24, 0.05, 1),
+        ("D26 swing", "D26_swing", d26, 0.05, 1),
+        ("thickness La Nina", "thick_La", tl, 0.05, 1),
+        ("thickness El Nino", "thick_El", te, 0.05, 1),
     ):
         chk(
             f"Table 4 {b} {nm} vs G2(all)",
             f"{b.capitalize()}" if False else "tab:bands",
-            allp.loc[f"{b}_{key}"].estimate,
+            allp.loc[f"{b}_{key}"].estimate / sc,
             tv,
             tol,
         )
     s3 = {
-        "V1 swing": (M.loc[(b.capitalize(), "V1_swing_m3")].estimate / 1e14, v1, 0.035),
-        "V2 swing": (M.loc[(b.capitalize(), "V2_swing_m3")].estimate / 1e14, v2, 0.035),
+        "V1 swing": (M.loc[(b.capitalize(), "V1_swing_m3")].estimate / 1e15, v1, 0.0035),
+        "V2 swing": (M.loc[(b.capitalize(), "V2_swing_m3")].estimate / 1e15, v2, 0.0035),
         "D24 swing": (M.loc[(b.capitalize(), "D24_swing")].estimate, d24, 0.55),
         "D26 swing": (M.loc[(b.capitalize(), "D26_swing")].estimate, d26, 0.55),
     }
@@ -97,16 +98,17 @@ chk("central thickness change lowest = -49.5", "$-39.8$ and $-49.5$", Hall.thick
 chk("central thickness change highest = -39.8", "$-39.8$ and $-49.5$", Hall.thick_change.max(), -39.8, 0.05)
 # ---- decomposition numbers (Table 6 main vs A)
 for b, p, q, tv, snip in (
-    ("basin", "outcropping (surface < 26 C)", "dV", -2.33, "($-2.37$ of $-2.33$)"),
-    ("basin", "below a warm surface (>= 26 C)", "dV", 0.37, "($+0.37$; interval"),
-    ("basin", "total V2 (sum of both parts)", "dV", -1.96, "of the total $-1.96$"),
-    ("basin", "total V2 (sum of both parts)", "area_term", -1.07, "the area term is $-1.07\\times10^{14}$"),
-    ("basin", "total V2 (sum of both parts)", "thickness_term", -0.42, "the thickness term $-0.42$"),
-    ("basin", "total V2 (sum of both parts)", "cross_term", -0.47, "the cross term $-0.47$"),
-    ("central", "total V2 (sum of both parts)", "cross_term", -1.22, "$-1.22$ (73\\%) cross term"),
-    ("east", "total V2 (sum of both parts)", "thickness_term", 0.97, "through thickness ($+0.97$)"),
+    ("basin", "outcropping (surface < 26 C)", "dV", -0.233, "($-0.237$ of $-0.233$)"),
+    ("basin", "outcropping (surface < 26 C)", "area_term", -0.237, "($-0.237$ of $-0.233$)"),
+    ("basin", "below a warm surface (>= 26 C)", "dV", 0.037, "($+0.037$; interval"),
+    ("basin", "total V2 (sum of both parts)", "dV", -0.196, "of the total $-0.196$"),
+    ("basin", "total V2 (sum of both parts)", "area_term", -0.107, "the area term is $-0.107\\times10^{6}$"),
+    ("basin", "total V2 (sum of both parts)", "thickness_term", -0.042, "the thickness term $-0.042$"),
+    ("basin", "total V2 (sum of both parts)", "cross_term", -0.047, "the cross term $-0.047$"),
+    ("central", "total V2 (sum of both parts)", "cross_term", -0.122, "$-0.122$ (73\\%) cross term"),
+    ("east", "total V2 (sum of both parts)", "thickness_term", 0.097, "through thickness ($+0.097$)"),
 ):
-    chk(f"decomposition {b} {p} {q}", snip, Ak(b, p, q).estimate, tv, 0.005)
+    chk(f"decomposition {b} {p} {q}", snip, Ak(b, p, q).estimate / U, tv, 0.0005)
 chk(
     "decomposition area share 55%",
     "that is 55\\%, 22\\% and 24\\%",
@@ -117,18 +119,18 @@ chk(
 # ---- Table 5 outcrop (A check file)
 O = rd("07_additional_analyses/A_table5_reproduction_check.csv").set_index("phase")
 for nm, v, tv in (
-    ("V2 outcropping La Nina", O.loc["La Nina"].V2_out, 3.57),
-    ("V2 outcropping El Nino", O.loc["El Nino"].V2_out, 1.23),
-    ("V2 below warm La Nina", O.loc["La Nina"].V2_sub, 1.72),
-    ("V2 below warm El Nino", O.loc["El Nino"].V2_sub, 2.09),
+    ("V2 outcropping La Nina", O.loc["La Nina"].V2_out / U, 0.357),
+    ("V2 outcropping El Nino", O.loc["El Nino"].V2_out / U, 0.123),
+    ("V2 below warm La Nina", O.loc["La Nina"].V2_sub / U, 0.172),
+    ("V2 below warm El Nino", O.loc["El Nino"].V2_sub / U, 0.209),
     ("surface<26 central La Nina", O.loc["La Nina"].frac_central_count, 0.80),
     ("surface<26 central El Nino", O.loc["El Nino"].frac_central_count, 0.10),
     ("surface<26 east La Nina", O.loc["La Nina"].frac_east_count, 0.84),
     ("surface<26 east El Nino", O.loc["El Nino"].frac_east_count, 0.49),
 ):
-    chk(f"Table 5 {nm}", "tab:outcrop", v, tv, 0.005)
-chk("abstract V2 outcropping La Nina (3.6)", "falls from 3.6 to $1.2", O.loc["La Nina"].V2_out, 3.6, 0.05)
-chk("abstract V2 outcropping El Nino (1.2)", "falls from 3.6 to $1.2", O.loc["El Nino"].V2_out, 1.2, 0.05)
+    chk(f"Table 5 {nm}", "tab:outcrop", v, tv, 0.0005 if "V2" in nm else 0.005)
+chk("abstract V2 outcropping La Nina (0.36)", "falls from 0.36 to $0.12", O.loc["La Nina"].V2_out / U, 0.36, 0.005)
+chk("abstract V2 outcropping El Nino (0.12)", "falls from 0.36 to $0.12", O.loc["El Nino"].V2_out / U, 0.12, 0.005)
 # ---- Table 3 (fixed depth, December Nino 3.4) vs B
 B = rd("07_additional_analyses/B_fixed_depth_by_band_full_grid.csv")
 Bd = B[(B.region == "Nino3.4") & (B.month == "December")].set_index(["area", "layer"])
@@ -271,12 +273,12 @@ for per, key, tv, tol in (
     ("2000-2023", "central_D26_swing", 80, 0.5),
     ("1980-1999", "central_D24_swing", 46, 0.5),
     ("2000-2023", "central_D24_swing", 36, 0.5),
-    ("1980-1999", "central_V2_swing", -1.79, 0.005),
-    ("2000-2023", "central_V2_swing", -1.56, 0.005),
-    ("1980-1999", "central_V2out_swing", -2.19, 0.005),
-    ("2000-2023", "central_V2out_swing", -1.95, 0.005),
-    ("1980-1999", "central_V2sub_swing", 0.40, 0.005),
-    ("2000-2023", "central_V2sub_swing", 0.38, 0.005),
+    ("1980-1999", "central_V2_swing", -0.179, 0.0005),
+    ("2000-2023", "central_V2_swing", -0.156, 0.0005),
+    ("1980-1999", "central_V2out_swing", -0.219, 0.0005),
+    ("2000-2023", "central_V2out_swing", -0.195, 0.0005),
+    ("1980-1999", "central_V2sub_swing", 0.040, 0.0005),
+    ("2000-2023", "central_V2sub_swing", 0.038, 0.0005),
     ("1980-1999", "central_surfcool_frac_La", 0.85, 0.005),
     ("2000-2023", "central_surfcool_frac_La", 0.78, 0.005),
     ("1980-1999", "central_surfcool_frac_El", 0.07, 0.005),
@@ -285,7 +287,7 @@ for per, key, tv, tol in (
     chk(
         f"period {per} {key}",
         "The result is not specific to one part of the record",
-        G2[(G2.period == per) & (G2.quantity == key)].estimate.iloc[0],
+        G2[(G2.period == per) & (G2.quantity == key)].estimate.iloc[0] / (U if "V2" in key else 1),
         tv,
         tol,
     )
@@ -541,33 +543,102 @@ chk("pooled anomaly correlation V2 with Nino 3.4 = -0.75", "$r=-0.75$)", np.corr
 _e = rd("08_en4_check/en4_vs_godas.csv").set_index("quantity")
 _snip = "The central-band result is consistent with EN4"
 for _nm, _q, _p, _tv, _tol in (
-    ("EN4 central V2 swing -1.68", "central_V2_swing", "EN4", -1.68, 0.005),
-    ("GODAS central V2 swing -1.67 (same code)", "central_V2_swing", "GODAS", -1.67, 0.005),
+    ("EN4 central V2 swing -0.168", "central_V2_swing", "EN4", -0.168, 0.0005),
+    ("GODAS central V2 swing -0.167 (same code)", "central_V2_swing", "GODAS", -0.167, 0.0005),
     ("EN4 central thickness La Nina 66 m", "central_thick_La", "EN4", 66, 0.5),
     ("EN4 central thickness El Nino 20 m", "central_thick_El", "EN4", 20, 0.5),
     ("EN4 central surface<26 La Nina 70%", "central_surfcool_frac_La", "EN4", 0.70, 0.005),
     ("EN4 central surface<26 El Nino 7%", "central_surfcool_frac_El", "EN4", 0.07, 0.005),
-    ("EN4 box V2 outcropping La Nina 3.0", "box_V2out_La", "EN4", 3.0, 0.05),
-    ("EN4 box V2 outcropping El Nino 0.9", "box_V2out_El", "EN4", 0.9, 0.05),
+    ("EN4 box V2 outcropping La Nina 0.30", "box_V2out_La", "EN4", 0.30, 0.005),
+    ("EN4 box V2 outcropping El Nino 0.09", "box_V2out_El", "EN4", 0.09, 0.005),
 ):
-    chk(_nm, _snip, _e.loc[_q, _p], _tv, _tol)
+    chk(_nm, _snip, _e.loc[_q, _p] / (U if "V2" in _q else 1), _tv, _tol)
 
 # ---- 2 C class volumes (Table 1 and Section 3.1), results/01_volumes_composites/class_volumes_djf.csv
 _cv = rd("01_volumes_composites/class_volumes_djf.csv").set_index("class_C")
 _tab = {
-    "20-22": (1.98, 1.86, 1.77, -0.22),
-    "22-24": (2.88, 2.51, 2.02, -0.86),
-    "24-26": (5.29, 4.50, 3.32, -1.96),
-    "26-28": (5.21, 5.77, 5.46, 0.26),
-    ">=28": (3.53, 5.47, 7.37, 3.84),
-    "sum (>=20)": (18.89, 20.10, 19.94, 1.04),
+    "20-22": (0.198, 0.186, 0.177, -0.022),
+    "22-24": (0.288, 0.251, 0.202, -0.086),
+    "24-26": (0.529, 0.450, 0.332, -0.196),
+    "26-28": (0.521, 0.577, 0.546, 0.026),
+    ">=28": (0.353, 0.547, 0.737, 0.384),
+    "sum (>=20)": (1.889, 2.010, 1.994, 0.104),
 }
+_cv = _cv / U
 for _cl, _vals in _tab.items():
     for _col, _tv in zip(("La Nina", "Neutral", "El Nino", "El Nino minus La Nina"), _vals):
-        chk(f"class table {_cl} {_col}", "tab:classes", _cv.loc[_cl, _col], _tv, 0.005)
-chk("text: >=28 C share of V1 gain +3.84", "($+3.84$ of $+4.10", _cv.loc[">=28", "El Nino minus La Nina"], 3.84, 0.005)
-chk("text: V1 gain +4.10 = 26-28 + >=28", "($+3.84$ of $+4.10", _cv.loc["26-28", "El Nino minus La Nina"] + _cv.loc[">=28", "El Nino minus La Nina"], 4.10, 0.005)
-chk("text: volume above 20 C rises +1.04", "rises by only $+1.04", _cv.loc["sum (>=20)", "El Nino minus La Nina"], 1.04, 0.005)
+        chk(f"class table {_cl} {_col}", "tab:classes", _cv.loc[_cl, _col], _tv, 0.0005)
+chk("text: >=28 C share of V1 gain +0.384", "($+0.384$ of $+0.409", _cv.loc[">=28", "El Nino minus La Nina"], 0.384, 0.0005)
+chk("text: V1 gain +0.409 = 26-28 + >=28", "($+0.384$ of $+0.409", _cv.loc["26-28", "El Nino minus La Nina"] + _cv.loc[">=28", "El Nino minus La Nina"], 0.409, 0.0005)
+chk("text: 26-28 C change +0.026", "26--28$^\\circ$C ($+0.026$)", _cv.loc["26-28", "El Nino minus La Nina"], 0.026, 0.0005)
+chk("text: 22-24 C change -0.086", "$-0.086$ at 22--24", _cv.loc["22-24", "El Nino minus La Nina"], -0.086, 0.0005)
+chk("text: 20-22 C change -0.022", "$-0.022$ at 20--22", _cv.loc["20-22", "El Nino minus La Nina"], -0.022, 0.0005)
+chk("text: volume above 20 C rises +0.104", "rises by only $+0.104", _cv.loc["sum (>=20)", "El Nino minus La Nina"], 0.104, 0.0005)
+
+# ---- headline volume swings (abstract, Section 3.1, conclusion), complete seasons as in Figure 3
+for _nm, _cl, _tv, _snip in (
+    ("V1 gain 0.41", ["26-28", ">=28"], 0.41, "gains $0.41\\times10^{6}$"),
+    ("V2 loss 0.20", ["24-26"], -0.20, "loses $0.20\\times10^{6}$"),
+    ("V_total change +0.21", ["24-26", "26-28", ">=28"], 0.21, "($+0.21\\times10^{6}$"),
+):
+    chk(f"headline {_nm}", _snip, sum(_cv.loc[c, "El Nino minus La Nina"] for c in _cl), _tv, 0.005)
+
+# ---- ARI with V1 taken L months before the SST month (Section 3.4, Figure 7b,c), analysis_P_lagged_v1_ari.py
+_P = rd("07_additional_analyses/P_lagged_v1_ari.csv")
+_P3 = _P[_P.lead_months == 3].set_index("region")
+_s = "At the 3-month lead of the 24$^\\circ$C volume"
+for _reg, _g, _lo, _hi in (
+    ("Nino3.4", -0.14, -0.31, 0.11),
+    ("Nino4", -0.03, -0.21, 0.12),
+    ("Nino1+2", 0.05, -0.05, 0.27),
+    ("Nino3", 0.00, -0.15, 0.15),
+):
+    chk(f"lead-3 gain {_reg}", _s, _P3.loc[_reg, "gain"], _g, 0.005)
+    chk(f"lead-3 gain {_reg} lower", _s, _P3.loc[_reg, "ci_lo"], _lo, 0.005)
+    chk(f"lead-3 gain {_reg} upper", _s, _P3.loc[_reg, "ci_hi"], _hi, 0.005)
+_n34 = _P[_P.region == "Nino3.4"]
+chk("Nino3.4 gain over leads: max -0.10", "($-0.10$ to $-0.30$)", _n34["gain"].max(), -0.10, 0.005)
+chk("Nino3.4 gain over leads: min -0.30", "($-0.10$ to $-0.30$)", _n34["gain"].min(), -0.30, 0.005)
+chk("Nino4 gain over leads: max +0.00 at lead 2", "at most $+0.00$ (2-month lead)", _P[_P.region == "Nino4"]["gain"].max(), 0.0, 0.005)
+chk("Nino4 max at lead 2", "at most $+0.00$ (2-month lead)", int(_P[_P.region == "Nino4"].set_index("lead_months")["gain"].idxmax()), 2, 0)
+chk("all regions lower at leads 4-6 than at 0-2", "lower at leads of 4--6 months than at 0--2 months",
+    int(all(_P[(_P.region == r) & (_P.lead_months >= 4)]["gain"].max() < _P[(_P.region == r) & (_P.lead_months <= 2)]["gain"].min() for r in _P.region.unique())), 1, 0)
+chk("Nino3.4 intervals at leads 4-6 exclude zero", "for Ni\\~no 3.4 the intervals at 4--6 months exclude zero",
+    int((_n34[_n34.lead_months >= 4].ci_hi < 0).all()), 1, 0)
+_BM = rd("07_additional_analyses/P_lagged_v1_by_month.csv").set_index(["lead_months", "region", "month"])
+_s = "lowers the score from 1.00 to 0.48"
+chk("Nino3.4 Dec SST-only 1.00", _s, _BM.loc[(3, "Nino3.4", "December"), "ARI_SST"], 1.00, 0.005)
+chk("Nino3.4 Dec lead-3 V1 0.48", _s, _BM.loc[(3, "Nino3.4", "December"), "ARI_SST_V1"], 0.48, 0.005)
+chk("Nino3.4 Jan SST-only 0.44", "raises it from 0.44 to 0.57", _BM.loc[(3, "Nino3.4", "January"), "ARI_SST"], 0.44, 0.005)
+chk("Nino3.4 Jan lead-3 V1 0.57", "raises it from 0.44 to 0.57", _BM.loc[(3, "Nino3.4", "January"), "ARI_SST_V1"], 0.57, 0.005)
+_D = rd("07_additional_analyses/P_lagged_v1_diagnostics.csv")
+_Dv = _D[_D.kind == "V1 lead"].set_index("lead_months")
+_Ds = _D[_D.kind == "SST"].set_index("region")
+_s = "The region dependence follows instead"
+for _nm, _v, _tv in (
+    ("r(Nino3.4 SST, ONI) 0.98", _Ds.loc["Nino3.4", "r_with_ONI"], 0.98),
+    ("r(Nino4 SST, ONI) 0.92", _Ds.loc["Nino4", "r_with_ONI"], 0.92),
+    ("r(Nino1+2 SST, ONI) 0.69", _Ds.loc["Nino1+2", "r_with_ONI"], 0.69),
+    ("max r(V1_L, ONI) 0.91", _Dv.r_with_ONI.max(), 0.91),
+    ("r(V1_0, ONI) 0.87", _Dv.loc[0, "r_with_ONI"], 0.87),
+    ("r(V1_1, ONI) 0.91", _Dv.loc[1, "r_with_ONI"], 0.91),
+    ("r(V1_2, ONI) 0.91", _Dv.loc[2, "r_with_ONI"], 0.91),
+    ("r(V1_3, ONI) 0.88", _Dv.loc[3, "r_with_ONI"], 0.88),
+    ("skew Nino1+2 1.41", _Ds.loc["Nino1+2", "skewness"], 1.41),
+    ("skew Nino3 1.03", _Ds.loc["Nino3", "skewness"], 1.03),
+    ("skew Nino3.4 0.18", _Ds.loc["Nino3.4", "skewness"], 0.18),
+    ("skew Nino4 -0.27", _Ds.loc["Nino4", "skewness"], -0.27),
+    ("skew V1 -0.30", _Dv.loc[0, "skewness"], -0.30),
+):
+    chk(_nm, _s, _v, _tv, 0.005)
+for _nm, _v, _tv in (
+    ("warm cluster SST only Nino1+2 3.3", _Ds.loc["Nino1+2", "warm_cluster_SST"], 3.3),
+    ("warm cluster SST only Nino3 3.3", _Ds.loc["Nino3", "warm_cluster_SST"], 3.3),
+    ("warm cluster with V1 Nino1+2 5.3", _Ds.loc["Nino1+2", "warm_cluster_SST_V1"], 5.3),
+    ("warm cluster with V1 Nino3 8.0", _Ds.loc["Nino3", "warm_cluster_SST_V1"], 8.0),
+    ("El Nino labels per month 15", _Ds.loc["Nino3", "n_ElNino_labels"], 15),
+):
+    chk(_nm, _s, _v, _tv, 0.05)
 
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)

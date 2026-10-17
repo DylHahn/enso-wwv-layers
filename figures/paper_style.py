@@ -1,5 +1,5 @@
 """Shared style for the figures of the paper: one font, one set of sizes, one palette, one set of conventions.
-ENSO phases: El Nino red, La Nina blue, Neutral gray.  Layers: first layer V1 orange (solid fill), second layer V2 light blue (hatched fill).
+ENSO phases: El Nino red, La Nina blue, Neutral gray (brown in Figures 3 and 5, where Figure 3 shades each phase light, medium and dark for V1, V2 and their sum).  Layers: first layer V1 orange (solid fill), second layer V2 light blue (hatched fill).
 Figure 7 separates the two temperature thresholds with an Okabe-Ito blue/vermillion pair and repeats the distinction with marker shape (circle, square) and line style, so that it also reads in grayscale.
 The central band (160W-120W) is a pale yellow band bounded by dotted lines in every figure that shows the bands; the band names sit above
 the top panel.  Legends sit outside the axes.  Longitude runs 150E to 80W (150-280 on the 0-360 axis), depth increases downward.

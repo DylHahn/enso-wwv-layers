@@ -54,29 +54,34 @@ if want("2"):
         if len(idx) == 3 and y in cat:
             seas.setdefault(cat[y], []).append(ts.loc[idx, ["V1", "V2", "Vt"]].mean().values)
     order = [("La Nina", "La Niña", BLUE), ("Neutral", "Neutral", GRAY), ("El Nino", "El Niño", RED)]
+    # one hue per ONI category (blue, brown, red), light in (a) V1, medium in (b) V2, darkest in (c) the sum
+    SHADES = {
+        "La Nina": ("#9ecae1", "#4292c6", "#08519c"),
+        "Neutral": ("#dfc27d", "#a6761d", "#6b4423"),
+        "El Nino": ("#fc9272", "#ef3b2c", "#a50f15"),
+    }
     n = {k: len(v) for k, v in seas.items()}
     fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.9), gridspec_kw={"wspace": 0.42})
     titles = ["(a) First layer $V_1$", "(b) Second layer $V_2$", "(c) Sum $V_1+V_2$"]
     for j, ax in enumerate(axs):
         means, sems = [], []
         for key, _, _ in order:
-            a = np.array(seas[key])[:, j] / 1e14
+            a = np.array(seas[key])[:, j] / 1e15
             means.append(a.mean())
             sems.append(a.std(ddof=1) / np.sqrt(len(a)))
         ax.bar(
             range(3),
             means,
             yerr=sems,
-            color=[c for _, _, c in order],
+            color=[SHADES[k][j] for k, _, _ in order],
             capsize=3,
             edgecolor="k",
             lw=0.8,
-            alpha=0.85,
             zorder=2,
             error_kw={"lw": 1.2},
         )
         for q, (key, _, _) in enumerate(order):
-            a = np.array(seas[key])[:, j] / 1e14
+            a = np.array(seas[key])[:, j] / 1e15
             xs = q + np.random.default_rng(7 + q).uniform(-0.2, 0.2, len(a))
             ax.scatter(xs, a, s=9, color="white", edgecolor="k", lw=0.5, zorder=4)
         ax.set_xticks(range(3))
@@ -87,15 +92,15 @@ if want("2"):
         ax.text(
             0.5,
             0.97,
-            ("Δ = %+.1f" % (means[2] - means[0])).replace("-", "−"),
+            ("Δ = %+.2f" % (means[2] - means[0])).replace("-", "−"),
             transform=ax.transAxes,
             ha="center",
             va="top",
             fontsize=8.5,
             bbox=dict(boxstyle="round", fc="white", ec="k", lw=0.6),
         )
-        ax.set_ylim(0, max(np.array(seas[k])[:, j].max() / 1e14 for k in seas) * 1.25)
-    axs[0].set_ylabel(r"DJF volume ($10^{14}$ m$^3$)")
+        ax.set_ylim(0, max(np.array(seas[k])[:, j].max() / 1e15 for k in seas) * 1.25)
+    axs[0].set_ylabel(r"DJF volume ($10^{6}$ km$^3$)")
     fig.savefig(f"{HERE}/fig_composites_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 2 saved")
@@ -112,18 +117,18 @@ if want("3"):
     print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.4f}  V2 {r2:+.4f}  (shown to two decimals)")
     assert round(r1, 2) == 0.78 and round(r2, 2) == -0.75
     for ax, col, ttl, lim, r, lc in (
-        (axs[0], "V1a", "(a) First layer $V_1$ and Niño 3.4", 6, r1, V1C),
-        (axs[1], "V2a", "(b) Second layer $V_2$ and Niño 3.4", 3.2, r2, V2LINE),
+        (axs[0], "V1a", "(a) First layer $V_1$ and Niño 3.4", 0.6, r1, V1C),
+        (axs[1], "V2a", "(b) Second layer $V_2$ and Niño 3.4", 0.32, r2, V2LINE),
     ):
         for y in el:
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor=RED, alpha=0.2, lw=0)
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor="none", edgecolor=RED, hatch="///", alpha=0.35, lw=0)
         for y in la:
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), color=BLUE, alpha=0.2, lw=0)
-        ax.plot(d.time, d[col] / 1e14, color=lc, lw=1.4)
+        ax.plot(d.time, d[col] / 1e15, color=lc, lw=1.4)
         ax.axhline(0, color="k", lw=0.5, alpha=0.6)
         ax.set_ylim(-lim, lim)
-        ax.set_ylabel(r"Volume anomaly ($10^{14}$ m$^3$)", fontsize=8.5)
+        ax.set_ylabel(r"Volume anomaly ($10^{6}$ km$^3$)", fontsize=8.5)
         ax.grid(color="#dcdcdc", lw=0.6)
         ax.set_title((ttl + f" (correlation {r:+.2f})").replace("-", "−"), fontsize=10)
         tw = ax.twinx()
@@ -161,7 +166,7 @@ if want("4"):
         1: [1989, 1999, 2000, 2008, 2011],
         2: [1989, 1999, 2000, 2008, 2011],
     }
-    CL = [BLUE, GRAY, RED]
+    CL = [BLUE, "#a6761d", RED]  # Neutral cluster brown, as the Neutral bars of the composite figure
     MON = {12: "December", 1: "January", 2: "February"}
     for region, nice, out in (
         ("Nino3.4", "Niño 3.4", "fig_svm34_ws.png"),
@@ -171,13 +176,13 @@ if want("4"):
         df = ts[["time", "V1", "V2"]].merge(load_sst(REGIONS[region]), on="time")
         df["year"] = df.time.dt.year
         df["month"] = df.time.dt.month
-        fig, axs = plt.subplots(3, 2, figsize=(7.4, 9.6), gridspec_kw={"hspace": 0.42, "wspace": 0.34})
+        fig, axs = plt.subplots(3, 2, figsize=(7.4, 8.9), gridspec_kw={"hspace": 0.4, "wspace": 0.28})
         panel = iter("abcdef")
         for i, m in enumerate((12, 1, 2)):
             sub = df[df.month == m].reset_index(drop=True)
             for j, L in enumerate(("V1", "V2")):
                 ax = axs[i, j]
-                X = np.c_[sub.SST.values, sub[L].values / 1e14]
+                X = np.c_[sub.SST.values, sub[L].values / 1e15]
                 sc = StandardScaler().fit(X)
                 Z = sc.transform(X)
                 cl = KMeans(n_clusters=3, random_state=0, n_init=10).fit_predict(Z)
@@ -217,7 +222,7 @@ if want("4"):
                             ax.scatter(
                                 X[r, 0],
                                 X[r, 1],
-                                s=(48 if mkr == "o" else 105),
+                                s=(38 if mkr == "o" else 85),
                                 marker=mkr,
                                 color=colr,
                                 edgecolor="k",
@@ -236,13 +241,13 @@ if want("4"):
                                     path_effects=[pe.withStroke(linewidth=2, foreground="white")],
                                 )
                             )
-                ax.set_xlim(X[:, 0].min() - 0.12 * xr, X[:, 0].max() + 0.22 * xr)
-                ax.set_ylim(X[:, 1].min() - 0.18 * yr, X[:, 1].max() + 0.18 * yr)
+                ax.set_xlim(X[:, 0].min() - 0.2 * xr, X[:, 0].max() + 0.25 * xr)
+                ax.set_ylim(X[:, 1].min() - 0.3 * yr, X[:, 1].max() + 0.3 * yr)
                 adjust_text(
                     texts,
                     ax=ax,
-                    expand=(1.6, 2.2),
-                    force_text=(0.8, 1.1),
+                    expand=(1.9, 2.6),
+                    force_text=(1.0, 1.4),
                     force_static=(0.5, 0.9),
                     iter_lim=400,
                     arrowprops=dict(arrowstyle="-", color="0.4", lw=0.5),
@@ -250,7 +255,7 @@ if want("4"):
                 ax.set_title(f"({next(panel)}) {MON[m]}, {'first' if L == 'V1' else 'second'} layer", fontsize=9.5)
                 ax.grid(alpha=0.3)
                 ax.set_xlabel(f"{nice} index (°C)", fontsize=8.5)
-                ax.set_ylabel(r"Volume ($10^{14}$ m$^3$)", fontsize=8.5)
+                ax.set_ylabel(r"Volume ($10^{6}$ km$^3$)", fontsize=8.5)
         handles = [
             Line2D([], [], marker="o", ls="", color=RED, mec="k", ms=6, label="Strong El Niño"),
             Line2D([], [], marker="*", ls="", color=BLUE, mec="k", ms=9, label="Strong La Niña"),

@@ -52,7 +52,7 @@ done
 rung 07_additional_analyses/analysis_J_surface_fraction_by_longitude
 run  07_additional_analyses/analysis_K_nino34_by_phase_and_crossings
 run  07_additional_analyses/extra_flag_checks
-for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity analysis_O_lag_reselection_bootstrap; do
+for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity analysis_O_lag_reselection_bootstrap analysis_P_lagged_v1_ari; do
   run 07_additional_analyses/$s
 done
 

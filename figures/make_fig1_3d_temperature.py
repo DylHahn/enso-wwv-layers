@@ -159,7 +159,7 @@ def block(ax, d):
     ax.set_xlabel("Longitude", labelpad=2, fontsize=FS)
     ax.set_ylabel("Latitude", labelpad=2, fontsize=FS)
     ax.view_init(elev=27, azim=-62)
-    ax.set_box_aspect((1.55, 1.25, 0.85))
+    ax.set_box_aspect((1.55, 1.25, 0.85), zoom=1.28)
     for a_ in (ax.xaxis, ax.yaxis, ax.zaxis):
         a_.pane.set_facecolor((0.965, 0.965, 0.965, 1))
         a_.pane.set_edgecolor("0.78")
@@ -201,15 +201,15 @@ def section(ax, d, last=False, first=False):
     mark_bands([ax], names_on=ax if first else None)
 
 
-fig = plt.figure(figsize=(7.4, 8.1))
+fig = plt.figure(figsize=(7.4, 9.6))
 gs = fig.add_gridspec(
-    3, 2, width_ratios=[1.12, 1.0], hspace=0.30, wspace=0.16, left=0.02, right=0.955, top=0.95, bottom=0.15
+    3, 2, width_ratios=[1.3, 1.0], hspace=0.26, wspace=0.14, left=0.03, right=0.955, top=0.96, bottom=0.13
 )
 for i, (yr, title) in enumerate(CASES):
     d = fields(yr)
     ax3 = fig.add_subplot(gs[i, 0], projection="3d")
     block(ax3, d)
-    ax3.text2D(0.0, 1.0, title, transform=ax3.transAxes, fontsize=FS + 1, va="top")
+    ax3.text2D(0.0, 1.07, title, transform=ax3.transAxes, fontsize=FS + 1, va="top")
     ax2 = fig.add_subplot(gs[i, 1])
     section(ax2, d, last=(i == 2), first=(i == 0))
     if i == 0:
