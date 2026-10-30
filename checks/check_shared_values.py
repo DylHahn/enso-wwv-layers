@@ -696,6 +696,11 @@ for _nm, _v, _tv, _tol in (
     ("Q central total change = Table 3 -0.167", _Q.loc["central", "total_change"], -0.167, 0.0005),
 ):
     chk(_nm, _s, _v, _tv, _tol)
+_s = "In the central band $V_2$ is $0.28\\times10^{6}$~km$^3$ in La Ni\\~na, 85\\% of it reaching the surface"
+chk("Fig 6 caption central total La Nina 0.28", _s, _Q.loc["central", "total_LaNina"], 0.28, 0.005)
+chk("Fig 6 caption central total El Nino 0.11", _s, _Q.loc["central", "total_ElNino"], 0.11, 0.005)
+chk("Fig 6 caption share La Nina 85%", _s, 100 * _Q.loc["central", "surface_share_LaNina"], 85, 0.5)
+chk("Fig 6 caption share El Nino 30%", "and $0.11\\times10^{6}$~km$^3$ in El Ni\\~no, 30\\% of it reaching the surface", 100 * _Q.loc["central", "surface_share_ElNino"], 30, 0.5)
 
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)

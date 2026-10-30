@@ -40,6 +40,9 @@ mark_bands(axs, names_on=axs[0])
 axs[0].set_title(axs[0].get_title(), pad=18)
 lon_ticks(axs[1])
 axs[1].set_xlabel("Longitude")
+axs[0].tick_params(axis="x", labelbottom=True)  # label every tick, also in the upper panel
+axs[0].set_xlabel("Longitude")
+fig.subplots_adjust(hspace=0.38)
 fig.legend(
     handles=[
         Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),

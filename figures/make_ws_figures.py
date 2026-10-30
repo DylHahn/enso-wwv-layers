@@ -115,7 +115,7 @@ if want("3"):
     r1 = np.corrcoef(d.SSTa, d.V1a)[0, 1]
     r2 = np.corrcoef(d.SSTa, d.V2a)[0, 1]
     el, la = (1982, 1997, 2015), (1988, 1998, 1999, 2007, 2010)
-    fig, axs = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True, gridspec_kw={"hspace": 0.28})
+    fig, axs = plt.subplots(2, 1, figsize=(7.2, 6.0), sharex=True, gridspec_kw={"hspace": 0.5})
     print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.4f}  V2 {r2:+.4f}  (shown to two decimals)")
     assert round(r1, 2) == 0.78 and round(r2, 2) == -0.75
     for ax, col, ttl, lim, r, lc in (
@@ -137,12 +137,12 @@ if want("3"):
         tw.plot(d.time, d.SSTa, "k", lw=1.2, ls=":")
         tw.set_ylim(-2.5, 2.5)
         tw.set_ylabel("Niño 3.4 SST anomaly (°C)", fontsize=8.5)
-    ax = axs[1]
-    ax.set_xlim(pd.Timestamp(1980, 1, 1), pd.Timestamp(2023, 12, 31))
-    ax.xaxis.set_major_locator(mdates.YearLocator(2))
-    ax.xaxis.set_minor_locator(mdates.YearLocator(1))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    plt.setp(ax.get_xticklabels(), rotation=60, ha="right", fontsize=7.5)
+    axs[1].set_xlim(pd.Timestamp(1980, 1, 1), pd.Timestamp(2023, 12, 31))
+    for ax in axs:  # every tick labelled in both panels (no unlabelled minor ticks)
+        ax.xaxis.set_major_locator(mdates.YearLocator(2))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+        ax.tick_params(axis="x", labelbottom=True)
+        plt.setp(ax.get_xticklabels(), rotation=60, ha="right", fontsize=7.5)
     handles = [
         Line2D([], [], color=V1C, lw=1.4, label="$V_1$ anomaly (left axis, panel a)"),
         Line2D([], [], color=V2LINE, lw=1.4, label="$V_2$ anomaly (left axis, panel b)"),
@@ -309,30 +309,22 @@ if want("5"):
     SURF, SURFH, SUB = "#fdd49e", "#b35806", "#d95f0e"  # V2 reaching the surface (pale orange, hatched, as V2 in Figure 1); below a warm surface
     _mpl.rcParams["hatch.color"] = SURFH
     lon = Q.lon.values
-    fig = plt.figure(figsize=(7.2, 7.8))
-    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.05], hspace=0.55)
+    fig = plt.figure(figsize=(7.2, 8.2))
+    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.1], hspace=0.62)
     axs = [fig.add_subplot(gs[0]), fig.add_subplot(gs[1])]
     for ax, tag, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
-        o, s_ = Q[f"V2_surface_{tag}"].values / 1e12, Q[f"V2_below_warm_{tag}"].values / 1e12  # 10^3 km^3 per 1-degree column
+        o, s_ = Q[f"V2_surface_{tag}"].values / 1e12, Q[f"V2_below_warm_{tag}"].values / 1e12  # 10^3 km^3 in each 1-degree strip
         ax.fill_between(lon, 0, o, facecolor=SURF, edgecolor=SURFH, hatch="///", lw=0, zorder=2)
         ax.fill_between(lon, o, o + s_, color=SUB, lw=0, zorder=2)
         ax.plot(lon, o + s_, color="k", lw=1.0, zorder=3)
-        c = QB.loc["central"]
-        ax.set_title(
-            f"{nm}: central-band $V_2$ = {c[f'total_{tag}']:.2f}×10$^6$ km$^3$, "
-            f"{100 * c[f'surface_share_{tag}']:.0f}% reaching the surface",
-            fontsize=9.5,
-            pad=16,
-        )
+        ax.set_title(f"{nm}: second-layer volume along the equator", fontsize=9.5, pad=16 if tag == "LaNina" else 6)
         ax.set_ylim(0, 11)
         ax.set_xlim(150, 280)
-        ax.set_ylabel("$V_2$ (10$^3$ km$^3$\nper degree longitude)", fontsize=8.5)
+        ax.set_ylabel("$V_2$ in each 1° of\nlongitude (10$^3$ km$^3$)", fontsize=8.5)
+        ax.set_xlabel("Longitude")
         ax.grid(axis="y", alpha=0.3)
         lon_ticks(ax)
     mark_bands(axs, names_on=axs[0])
-    axs[1].set_title(axs[1].get_title(), fontsize=9.5, pad=6)
-    axs[0].tick_params(labelbottom=False)
-    axs[1].set_xlabel("Longitude")
     axs[0].legend(
         handles=[
             Patch(facecolor=SURF, edgecolor=SURFH, hatch="///", label="$V_2$ reaching the surface (surface < 26°C)"),
@@ -342,24 +334,35 @@ if want("5"):
         fontsize=7.5,
         frameon=True,
     )
+    # (c) the volume of each band in La Nina and in El Nino, stacked the same way as (a) and (b)
     ax = fig.add_subplot(gs[2])
-    x = np.arange(3)
-    bands = ["west", "central", "east"]
-    dsurf = QB.loc[bands, "surface_change"].values
-    dsub = QB.loc[bands, "below_warm_change"].values
-    ax.bar(x - 0.2, dsurf, 0.36, facecolor=SURF, edgecolor=SURFH, hatch="///", label="reaching the surface")
-    ax.bar(x + 0.2, dsub, 0.36, color=SUB, edgecolor="k", lw=0.6, label="below a warm surface")
-    ax.scatter(x, dsurf + dsub, marker="D", s=40, color="k", zorder=4, label="net $V_2$ change")
-    for xi, v in zip(x, dsurf + dsub):
-        ax.annotate(f"{v:+.3f}".replace("-", "−"), (xi, v), xytext=(14, -4 if v < 0 else 2), textcoords="offset points", fontsize=8)
-    ax.axhline(0, color="k", lw=0.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels(["West\n150°E–160°W", "Central\n160°W–120°W", "East\n120°W–80°W"], fontsize=8.5)
-    ax.set_ylabel("El Niño − La Niña\n(10$^6$ km$^3$)", fontsize=8.5)
-    ax.set_ylim(-0.25, 0.1)
+    bands = [("west", "West\n150°E–160°W"), ("central", "Central\n160°W–120°W"), ("east", "East\n120°W–80°W")]
+    xs, labs = [], []
+    for k, (b, bl) in enumerate(bands):
+        x0 = 2.7 * k
+        for dx, tag, nm in ((0, "LaNina", "La Niña"), (1, "ElNino", "El Niño")):
+            o_, s2 = QB.loc[b, f"surface_{tag}"], QB.loc[b, f"below_warm_{tag}"]
+            ax.bar(x0 + dx, o_, 0.8, facecolor=SURF, edgecolor=SURFH, hatch="///", lw=0.6)
+            ax.bar(x0 + dx, s2, 0.8, bottom=o_, color=SUB, edgecolor="k", lw=0.6)
+            xs.append(x0 + dx)
+            labs.append(nm)
+        top = max(QB.loc[b, "total_LaNina"], QB.loc[b, "total_ElNino"])
+        ax.annotate(
+            f"change {QB.loc[b, 'total_change']:+.3f}".replace("-", "−"),
+            (x0 + 0.5, top),
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            fontsize=8,
+        )
+        ax.text(x0 + 0.5, -0.17, bl, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=8.5)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labs, fontsize=8)
+    ax.set_ylabel("$V_2$ (10$^6$ km$^3$)", fontsize=8.5)
+    ax.set_ylim(0, 0.34)
     ax.grid(axis="y", alpha=0.3)
-    ax.set_title("(c) Change in $V_2$ by band, split by surface temperature", fontsize=9.5)
-    ax.legend(loc="lower right", fontsize=7.5)
+    ax.set_axisbelow(True)
+    ax.set_title("(c) Second-layer volume in each band", fontsize=9.5)
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")
