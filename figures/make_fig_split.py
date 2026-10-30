@@ -84,7 +84,8 @@ for k, f in enumerate(ORDER):
     ax.errorbar(xs, q.skill, yerr=[q.skill - q.ci_lo, q.ci_hi - q.skill], fmt="none", ecolor="k", capsize=2, lw=0.8)
 ax.axhline(0, color="k", lw=0.8)
 ax.set_xticks(x)
-ax.set_xticklabels(["$N_{CT}$ (cold tongue, eastern Pacific)", "$N_{WP}$ (warm pool, central Pacific)"], fontsize=8.5)
+ax.set_xticklabels(["$N_{CT}=N_3-\\alpha N_4$, cold tongue (eastern Pacific)\nNiño 3: 5°S–5°N, 150°W–90°W",
+                    "$N_{WP}=N_4-\\alpha N_3$, warm pool (central Pacific)\nNiño 4: 5°S–5°N, 160°E–150°W"], fontsize=8.5)
 ax.set_ylabel("Cross-validated skill")
 ax.set_ylim(-0.4, 1.2)
 ax.set_yticks(np.arange(-0.4, 1.21, 0.2))
