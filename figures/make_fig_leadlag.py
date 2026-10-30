@@ -1,8 +1,7 @@
 """Figure 7 of the paper, what the split keeps.  (a) lag correlation (volume leads Nino 3.4 by the lag) for the four combinations of
-temperature threshold (24 or 20 C) and western edge of the box (150E or 120E); (b) cross-validated hindcast skill of the DJF ONI from
-predictors of an earlier month: Nino 3.4 persistence alone and with V1+V2 or the conventional WWV added, with the skill added by V1+V2
-shaded (V1 and V2 alone are in the table and the text)
-(07_additional_analyses/T_hindcast.csv); filled markers where the 95% season-bootstrap interval of the gain over persistence is above zero.
+temperature threshold (24 or 20 C) and western edge of the box (150E or 120E); (b) skill that V1+V2 or the conventional WWV of an earlier month adds to a
+cross-validated hindcast of the DJF ONI from the Nino 3.4 anomaly of that month (persistence), with the 95% season-bootstrap interval for V1+V2
+shaded (07_additional_analyses/T_hindcast.csv; V1 and V2 alone, and the persistence skill, are in the table and the text).
 Encoding in (a): threshold = hue (24 C blue, 20 C vermillion) AND marker (circle, square); box = solid (150E) or dashed (120E).
 Writes fig_leadlag_ws.png (color, used in the manuscript), fig_leadlag_ws_gray.png (grayscale-safe version), and vector files
 fig_leadlag_ws.pdf / .eps / fig_leadlag_ws_gray.pdf.  The box-width sweep that was panel (b) is in 05_robustness/western_boundary_sweep.csv.
@@ -79,47 +78,33 @@ def draw(gray, stem):
         )
     ax.set_xlabel("Lag (months); volume leads Niño 3.4")
     ax.set_ylabel("Correlation with Niño 3.4")
-    ax.set_title("(a) How far ahead each volume tracks Niño 3.4")
+    ax.set_title("(a) Lead–lag correlation with Niño 3.4")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
-    ax.text(0.97, 0.96, "raw lead correlation\nis not forecast skill", transform=ax.transAxes, fontsize=7.5, va="top", ha="right",
-            style="italic")
     ax = axs[1]
-    hstyle = (
-        ("persistence", BLACK, "-", None, "Niño 3.4 of that month alone (persistence)"),
-        ("sum", c24, "-", "o", "Niño 3.4 + the sum $V_1+V_2$"),
-        ("WWV", c20, "--", "s", "Niño 3.4 + conventional WWV"),
-    )
-    P = HC[HC.added == "persistence"].sort_values("predictor_month")
-    S = HC[HC.added == "sum"].sort_values("predictor_month")
-    ax.fill_between(P.predictor_month, P.skill.values, S.skill.values, color="0.75" if gray else "#cfe3f1", lw=0, zorder=1)
-    ax.text(3.98, 0.215, "added by $V_1+V_2$", fontsize=8.5, ha="center", va="center", color="0.15", zorder=4)
-    for key, col, ls, mk, lab in hstyle:
+    for key, col, ls, mk, lab in (
+        ("sum", c24, "-", "o", "$V_1+V_2$ ($T\\geq24$°C, 150°E–80°W)"),
+        ("WWV", c20, "--", "s", "conventional WWV ($T\\geq20$°C, 120°E–80°W)"),
+    ):
         g = HC[HC.added == key].sort_values("predictor_month")
-        ax.plot(g.predictor_month, g.skill, color=col, ls=ls, lw=1.6, zorder=2)
-        if mk is None:
-            continue
-        sig = g.gain_ci_lo > 0
-        ax.scatter(g.predictor_month[~sig], g.skill[~sig], marker=mk, s=26, facecolor="white", edgecolor=col, lw=1.0, zorder=3)
-        ax.scatter(g.predictor_month[sig], g.skill[sig], marker=mk, s=26, color=col, zorder=3)
-    ax.axhline(0, color="k", lw=0.6)
+        if key == "sum":
+            ax.fill_between(g.predictor_month, g.gain_ci_lo, g.gain_ci_hi, color=col, alpha=0.18, lw=0, zorder=1,
+                            label="95% interval for $V_1+V_2$")
+        ax.plot(g.predictor_month, g.gain_over_persistence, color=col, ls=ls, lw=1.6, marker=mk, ms=5, label=lab, zorder=3)
+    ax.axhline(0, color="k", lw=0.8)
     ax.set_xticks(list(MON))
     ax.set_xticklabels(list(MON.values()))
     ax.set_xlim(2.7, 11.3)
-    ax.set_xlabel("Month in which the predictors are measured")
-    ax.set_ylabel("Skill in predicting the DJF ONI")
-    ax.set_ylim(-0.2, 1.0)
-    ax.set_yticks(np.arange(-0.2, 1.01, 0.2))
-    ax.set_title("(b) Predicting the coming winter from an earlier month (cross-validated)")
-    from matplotlib.lines import Line2D
-
-    hb = [Line2D([], [], color=col, ls=ls, lw=1.6, marker=mk, ms=5, label=lab) for key, col, ls, mk, lab in hstyle]
-    hb.append(Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="0.3", label="open marker: gain not significant"))
+    ax.set_xlabel("Month of the predictors (target: following DJF ONI)")
+    ax.set_ylabel("Skill added to persistence")
+    ax.set_ylim(-0.2, 0.7)
+    ax.set_yticks(np.arange(-0.2, 0.71, 0.1))
+    ax.set_title("(b) Cross-validated hindcast skill added to Niño 3.4 persistence")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(handles=hb, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
-    fig.suptitle("What the split keeps: the warm water still leads ENSO", fontsize=12, y=0.955)
+    ax.legend(loc="upper right", ncol=1, frameon=False, fontsize=8)
+    fig.suptitle("Lead–lag correlation and hindcast skill of warm-water volume indices", fontsize=12, y=0.955)
     fig.savefig(f"{HERE}/{stem}.png", dpi=DPI, bbox_inches="tight")
     fig.savefig(f"{HERE}/{stem}.pdf", bbox_inches="tight")
     if not gray:

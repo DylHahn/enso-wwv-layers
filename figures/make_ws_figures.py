@@ -329,9 +329,7 @@ if want("5"):
         ax.set_extent([140, 285, -10, 10], crs=PC)
         ax.add_feature(cfeature.NaturalEarthFeature("physical", "land", "50m"), facecolor="#bdbdbd", edgecolor="none", zorder=4)
         ax.coastlines("50m", lw=0.6, color="0.25", zorder=5)
-        ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.35", lw=1.0, transform=PC, zorder=6))
-        for x in (200, 240):
-            ax.plot([x, x], [-5, 5], ":", color="k", lw=1.0, transform=PC, zorder=6)
+        ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.45", lw=0.8, transform=PC, zorder=6))
         ax.set_xticks([150, 180, 210, 240, 270], crs=PC)
         ax.set_yticks([-10, -5, 0, 5, 10], crs=PC)
         ax.xaxis.set_major_formatter(LongitudeFormatter(zero_direction_label=False, dateline_direction_label=False))
@@ -339,10 +337,8 @@ if want("5"):
         ax.tick_params(labelsize=8.5)
         ax.set_aspect(2.0)
 
-    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña winters"), (axs[1], "ElNino", "(b) El Niño winters")):
+    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
         pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
-        ax.contourf(mlon, mlat, np.where(np.isnan(sst[t]), np.nan, sst[t]), levels=[-5, 26], colors="none", hatches=["///"],
-                    transform=PC)
         ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4, transform=PC)
         frame(ax)
         ax.set_title(nm, fontsize=10.5)
@@ -353,8 +349,8 @@ if want("5"):
     ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--", transform=PC)
     ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4, transform=PC)
     frame(ax)
-    ax.set_title("(c) Change from La Niña to El Niño (b minus a)", fontsize=10.5)
-    fig.suptitle("Thickness of the 24–26°C layer ($V_2$) in La Niña and El Niño winters", fontsize=11.5, y=0.985)
+    ax.set_title("(c) El Niño minus La Niña", fontsize=10.5)
+    fig.suptitle("DJF composite thickness of the 24–26°C layer", fontsize=11.5, y=0.985)
     # one colour bar per map, as tall as the map (the map axes shrink to aspect 2, so their size is known only after a draw)
     fig.canvas.draw()
     for ax, m, lab in ((axs[0], pc, "Thickness (m)"), (axs[1], pc, "Thickness (m)"), (axs[2], pc2, "Change in thickness (m)")):
@@ -366,12 +362,9 @@ if want("5"):
         cb.set_ticks(np.arange(0, 121, 20) if m is pc else np.arange(-80, 81, 20))
         cb.minorticks_off()
     hl = [
-        Patch(facecolor="white", edgecolor="0.2", hatch="///", label="surface cooler than 26°C (a, b)"),
-        Line2D([], [], color="k", lw=1.4, label="26°C surface edge (in c, El Niño)"),
-        Line2D([], [], color="k", lw=1.3, ls="--", label="26°C surface edge in La Niña (c)"),
-        Line2D([], [], color="0.35", lw=1.0, label="box 5°S–5°N, 150°E–80°W"),
-        Line2D([], [], color="k", lw=1.0, ls=":", label="central band 160°W–120°W"),
-        Patch(facecolor="#bdbdbd", edgecolor="0.25", lw=0.6, label="land"),
+        Line2D([], [], color="k", lw=1.4, label="26°C SST contour (in c, El Niño)"),
+        Line2D([], [], color="k", lw=1.3, ls="--", label="26°C SST contour, La Niña (c)"),
+        Line2D([], [], color="0.45", lw=0.8, label="analysis box"),
     ]
     bb = axs[2].get_position()
     fig.legend(handles=hl, loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=((bb.x0 + bb.x1) / 2, bb.y0 - 0.045))
