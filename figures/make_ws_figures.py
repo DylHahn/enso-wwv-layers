@@ -301,8 +301,7 @@ if want("5"):
             Tel=np.nanmean(Tz[djf_ & (cat_ == "El Nino")], axis=0),
             Tla=np.nanmean(Tz[djf_ & (cat_ == "La Nina")], axis=0),
         )
-    # Figure 6: maps of the 24-26 C layer thickness and of where the surface is cooler than 26 C, La Nina and El Nino DJF composites,
-    # and their difference (07_additional_analyses/analysis_Q_v2_by_longitude.py, Q_v2_thickness_maps.csv).  Drawn with cartopy
+    # Figure 6: maps of the 24-26 C layer thickness, La Nina and El Nino DJF composites, and their difference (07_additional_analyses/analysis_Q_v2_by_longitude.py, Q_v2_thickness_maps.csv).  Drawn with cartopy
     # (Natural Earth 50 m land and coastlines); latitude is drawn at twice the scale of longitude.
     import matplotlib as _mpl
     import cartopy.crs as ccrs
@@ -318,11 +317,10 @@ if want("5"):
     PC = ccrs.PlateCarree()
     proj = ccrs.PlateCarree(central_longitude=180)
     fig, axs = plt.subplots(3, 1, figsize=(7.4, 7.9), subplot_kw={"projection": proj}, gridspec_kw={"hspace": 0.3})
-    fig.subplots_adjust(left=0.08, right=0.86, top=0.935, bottom=0.1)
+    fig.subplots_adjust(left=0.08, right=0.86, top=0.935, bottom=0.04)
     lev = np.arange(0, 130, 10)
     tcm = plt.get_cmap("YlOrBr")
     tnorm = BoundaryNorm(lev, tcm.N, extend="max")
-    sst = {t: grid(f"top_level_T_{t}") for t in ("LaNina", "ElNino")}
     thk = {t: grid(f"thickness_24_26_m_{t}") for t in ("LaNina", "ElNino")}
 
     def frame(ax):
@@ -339,15 +337,12 @@ if want("5"):
 
     for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
         pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
-        ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4, transform=PC)
         frame(ax)
         ax.set_title(nm, fontsize=10.5)
     ax = axs[2]
     dlev = np.arange(-80, 81, 20)
     dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")
     pc2 = ax.pcolormesh(mlon, mlat, thk["ElNino"] - thk["LaNina"], cmap="RdBu", norm=dnorm, shading="nearest", transform=PC)
-    ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--", transform=PC)
-    ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4, transform=PC)
     frame(ax)
     ax.set_title("(c) El Niño minus La Niña", fontsize=10.5)
     fig.suptitle("DJF composite thickness of the 24–26°C layer", fontsize=11.5, y=0.985)
@@ -361,13 +356,6 @@ if want("5"):
         cb.ax.tick_params(labelsize=8)
         cb.set_ticks(np.arange(0, 121, 20) if m is pc else np.arange(-80, 81, 20))
         cb.minorticks_off()
-    hl = [
-        Line2D([], [], color="k", lw=1.4, label="26°C SST contour (in c, El Niño)"),
-        Line2D([], [], color="k", lw=1.3, ls="--", label="26°C SST contour, La Niña (c)"),
-        Line2D([], [], color="0.45", lw=0.8, label="analysis box"),
-    ]
-    bb = axs[2].get_position()
-    fig.legend(handles=hl, loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=((bb.x0 + bb.x1) / 2, bb.y0 - 0.045))
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")
