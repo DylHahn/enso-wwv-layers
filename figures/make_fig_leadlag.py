@@ -1,9 +1,11 @@
-"""Figure 7 of the paper: lead-lag comparison with Nino 3.4.  (a) lag correlation (volume leads Nino 3.4 by the lag) for the four
-combinations of temperature threshold (24 or 20 C) and western edge of the box (150E or 120E); (b) best lead correlation (solid) and the
-partial correlation beyond persistence at a 3-month lead (dotted) as the western edge of the box moves from 120E to 170E.
-Encoding: threshold = hue (24 C blue, 20 C vermillion) AND marker (circle, square); box = solid (150E) or dashed (120E); in (b) raw = solid,
-partial = dotted.  Writes fig_leadlag_ws.png (color, used in the manuscript), fig_leadlag_ws_gray.png (grayscale-safe version), and vector
-files fig_leadlag_ws.pdf / .eps / fig_leadlag_ws_gray.pdf.  Reads the monthly series in results/ and 05_robustness/western_boundary_sweep.csv.
+"""Figure 7 of the paper, what the split keeps.  (a) lag correlation (volume leads Nino 3.4 by the lag) for the four combinations of
+temperature threshold (24 or 20 C) and western edge of the box (150E or 120E); (b) cross-validated hindcast skill of the DJF ONI from
+predictors of an earlier month: Nino 3.4 persistence alone and with V1+V2, the conventional WWV or V2 added (V1 alone, close to V1+V2,
+is in the table and the text)
+(07_additional_analyses/T_hindcast.csv); filled markers where the 95% season-bootstrap interval of the gain over persistence is above zero.
+Encoding in (a): threshold = hue (24 C blue, 20 C vermillion) AND marker (circle, square); box = solid (150E) or dashed (120E).
+Writes fig_leadlag_ws.png (color, used in the manuscript), fig_leadlag_ws_gray.png (grayscale-safe version), and vector files
+fig_leadlag_ws.pdf / .eps / fig_leadlag_ws_gray.pdf.  The box-width sweep that was panel (b) is in 05_robustness/western_boundary_sweep.csv.
 """
 
 import os as _os, sys as _sys
@@ -47,8 +49,8 @@ for c in ("V24_box150", "V20_box150", "V24_box120", "V20_box120", "SST"):
 y = df["SST_a"].values
 n = len(y)
 lags = np.arange(0, 13)
-WB = pd.read_csv(f"{RESULTS}/05_robustness/western_boundary_sweep.csv")
-WB = WB[WB.period == "full"]
+HC = pd.read_csv(f"{RESULTS}/07_additional_analyses/T_hindcast.csv")
+MON = {3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov"}
 GRID = "#dcdcdc"
 
 
@@ -81,46 +83,38 @@ def draw(gray, stem):
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
+    ax.text(0.97, 0.96, "raw lead correlation\nis not forecast skill", transform=ax.transAxes, fontsize=7.5, va="top", ha="right",
+            style="italic")
     ax = axs[1]
-    for s, col, mk, lab in (("V24", c24, "o", "24°C"), ("V20", c20, "s", "20°C")):
-        g = WB[WB.series == s].sort_values("west_boundary")
-        ax.plot(
-            g.west_boundary,
-            g.best_lead_r,
-            color=col,
-            ls="-",
-            lw=1.4,
-            marker=mk,
-            ms=3.5,
-            markevery=2,
-            label=f"{lab}: best lead correlation",
-        )
-        ax.plot(
-            g.west_boundary,
-            g.partial_corr_tau3,
-            color=col,
-            ls=":",
-            lw=1.6,
-            marker=mk,
-            ms=3.5,
-            markevery=2,
-            label=f"{lab}: partial, 3-month lead",
-        )
-    ax.set_xlabel("Western edge of the box (°E)")
-    ax.set_ylabel("Correlation")
-    ax.set_title("(b) Box width")
-    ax.text(
-        0.03,
-        0.96,
-        "raw lead correlation is not forecast skill",
-        transform=ax.transAxes,
-        fontsize=7.5,
-        va="top",
-        style="italic",
+    hstyle = (
+        ("persistence", BLACK, "-", None, "Niño 3.4 persistence alone"),
+        ("sum", c24, "-", "o", "+ $V_1+V_2$ (24°C, 150°E–80°W)"),
+        ("WWV", c20, "--", "s", "+ conventional WWV"),
+        ("V2", "0.6" if gray else "#56B4E9", ":", "D", "+ $V_2$"),
     )
+    for key, col, ls, mk, lab in hstyle:
+        g = HC[HC.added == key].sort_values("predictor_month")
+        ax.plot(g.predictor_month, g.skill, color=col, ls=ls, lw=1.4, label=lab, zorder=2)
+        if mk is None:
+            continue
+        sig = g.gain_ci_lo > 0
+        ax.scatter(g.predictor_month[~sig], g.skill[~sig], marker=mk, s=22, facecolor="white", edgecolor=col, lw=1.0, zorder=3)
+        ax.scatter(g.predictor_month[sig], g.skill[sig], marker=mk, s=22, color=col, zorder=3)
+    ax.axhline(0, color="k", lw=0.6)
+    ax.set_xticks(list(MON))
+    ax.set_xticklabels(list(MON.values()))
+    ax.set_xlabel("Month of the predictors (before the DJF winter)")
+    ax.set_ylabel("Hindcast skill for the DJF ONI")
+    ax.set_ylim(-0.2, 1.0)
+    ax.set_title("(b) Cross-validated hindcast")
+    from matplotlib.lines import Line2D
+
+    hb = [Line2D([], [], color=col, ls=ls, lw=1.4, marker=mk, ms=5, mfc=col if mk not in (None, "D") else "white", label=lab)
+          for key, col, ls, mk, lab in hstyle]
+    hb.append(Line2D([], [], ls="", marker="o", ms=5, color="0.3", label="filled: gain over persistence excludes zero"))
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
+    ax.legend(handles=hb, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(f"{HERE}/{stem}.png", dpi=DPI, bbox_inches="tight")
     fig.savefig(f"{HERE}/{stem}.pdf", bbox_inches="tight")
