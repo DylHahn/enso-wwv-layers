@@ -56,7 +56,7 @@ GRID = "#dcdcdc"
 
 def draw(gray, stem):
     c24, c20 = (BLACK, MID) if gray else (TH24, TH20)
-    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6))
+    fig, axs = plt.subplots(2, 1, figsize=(6.6, 8.2), gridspec_kw={"hspace": 0.62})
     ax = axs[0]
     style = {
         "V24_box150": (c24, "-", "o", "24°C, 150°E–80°W: the sum $V_1+V_2$"),
@@ -82,7 +82,7 @@ def draw(gray, stem):
     ax.set_title("(a) Lead–lag correlation")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
     ax.text(0.97, 0.96, "raw lead correlation\nis not forecast skill", transform=ax.transAxes, fontsize=7.5, va="top", ha="right",
             style="italic")
     ax = axs[1]
@@ -114,8 +114,7 @@ def draw(gray, stem):
     hb.append(Line2D([], [], ls="", marker="o", ms=5, color="0.3", label="filled: gain over persistence excludes zero"))
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(handles=hb, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False, fontsize=8)
-    fig.tight_layout()
+    ax.legend(handles=hb, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
     fig.savefig(f"{HERE}/{stem}.png", dpi=DPI, bbox_inches="tight")
     fig.savefig(f"{HERE}/{stem}.pdf", bbox_inches="tight")
     if not gray:

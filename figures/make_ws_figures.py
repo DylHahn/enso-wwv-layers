@@ -302,9 +302,12 @@ if want("5"):
             Tla=np.nanmean(Tz[djf_ & (cat_ == "La Nina")], axis=0),
         )
     # Figure 6: maps of the 24-26 C layer thickness and of where the surface is cooler than 26 C, La Nina and El Nino DJF composites,
-    # and their difference (07_additional_analyses/analysis_Q_v2_by_longitude.py, Q_v2_thickness_maps.csv)
+    # and their difference (07_additional_analyses/analysis_Q_v2_by_longitude.py, Q_v2_thickness_maps.csv).  Drawn with cartopy
+    # (Natural Earth 50 m land and coastlines); latitude is drawn at twice the scale of longitude.
     import matplotlib as _mpl
-    from matplotlib.colors import ListedColormap
+    import cartopy.crs as ccrs
+    import cartopy.feature as cfeature
+    from cartopy.mpl.ticker import LongitudeFormatter, LatitudeFormatter
     from matplotlib.patches import Rectangle
 
     QM = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_thickness_maps.csv")
@@ -312,8 +315,9 @@ if want("5"):
     grid = lambda c: QM.pivot(index="lat", columns="lon", values=c).reindex(index=mlat, columns=mlon).values
     _mpl.rcParams["hatch.color"] = "0.2"
     _mpl.rcParams["hatch.linewidth"] = 0.5
-    LANDC = ListedColormap(["#9a9a9a"])
-    fig, axs = plt.subplots(3, 1, figsize=(7.2, 6.9), gridspec_kw={"hspace": 0.5})
+    PC = ccrs.PlateCarree()
+    proj = ccrs.PlateCarree(central_longitude=180)
+    fig, axs = plt.subplots(3, 1, figsize=(7.2, 7.0), subplot_kw={"projection": proj}, gridspec_kw={"hspace": 0.42})
     lev = np.arange(0, 130, 10)
     tcm = plt.get_cmap("YlOrBr")
     tnorm = BoundaryNorm(lev, tcm.N, extend="max")
@@ -321,43 +325,46 @@ if want("5"):
     thk = {t: grid(f"thickness_24_26_m_{t}") for t in ("LaNina", "ElNino")}
 
     def frame(ax):
-        ax.pcolormesh(mlon, mlat, np.where(np.isnan(sst["LaNina"]), 1, np.nan), cmap=LANDC, shading="nearest")
-        ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.45", lw=1.0, zorder=5))
+        ax.set_extent([140, 285, -10, 10], crs=PC)
+        ax.add_feature(cfeature.NaturalEarthFeature("physical", "land", "50m"), facecolor="#bdbdbd", edgecolor="none", zorder=4)
+        ax.coastlines("50m", lw=0.6, color="0.25", zorder=5)
+        ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.35", lw=1.0, transform=PC, zorder=6))
         for x in (200, 240):
-            ax.plot([x, x], [-5, 5], ":", color="k", lw=1.0, zorder=5)
-        ax.set_xlim(140, 285)
-        ax.set_ylim(-10, 10)
-        ax.set_xticks([150, 180, 210, 240, 270])
-        ax.set_xticklabels(["150°E", "180°", "150°W", "120°W", "90°W"])
-        ax.set_yticks([-10, -5, 0, 5, 10])
-        ax.set_yticklabels(["10°S", "5°S", "0°", "5°N", "10°N"])
+            ax.plot([x, x], [-5, 5], ":", color="k", lw=1.0, transform=PC, zorder=6)
+        ax.set_xticks([150, 180, 210, 240, 270], crs=PC)
+        ax.set_yticks([-10, -5, 0, 5, 10], crs=PC)
+        ax.xaxis.set_major_formatter(LongitudeFormatter(zero_direction_label=False, dateline_direction_label=False))
+        ax.yaxis.set_major_formatter(LatitudeFormatter())
+        ax.tick_params(labelsize=8)
+        ax.set_aspect(2.0)
 
     for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
-        pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest")
-        ax.contourf(mlon, mlat, np.where(np.isnan(sst[t]), np.nan, sst[t]), levels=[-5, 26], colors="none", hatches=["///"])
-        ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4)
+        pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
+        ax.contourf(mlon, mlat, np.where(np.isnan(sst[t]), np.nan, sst[t]), levels=[-5, 26], colors="none", hatches=["///"],
+                    transform=PC)
+        ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4, transform=PC)
         frame(ax)
         ax.set_title(nm, fontsize=10)
-    cb = fig.colorbar(pc, ax=axs[:2], shrink=0.9, pad=0.02)
+    cb = fig.colorbar(pc, ax=axs[:2], shrink=0.85, pad=0.02)
     cb.set_label("Thickness of the 24–26°C layer (m)", fontsize=8.5)
     ax = axs[2]
     dlev = np.arange(-80, 81, 20)
     dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")
-    pc2 = ax.pcolormesh(mlon, mlat, thk["ElNino"] - thk["LaNina"], cmap="RdBu", norm=dnorm, shading="nearest")
-    ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--")
-    ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4)
+    pc2 = ax.pcolormesh(mlon, mlat, thk["ElNino"] - thk["LaNina"], cmap="RdBu", norm=dnorm, shading="nearest", transform=PC)
+    ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--", transform=PC)
+    ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4, transform=PC)
     frame(ax)
     ax.set_title("(c) El Niño minus La Niña", fontsize=10)
-    cb2 = fig.colorbar(pc2, ax=axs[2], shrink=0.9, pad=0.02)
+    cb2 = fig.colorbar(pc2, ax=axs[2], shrink=0.85, pad=0.02)
     cb2.set_label("Change in thickness (m)", fontsize=8.5)
     hl = [
         Patch(facecolor="white", edgecolor="0.2", hatch="///", label="surface cooler than 26°C (a, b)"),
         Line2D([], [], color="k", lw=1.4, label="26°C surface edge (in c, El Niño)"),
         Line2D([], [], color="k", lw=1.3, ls="--", label="26°C surface edge in La Niña (c)"),
-        Line2D([], [], color="0.45", lw=1.0, label="box 5°S–5°N, 150°E–80°W"),
-        Patch(facecolor="#9a9a9a", label="land"),
+        Line2D([], [], color="0.35", lw=1.0, label="box 5°S–5°N, 150°E–80°W"),
+        Patch(facecolor="#bdbdbd", edgecolor="0.25", lw=0.6, label="land"),
     ]
-    fig.legend(handles=hl, loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.45, -0.04))
+    fig.legend(handles=hl, loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.45, -0.02))
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")
