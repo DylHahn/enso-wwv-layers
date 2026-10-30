@@ -301,68 +301,63 @@ if want("5"):
             Tel=np.nanmean(Tz[djf_ & (cat_ == "El Nino")], axis=0),
             Tla=np.nanmean(Tz[djf_ & (cat_ == "La Nina")], axis=0),
         )
-    # Figure 6: second-layer volume at each longitude, split by surface temperature (07_additional_analyses/analysis_Q_v2_by_longitude.py)
+    # Figure 6: maps of the 24-26 C layer thickness and of where the surface is cooler than 26 C, La Nina and El Nino DJF composites,
+    # and their difference (07_additional_analyses/analysis_Q_v2_by_longitude.py, Q_v2_thickness_maps.csv)
     import matplotlib as _mpl
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Rectangle
 
-    Q = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_by_longitude.csv")
-    QB = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_band_split.csv").set_index("band")
-    SURF, SURFH, SUB = "#fdd49e", "#b35806", "#d95f0e"  # V2 reaching the surface (pale orange, hatched, as V2 in Figure 1); below a warm surface
-    _mpl.rcParams["hatch.color"] = SURFH
-    lon = Q.lon.values
-    fig = plt.figure(figsize=(7.2, 8.2))
-    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.1], hspace=0.62)
-    axs = [fig.add_subplot(gs[0]), fig.add_subplot(gs[1])]
-    for ax, tag, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
-        o, s_ = Q[f"V2_surface_{tag}"].values / 1e12, Q[f"V2_below_warm_{tag}"].values / 1e12  # 10^3 km^3 in each 1-degree strip
-        ax.fill_between(lon, 0, o, facecolor=SURF, edgecolor=SURFH, hatch="///", lw=0, zorder=2)
-        ax.fill_between(lon, o, o + s_, color=SUB, lw=0, zorder=2)
-        ax.plot(lon, o + s_, color="k", lw=1.0, zorder=3)
-        ax.set_title(f"{nm}: second-layer volume along the equator", fontsize=9.5, pad=16 if tag == "LaNina" else 6)
-        ax.set_ylim(0, 11)
-        ax.set_xlim(150, 280)
-        ax.set_ylabel("$V_2$ in each 1° of\nlongitude (10$^3$ km$^3$)", fontsize=8.5)
-        ax.set_xlabel("Longitude")
-        ax.grid(axis="y", alpha=0.3)
-        lon_ticks(ax)
-    mark_bands(axs, names_on=axs[0])
-    axs[0].legend(
-        handles=[
-            Patch(facecolor=SURF, edgecolor=SURFH, hatch="///", label="$V_2$ reaching the surface (surface < 26°C)"),
-            Patch(facecolor=SUB, label="$V_2$ below a warm surface (surface ≥ 26°C)"),
-        ],
-        loc="upper right",
-        fontsize=7.5,
-        frameon=True,
-    )
-    # (c) the volume of each band in La Nina and in El Nino, stacked the same way as (a) and (b)
-    ax = fig.add_subplot(gs[2])
-    bands = [("west", "West\n150°E–160°W"), ("central", "Central\n160°W–120°W"), ("east", "East\n120°W–80°W")]
-    xs, labs = [], []
-    for k, (b, bl) in enumerate(bands):
-        x0 = 2.7 * k
-        for dx, tag, nm in ((0, "LaNina", "La Niña"), (1, "ElNino", "El Niño")):
-            o_, s2 = QB.loc[b, f"surface_{tag}"], QB.loc[b, f"below_warm_{tag}"]
-            ax.bar(x0 + dx, o_, 0.8, facecolor=SURF, edgecolor=SURFH, hatch="///", lw=0.6)
-            ax.bar(x0 + dx, s2, 0.8, bottom=o_, color=SUB, edgecolor="k", lw=0.6)
-            xs.append(x0 + dx)
-            labs.append(nm)
-        top = max(QB.loc[b, "total_LaNina"], QB.loc[b, "total_ElNino"])
-        ax.annotate(
-            f"change {QB.loc[b, 'total_change']:+.3f}".replace("-", "−"),
-            (x0 + 0.5, top),
-            xytext=(0, 5),
-            textcoords="offset points",
-            ha="center",
-            fontsize=8,
-        )
-        ax.text(x0 + 0.5, -0.17, bl, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=8.5)
-    ax.set_xticks(xs)
-    ax.set_xticklabels(labs, fontsize=8)
-    ax.set_ylabel("$V_2$ (10$^6$ km$^3$)", fontsize=8.5)
-    ax.set_ylim(0, 0.34)
-    ax.grid(axis="y", alpha=0.3)
-    ax.set_axisbelow(True)
-    ax.set_title("(c) Second-layer volume in each band", fontsize=9.5)
+    QM = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_thickness_maps.csv")
+    mlat, mlon = np.sort(QM.lat.unique()), np.sort(QM.lon.unique())
+    grid = lambda c: QM.pivot(index="lat", columns="lon", values=c).reindex(index=mlat, columns=mlon).values
+    _mpl.rcParams["hatch.color"] = "0.2"
+    _mpl.rcParams["hatch.linewidth"] = 0.5
+    LANDC = ListedColormap(["#9a9a9a"])
+    fig, axs = plt.subplots(3, 1, figsize=(7.2, 6.9), gridspec_kw={"hspace": 0.5})
+    lev = np.arange(0, 130, 10)
+    tcm = plt.get_cmap("YlOrBr")
+    tnorm = BoundaryNorm(lev, tcm.N, extend="max")
+    sst = {t: grid(f"top_level_T_{t}") for t in ("LaNina", "ElNino")}
+    thk = {t: grid(f"thickness_24_26_m_{t}") for t in ("LaNina", "ElNino")}
+
+    def frame(ax):
+        ax.pcolormesh(mlon, mlat, np.where(np.isnan(sst["LaNina"]), 1, np.nan), cmap=LANDC, shading="nearest")
+        ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.45", lw=1.0, zorder=5))
+        for x in (200, 240):
+            ax.plot([x, x], [-5, 5], ":", color="k", lw=1.0, zorder=5)
+        ax.set_xlim(140, 285)
+        ax.set_ylim(-10, 10)
+        ax.set_xticks([150, 180, 210, 240, 270])
+        ax.set_xticklabels(["150°E", "180°", "150°W", "120°W", "90°W"])
+        ax.set_yticks([-10, -5, 0, 5, 10])
+        ax.set_yticklabels(["10°S", "5°S", "0°", "5°N", "10°N"])
+
+    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
+        pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest")
+        ax.contourf(mlon, mlat, np.where(np.isnan(sst[t]), np.nan, sst[t]), levels=[-5, 26], colors="none", hatches=["///"])
+        ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4)
+        frame(ax)
+        ax.set_title(nm, fontsize=10)
+    cb = fig.colorbar(pc, ax=axs[:2], shrink=0.9, pad=0.02)
+    cb.set_label("Thickness of the 24–26°C layer (m)", fontsize=8.5)
+    ax = axs[2]
+    dlev = np.arange(-80, 81, 20)
+    dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")
+    pc2 = ax.pcolormesh(mlon, mlat, thk["ElNino"] - thk["LaNina"], cmap="RdBu", norm=dnorm, shading="nearest")
+    ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--")
+    ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4)
+    frame(ax)
+    ax.set_title("(c) El Niño minus La Niña", fontsize=10)
+    cb2 = fig.colorbar(pc2, ax=axs[2], shrink=0.9, pad=0.02)
+    cb2.set_label("Change in thickness (m)", fontsize=8.5)
+    hl = [
+        Patch(facecolor="white", edgecolor="0.2", hatch="///", label="surface cooler than 26°C (a, b)"),
+        Line2D([], [], color="k", lw=1.4, label="26°C surface edge (in c, El Niño)"),
+        Line2D([], [], color="k", lw=1.3, ls="--", label="26°C surface edge in La Niña (c)"),
+        Line2D([], [], color="0.45", lw=1.0, label="box 5°S–5°N, 150°E–80°W"),
+        Patch(facecolor="#9a9a9a", label="land"),
+    ]
+    fig.legend(handles=hl, loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.45, -0.04))
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")

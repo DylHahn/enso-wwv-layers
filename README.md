@@ -58,7 +58,7 @@ Steps marked (GODAS) read the raw reanalysis; all others run from the derived da
 | Figure 3 (composites) | `figures/make_ws_figures.py 2` | `fig_composites_ws.png` |
 | Figure 4 (monthly V1, V2 and Niño 3.4 anomalies with strong-event bands) | `figures/make_ws_figures.py 3` | `fig_anomalies_ws.png` |
 | Figure 5 (K-means and SVM, Niño 3.4) | `figures/make_ws_figures.py 4` | `fig_svm34_ws.png` |
-| Figure 6 (V2 by longitude, reaching the surface or below a warm surface; from stage 07 Q) | `figures/make_ws_figures.py 5` (also builds `mechanism_composite.npz` for Figure 1) | `fig_mechanism_ws.png` |
+| Figure 6 (maps of the 24–26 °C layer thickness and of where the surface is cooler than 26 °C, La Niña, El Niño and their difference; from stage 07 Q) | `figures/make_ws_figures.py 5` (also builds `mechanism_composite.npz` for Figure 1) | `fig_mechanism_ws.png` |
 | Figure 7 (lead–lag correlation and box width; what the split keeps; color, grayscale and vector versions) | `figures/make_fig_leadlag.py` | `fig_leadlag_ws.png/.pdf/.eps`, `fig_leadlag_ws_gray.png/.pdf` |
 | Figure 8 (what the split adds: K-means on volumes only by lead, timing of the sum and the contrast, ENSO type; from stage 07 T) | `figures/make_fig_split.py` | `fig_split_ws.png` |
 | Table 1 (fixed-depth control) | `07/analysis_B_fixed_depth_bands.py` | `B_fixed_depth_by_band_full_grid.csv` |

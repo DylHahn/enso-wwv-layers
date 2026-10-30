@@ -59,7 +59,7 @@ def draw(gray, stem):
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6))
     ax = axs[0]
     style = {
-        "V24_box150": (c24, "-", "o", "24°C, 150°E–80°W"),
+        "V24_box150": (c24, "-", "o", "24°C, 150°E–80°W: the sum $V_1+V_2$"),
         "V20_box150": (c20, "-", "s", "20°C, 150°E–80°W"),
         "V24_box120": (c24, "--", "o", "24°C, 120°E–80°W"),
         "V20_box120": (c20, "--", "s", "20°C, 120°E–80°W (conventional)"),
@@ -88,7 +88,7 @@ def draw(gray, stem):
     ax = axs[1]
     hstyle = (
         ("persistence", BLACK, "-", None, "Niño 3.4 persistence alone"),
-        ("sum", c24, "-", "o", "+ $V_1+V_2$ (24°C, 150°E–80°W)"),
+        ("sum", c24, "-", "o", "+ the sum $V_1+V_2$"),
         ("WWV", c20, "--", "s", "+ conventional WWV"),
         ("V2", "0.6" if gray else "#56B4E9", ":", "D", "+ $V_2$"),
     )

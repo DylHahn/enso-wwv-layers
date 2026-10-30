@@ -81,7 +81,7 @@ ax.set_title("(c) ENSO type", fontsize=9.5)
 
 h = [
     Line2D([], [], **STY["split"], label="split: $V_1$ and $V_2$ (in b, contrast $V_1-V_2$)"),
-    Line2D([], [], **STY["sum"], label="one number: $V_1+V_2$"),
+    Line2D([], [], **STY["sum"], label="the sum $V_1+V_2$ (one number)"),
     Line2D([], [], **STY["WWV"], label="conventional WWV"),
 ]
 fig.legend(handles=h, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.1), frameon=False, fontsize=8)

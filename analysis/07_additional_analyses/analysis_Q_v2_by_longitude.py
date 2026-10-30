@@ -5,7 +5,10 @@ classification, dz = gradient of the level depths; the volume at a longitude is 
   Q_v2_by_longitude.csv : lon, V2 reaching the surface and below a warm surface for La Nina and El Nino (m^3 per 1-degree column).
   Q_v2_band_split.csv   : the same summed over the west, central and east bands and the box, in 10^6 km^3, with the El Nino minus
                           La Nina change; the band and box sums reproduce Tables 3 and 4.
-Needs GODAS_DIR.  Read by figures/make_ws_figures.py 5 (Figure 6).
+  Q_v2_thickness_maps.csv : DJF composite maps over 10S-10N, 140E-75W (the paper's box and its surroundings): thickness of the
+                          24-26 C layer in each column (m; sum of dz over levels with 24 <= T < 26 C, levels with centre <= 250 m) and the
+                          top-level temperature, for La Nina and El Nino.  Read by figures/make_ws_figures.py 5 (Figure 6).
+Needs GODAS_DIR.
 """
 
 import os as _os, sys as _sys
@@ -77,6 +80,29 @@ def main():
     S.round(5).to_csv(f"{OUT}/Q_v2_band_split.csv", index=False)
     print("units 10^6 km^3")
     print(S.round(3).to_string(index=False))
+    maps(ds, cat, djf)
+
+
+def maps(ds, cat, djf):
+    T = ds["T"].sel(level=slice(0, 250), lat=slice(-10, 10), lon=slice(140, 285)).load()
+    dz = np.gradient(T["level"].values)
+    Ta = T.values
+    h2 = np.nansum(((Ta >= 24) & (Ta < 26)) * dz[None, :, None, None], axis=1)
+    top = Ta[:, 0]
+    h2 = np.where(np.isnan(top), np.nan, h2)
+    lat, lon = T["lat"].values, T["lon"].values
+    LA, LO = np.meshgrid(lat, lon, indexing="ij")
+    M = pd.DataFrame({"lat": LA.ravel(), "lon": LO.ravel()})
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # land columns have no ocean values
+        for p, tag in (("La Nina", "LaNina"), ("El Nino", "ElNino")):
+            m = djf & (cat == p)
+            M[f"thickness_24_26_m_{tag}"] = np.nanmean(h2[m], 0).ravel()
+            M[f"top_level_T_{tag}"] = np.nanmean(top[m], 0).ravel()
+    M.round(3).to_csv(f"{OUT}/Q_v2_thickness_maps.csv", index=False)
+    print("maps written", M.shape)
 
 
 if __name__ == "__main__":
