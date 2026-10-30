@@ -1,0 +1,5 @@
+comparison,difference,ci_lo,ci_hi,n_seasons_Dec
+split (lead 0) minus sum (lead 0),0.2798,0.1114,0.4623,44
+split (lead 0) minus WWV (lead 0),0.3322,0.2163,0.5362,44
+split (lead 0) minus sum (lead 3),0.0962,0.0061,0.3596,44
+split (lead 0) minus WWV (lead 3),0.146,0.069,0.4102,44

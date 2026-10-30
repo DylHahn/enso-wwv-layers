@@ -1,0 +1,16 @@
+,value
+r_sum_contrast_same_month,0.6307777892849117
+contrast_best_lag,0.0
+contrast_best_r,0.8723587998886776
+sum_best_lag,3.0
+sum_best_r,0.7088081516342489
+WWV_best_lag,5.0
+WWV_best_r,0.5241625233503606
+share_contrast_best_lag_0,0.9985
+share_sum_best_lag_2_to_4,0.998
+share_WWV_best_lag_3_to_7,0.948
+contrast_r0_lo,0.830098006415543
+contrast_r0_hi,0.8984945792417357
+contrast_minus_sum_r0,0.29677928364919526
+contrast_minus_sum_r0_lo,0.20057568434568854
+contrast_minus_sum_r0_hi,0.4155136860244689

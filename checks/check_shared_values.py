@@ -291,49 +291,6 @@ for per, key, tv, tol in (
         tv,
         tol,
     )
-# ---- Section 3.4 ARI
-S = rd("02_ari_vs_oni/circularity_results.csv")
-print("circularity_results columns:", S.columns.tolist()) if False else None
-CD = rd("07_additional_analyses/CD_ari_paired_bootstrap.csv")
-C2 = rd("07_additional_analyses/C2_own_region_ari_gain.csv")
-c2 = lambda reg, s="per-month": C2[
-    (C2.comparison == f"(Nino {reg} SST, V1) minus (Nino {reg} SST)") & (C2.month == "DJF mean") & (C2.scheme == s)
-].iloc[0]
-for reg, tv, lo, hi in (
-    ("1+2", 0.22, 0.08, 0.42),
-    ("3", 0.17, -0.05, 0.27),
-    ("3.4", -0.10, -0.27, 0.13),
-    ("4", -0.06, -0.19, 0.08),
-):
-    r = c2(reg)
-    chk(f"ARI gain Nino {reg}", "A paired bootstrap of the gain", r["diff"], tv, 0.005)
-    chk(f"ARI gain Nino {reg} lower", "A paired bootstrap of the gain", r.ci_lo, lo, 0.005)
-    chk(f"ARI gain Nino {reg} upper", "A paired bootstrap of the gain", r.ci_hi, hi, 0.005)
-d = lambda k: CD[
-    (CD.comparison == f"(V1,V2) minus (Nino {k} SST only)") & (CD.month == "DJF mean") & (CD.scheme == "per-month")
-].iloc[0]
-for k, tv, lo, hi in (
-    ("1+2", 0.22, 0.15, 0.49),
-    ("3", 0.08, -0.07, 0.30),
-    ("3.4", -0.19, -0.35, 0.10),
-    ("4", -0.15, -0.28, 0.09),
-):
-    r = d(k)
-    chk(f"volume-only minus SST-only Nino {k}", "Its difference from SST-only clustering", r["diff"], tv, 0.005)
-    chk(f"  lower", "Its difference from SST-only clustering", r.ci_lo, lo, 0.005)
-    chk(f"  upper", "Its difference from SST-only clustering", r.ci_hi, hi, 0.005)
-sh = CD[
-    (CD.comparison == "(V1,V2) minus (Nino 1+2 SST only)") & (CD.month == "DJF mean") & (CD.scheme == "shared-season")
-].iloc[0]
-chk("shared-season Nino 1+2 lower +0.12", "(for Ni\\~no 1+2, $+0.12$ to $+0.49$", sh.ci_lo, 0.12, 0.005)
-chk("shared-season Nino 1+2 upper +0.49", "(for Ni\\~no 1+2, $+0.12$ to $+0.49$", sh.ci_hi, 0.49, 0.005)
-b2 = rd("02_ari_vs_oni/bootstrap_ci_results.csv")
-x = b2[(b2.region == "Nino3.4") & (b2.month == "December") & (b2.feature_set == "SST only")].iloc[0]
-chk("Nino3.4 Dec SST-only ARI = 1.0", "its single perfect value (December, ARI = 1.0)", x.point_ARI, 1.0, 0.005)
-chk("... lower bound 0.45", "lower bound of only 0.45", x.ci_lo, 0.45, 0.005)
-vo = b2[(b2.region.str.startswith("(all")) & (b2.feature_set.str.startswith("V1, V2"))].set_index("month")
-for m, tv in (("December", 0.36), ("January", 0.50), ("February", 0.45)):
-    chk(f"volume-only ARI {m}", "ARI 0.36, 0.50 and 0.45", vo.loc[m].point_ARI, tv, 0.005)
 # ---- Section 3.5 lead-lag
 EL = rd("07_additional_analyses/E_lag_correlations.csv").set_index("series")
 EB = rd("07_additional_analyses/E_block_bootstrap_differences.csv")
@@ -385,52 +342,6 @@ chk(
     0.82,
     0.005,
 )
-
-# ---- Table 6 (ARI by region and feature set) vs circularity_results.csv
-S = rd("02_ari_vs_oni/circularity_results.csv")
-S["fs"] = S.feature_set.str.replace(r"^\([a-e]\) ", "", regex=True)
-T6 = {
-    "SST only": (0.21, 0.36, 0.63, 0.59, 0.45),
-    "SST, V1": (0.43, 0.53, 0.53, 0.54, 0.51),
-    "SST, V2": (0.41, 0.36, 0.43, 0.49, 0.42),
-    "V1, V2 (no SST)": (0.44, 0.44, 0.44, 0.44, 0.44),
-    "SST, V1, V2": (0.45, 0.43, 0.67, 0.59, 0.54),
-}
-for fs, vals in T6.items():
-    for reg, tv in zip(("Nino1+2", "Nino3", "Nino3.4", "Nino4", None), vals):
-        s_ = S[S.fs == fs] if reg is None else S[(S.fs == fs) & (S.region == reg)]
-        chk(
-            f"ARI {fs} {reg or 'all'}",
-            "We score $K=3$ clusterings from five feature sets",
-            s_.ARI.mean(),
-            tv,
-            0.0051,
-        )
-sil = S.groupby("fs").silhouette.mean()
-chk("silhouette SST only 0.59", "(0.59 for SST alone against 0.43--0.49)", sil["SST only"], 0.59, 0.005)
-chk("silhouette min 0.43", "0.43--0.49", sil.min(), 0.43, 0.005)
-chk("silhouette other max 0.49", "0.43--0.49", sil.drop("SST only").max(), 0.49, 0.005)
-
-# ---- baseline test: Nino R SST + Nino 3.4 SST, with and without V1 (Sec 3.4, abstract, conclusions)
-base = lambda comp, s="per-month": CD[(CD.comparison == comp) & (CD.month == "DJF mean") & (CD.scheme == s)].iloc[0]
-b12 = base("(1+2, 3.4, V1) minus (1+2, 3.4)")
-b12s = base("(1+2, 3.4, V1) minus (1+2, 3.4)", "shared-season")
-b3 = base("(3, 3.4, V1) minus (3, 3.4)")
-b4 = base("(4, 3.4, V1) minus (4, 3.4)")
-for nm, v, tv in (
-    ("baseline Nino1+2 gain", b12["diff"], 0.04),
-    ("  lower", b12.ci_lo, -0.05),
-    ("  upper", b12.ci_hi, 0.27),
-    ("  shared lower", b12s.ci_lo, -0.06),
-    ("  shared upper", b12s.ci_hi, 0.31),
-    ("baseline Nino3 gain", b3["diff"], 0.00),
-    ("  lower", b3.ci_lo, -0.11),
-    ("  upper", b3.ci_hi, 0.24),
-    ("baseline Nino4 gain", b4["diff"], -0.08),
-    ("  lower", b4.ci_lo, -0.19),
-    ("  upper", b4.ci_hi, 0.11),
-):
-    chk(f"Sec 3.4 {nm}", "Adding $V_1$ to Ni\\~no 1+2 SST and Ni\\~no 3.4 SST together", v, tv, 0.0051)
 
 # ---- physics paragraph (Sec 3.3), Fig 5c and the 26 C rationale (Sec 2.1)
 for b, tv in (("west", -9.1), ("central", -44.5), ("east", 31.7)):
@@ -487,18 +398,6 @@ chk("interpolated conventional WWV best r 0.527", "from 0.524 to 0.527", Z5["int
 Ob = rd("07_additional_analyses/O_lag_reselection_bootstrap.csv")
 Oh = Ob[Ob.comparison == "V24_box150 - V20_box120"].set_index("block_months")
 chk("headline difference +0.18", "difference $+0.18$,", Oh.loc[12, "observed_diff"], 0.18, 0.005)
-Ms = rd("07_additional_analyses/M_ari_seed_sensitivity.csv")
-Ms["w"] = Ms.p95 - Ms.p05
-chk(
-    "ARI seed range at most 0.05",
-    "by at most 0.05 and keeps",
-    float(Ms[~Ms.features.str.startswith("gain")].w.max()),
-    0.05,
-    0.005,
-)
-g12 = Ms[(Ms.region == "Nino1+2") & Ms.features.str.startswith("gain")].iloc[0]
-chk("Nino1+2 gain seed range low 0.20", "between 0.20 and 0.24", g12.p05, 0.20, 0.005)
-chk("Nino1+2 gain seed range high 0.24", "between 0.20 and 0.24", g12.p95, 0.24, 0.005)
 chk(
     "El Nino D26 depth about 88 m (5 + swing)", "about 88 to 109~m", 5 + allp.loc["central_D26_swing"].estimate, 88, 0.5
 )
@@ -584,101 +483,6 @@ for _nm, _cl, _tv, _snip in (
 ):
     chk(f"headline {_nm}", _snip, sum(_cv.loc[c, "El Nino minus La Nina"] for c in _cl), _tv, 0.005)
 
-# ---- ARI with V1 taken L months before the SST month (Section 3.4, Figure 7b,c), analysis_P_lagged_v1_ari.py
-_P = rd("07_additional_analyses/P_lagged_v1_ari.csv")
-_P3 = _P[_P.lead_months == 3].set_index("region")
-_s = "At the 3-month lead of the 24$^\\circ$C volume"
-for _reg, _g, _lo, _hi in (
-    ("Nino3.4", -0.14, -0.31, 0.11),
-    ("Nino4", -0.03, -0.21, 0.12),
-    ("Nino1+2", 0.05, -0.05, 0.27),
-    ("Nino3", 0.00, -0.15, 0.15),
-):
-    chk(f"lead-3 gain {_reg}", _s, _P3.loc[_reg, "gain"], _g, 0.005)
-    chk(f"lead-3 gain {_reg} lower", _s, _P3.loc[_reg, "ci_lo"], _lo, 0.005)
-    chk(f"lead-3 gain {_reg} upper", _s, _P3.loc[_reg, "ci_hi"], _hi, 0.005)
-_n34 = _P[_P.region == "Nino3.4"]
-chk("Nino3.4 gain over leads: max -0.10", "($-0.10$ to $-0.30$)", _n34["gain"].max(), -0.10, 0.005)
-chk("Nino3.4 gain over leads: min -0.30", "($-0.10$ to $-0.30$)", _n34["gain"].min(), -0.30, 0.005)
-chk("Nino4 gain over leads: max +0.00 at lead 2", "at most $+0.00$ (2-month lead)", _P[_P.region == "Nino4"]["gain"].max(), 0.0, 0.005)
-chk("Nino4 max at lead 2", "at most $+0.00$ (2-month lead)", int(_P[_P.region == "Nino4"].set_index("lead_months")["gain"].idxmax()), 2, 0)
-chk("all regions lower at leads 4-6 than at 0-2", "lower at leads of 4--6 months than at 0--2 months",
-    int(all(_P[(_P.region == r) & (_P.lead_months >= 4)]["gain"].max() < _P[(_P.region == r) & (_P.lead_months <= 2)]["gain"].min() for r in _P.region.unique())), 1, 0)
-chk("Nino3.4 intervals at leads 4-6 exclude zero", "for Ni\\~no 3.4 the intervals at 4--6 months exclude zero",
-    int((_n34[_n34.lead_months >= 4].ci_hi < 0).all()), 1, 0)
-_BM = rd("07_additional_analyses/P_lagged_v1_by_month.csv").set_index(["lead_months", "region", "month"])
-_s = "lowers the score from 1.00 to 0.48"
-chk("Nino3.4 Dec SST-only 1.00", _s, _BM.loc[(3, "Nino3.4", "December"), "ARI_SST"], 1.00, 0.005)
-chk("Nino3.4 Dec lead-3 V1 0.48", _s, _BM.loc[(3, "Nino3.4", "December"), "ARI_SST_V1"], 0.48, 0.005)
-chk("Nino3.4 Jan SST-only 0.44", "raises it from 0.44 to 0.57", _BM.loc[(3, "Nino3.4", "January"), "ARI_SST"], 0.44, 0.005)
-chk("Nino3.4 Jan lead-3 V1 0.57", "raises it from 0.44 to 0.57", _BM.loc[(3, "Nino3.4", "January"), "ARI_SST_V1"], 0.57, 0.005)
-_D = rd("07_additional_analyses/P_lagged_v1_diagnostics.csv")
-_Dv = _D[_D.kind == "V1 lead"].set_index("lead_months")
-_Ds = _D[_D.kind == "SST"].set_index("region")
-_s = "The agreement is limited mainly by where K-means places its cluster boundaries"
-for _nm, _v, _tv in (
-    ("skew Nino1+2 1.41", _Ds.loc["Nino1+2", "skewness"], 1.41),
-    ("skew Nino3 1.03", _Ds.loc["Nino3", "skewness"], 1.03),
-    ("skew Nino3.4 0.18", _Ds.loc["Nino3.4", "skewness"], 0.18),
-    ("skew Nino4 -0.27", _Ds.loc["Nino4", "skewness"], -0.27),
-    ("skew V1 -0.30", _Dv.loc[0, "skewness"], -0.30),
-):
-    chk(_nm, _s, _v, _tv, 0.005)
-for _nm, _v, _tv in (
-    ("warm cluster SST only Nino1+2 3.3", _Ds.loc["Nino1+2", "warm_cluster_SST"], 3.3),
-    ("warm cluster SST only Nino3 3.3", _Ds.loc["Nino3", "warm_cluster_SST"], 3.3),
-    ("warm cluster with V1 Nino1+2 5.3", _Ds.loc["Nino1+2", "warm_cluster_SST_V1"], 5.3),
-    ("warm cluster with V1 Nino3 8.0", _Ds.loc["Nino3", "warm_cluster_SST_V1"], 8.0),
-    ("El Nino labels per month 15", _Ds.loc["Nino3", "n_ElNino_labels"], 15),
-):
-    chk(_nm, _s, _v, _tv, 0.05)
-
-# ---- V2 in Section 3.4 (P_lagged_v2_*.csv) and the agreement ceiling (R_*.csv)
-_P2 = rd("07_additional_analyses/P_lagged_v2_ari.csv")
-_s = "Adding the second-layer volume instead gives the same pattern"
-for _reg, _g, _lo, _hi in (
-    ("Nino1+2", 0.19, 0.06, 0.32),
-    ("Nino3", 0.00, -0.09, 0.16),
-    ("Nino3.4", -0.20, -0.28, 0.13),
-    ("Nino4", -0.10, -0.22, 0.19),
-):
-    _r = _P2[(_P2.lead_months == 0) & (_P2.region == _reg)].iloc[0]
-    chk(f"V2 gain same month {_reg}", _s, _r["gain"], _g, 0.005)
-    chk(f"V2 gain same month {_reg} lower", _s, _r.ci_lo, _lo, 0.005)
-    chk(f"V2 gain same month {_reg} upper", _s, _r.ci_hi, _hi, 0.005)
-_r = _P2[(_P2.lead_months == 0) & (_P2.region == "Nino1+2")].iloc[0]
-_s = "likewise gives $-0.01$ ($-0.08$ to $+0.15$)"
-chk("V2 added to Nino1+2 and Nino3.4 SST", _s, _r.gain_with_N34, -0.01, 0.005)
-chk("  lower", _s, _r.ci_lo_with_N34, -0.08, 0.005)
-chk("  upper", _s, _r.ci_hi_with_N34, 0.15, 0.005)
-_s = "at a 3-month lead the changes are $-0.07$, $-0.08$, $-0.27$ and $-0.18$"
-for _reg, _g in (("Nino1+2", -0.07), ("Nino3", -0.08), ("Nino3.4", -0.27), ("Nino4", -0.18)):
-    chk(f"V2 lead-3 gain {_reg}", _s, _P2[(_P2.lead_months == 3) & (_P2.region == _reg)].iloc[0]["gain"], _g, 0.005)
-_D2 = rd("07_additional_analyses/P_lagged_v2_diagnostics.csv")
-_D2v = _D2[_D2.kind == "V2 lead"].set_index("lead_months")
-_s = "(within-month correlation $-0.90$, against $-0.59$ at a 3-month lead)"
-chk("r(V2_0, ONI) -0.90", _s, _D2v.loc[0, "r_with_ONI"], -0.90, 0.005)
-chk("r(V2_3, ONI) -0.59", _s, _D2v.loc[3, "r_with_ONI"], -0.59, 0.005)
-_RC = rd("07_additional_analyses/R_ari_ceiling.csv").set_index("feature")
-_RM = rd("07_additional_analyses/R_ari_ceiling_by_month.csv").set_index(["feature", "month"])
-_RW = rd("07_additional_analyses/R_misclassified_seasons.csv")
-_s = "The agreement is limited mainly by where K-means places its cluster boundaries"
-for _nm, _v, _tv in (
-    ("ceiling Nino3.4 SST 0.92", _RC.loc["SST Nino3.4", "ARI_best_cut"], 0.92),
-    ("K-means Nino3.4 SST 0.63", _RC.loc["SST Nino3.4", "ARI_kmeans"], 0.63),
-    ("detrended K-means Nino3.4 0.73", _RC.loc["SST Nino3.4", "ARI_kmeans_detrended"], 0.73),
-    ("ceiling Nino1+2 SST 0.31", _RC.loc["SST Nino1+2", "ARI_best_cut"], 0.31),
-    ("ceiling Nino4 SST 0.80", _RC.loc["SST Nino4", "ARI_best_cut"], 0.80),
-    ("ceiling V1 0.64", _RC.loc["V1", "ARI_best_cut"], 0.64),
-    ("ceiling V2 0.57", _RC.loc["V2", "ARI_best_cut"], 0.57),
-    ("median |ONI| misclassified (SST) 0.62", _RW[_RW.feature.str.startswith("SST")].ONI.abs().median(), 0.62),
-    ("share |ONI| < 1 misclassified (SST) 0.85", (_RW[_RW.feature.str.startswith("SST")].ONI.abs() < 1).mean(), 0.85),
-    ("Nino3.4 errors one category too cold", _RC.loc["SST Nino3.4", "share_one_category_too_cold"], 1.0),
-):
-    chk(_nm, _s, _v, _tv, 0.005)
-chk("Nino3.4 Jan warm cluster 5", _s, _RM.loc[("SST Nino3.4", "January"), "size_warm"], 5, 0)
-chk("Nino3.4 Feb warm cluster 7", _s, _RM.loc[("SST Nino3.4", "February"), "size_warm"], 7, 0)
-
 # ---- Figure 6 and the central-band sentence of Section 3.3 (Q_v2_band_split.csv, 10^6 km^3)
 _Q = rd("07_additional_analyses/Q_v2_band_split.csv").set_index("band")
 _s = "In the central band 85\\% of the La Ni\\~na second layer reaches the surface"
@@ -701,6 +505,134 @@ chk("Fig 6 caption central total La Nina 0.28", _s, _Q.loc["central", "total_LaN
 chk("Fig 6 caption central total El Nino 0.11", _s, _Q.loc["central", "total_ElNino"], 0.11, 0.005)
 chk("Fig 6 caption share La Nina 85%", _s, 100 * _Q.loc["central", "surface_share_LaNina"], 85, 0.5)
 chk("Fig 6 caption share El Nino 30%", "and $0.11\\times10^{6}$~km$^3$ in El Ni\\~no, 30\\% of it reaching the surface", 100 * _Q.loc["central", "surface_share_ElNino"], 30, 0.5)
+
+# ---- Section 2.1: why the box starts at 150E (analysis_S_western_edge.py)
+_SF = rd("07_additional_analyses/S_far_west_properties.csv").set_index(rd("07_additional_analyses/S_far_west_properties.csv").columns[0]).value.astype(float)
+_SW = rd("07_additional_analyses/S_western_edge_sweep.csv").set_index("western_edge_E")
+_s = "The western edge is 150$^\\circ$E rather than the 120$^\\circ$E"
+chk("land share of 120-150E section 15%", _s, 100 * _SF["land_share_120_150"], 15, 0.5)
+chk("easternmost land column ~146E (cell centre 145.5)", _s, _SF["easternmost_land_column_west_of_180E"], 145.5, 0.6)
+chk("no land in 150E-85W", _s, _SF["land_share_150E_80W_excluding_coast"], 0, 0.0005)
+chk("surface<26 share far west 0.4%", _s, 100 * _SF["surface_below26_share_120_150"], 0.4, 0.05)
+chk("surface<26 share central band 30%", _s, 100 * _SF["surface_below26_share_central"], 30, 0.5)
+chk("far-west V1 r with Nino 3.4 -0.74", _s, _SF["r_farwest_V1_with_Nino34"], -0.74, 0.005)
+chk("V2 change over edges: max -0.19", _s, _SW.V2_change.max(), -0.19, 0.005)
+chk("V2 change over edges: min -0.21", _s, _SW.V2_change.min(), -0.21, 0.005)
+chk("all edges: 12/12 V1 positive", _s, int(_SW.cases_r_SST_V1_positive.min()), 12, 0)
+chk("all edges: 12/12 V2 negative", _s, int(_SW.cases_r_SST_V2_negative.min()), 12, 0)
+chk("V1 gain at 120E 0.28", _s, _SW.loc[120, "V1_change"], 0.28, 0.005)
+chk("V1 gain at 170E 0.52", _s, _SW.loc[170, "V1_change"], 0.52, 0.005)
+chk("150E edge reproduces V1 gain 0.409", _s, _SW.loc[150, "V1_change"], 0.409, 0.0005)
+
+# ---- Section 3.4 hindcast (T_hindcast.csv)
+_H = rd("07_additional_analyses/T_hindcast.csv").set_index(["predictor_month", "added"])
+_s = "Lead correlation is not forecast skill, so we also hindcast the DJF ONI"
+chk("persistence from September 0.82", _s, _H.loc[(9, "persistence"), "skill"], 0.82, 0.005)
+chk("persistence from Sep-Nov >= 0.82", _s, float(min(_H.loc[(m, "persistence"), "skill"] for m in (9, 10, 11)) >= 0.815), 1, 0)
+chk("no volume adds detectable skill from Sep-Nov", _s, int(max(_H.loc[(m, k), "gain_ci_lo"] for m in (9, 10, 11) for k in ("V1", "V2", "sum", "WWV", "split")) <= 0), 1, 0)
+for _k, _v, _tv in (("persistence", "skill", 0.23), ("sum", "skill", 0.60), ("sum", "gain_over_persistence", 0.37), ("sum", "gain_ci_lo", 0.16),
+                    ("sum", "gain_ci_hi", 0.62), ("WWV", "skill", 0.55), ("V1", "skill", 0.59), ("V2", "skill", 0.29),
+                    ("V2", "gain_over_persistence", 0.06), ("V2", "gain_ci_lo", -0.08), ("V2", "gain_ci_hi", 0.20)):
+    chk(f"hindcast from May {_k} {_v}", _s, _H.loc[(5, _k), _v], _tv, 0.005)
+
+# ---- Section 3.5 and Figure 8: what the split adds (analysis_T_split_adds.py)
+_K = rd("07_additional_analyses/T_kmeans_by_lead.csv").set_index(["feature", "lead_months"])
+_KP = rd("07_additional_analyses/T_kmeans_paired.csv").set_index("comparison")
+_s = "First, K-means on the volumes alone, without SST"
+for _nm, _v, _tv in (
+    ("split lead 0 ARI 0.44", _K.loc[("split", 0), "ARI"], 0.44),
+    ("sum lead 0 ARI 0.16", _K.loc[("sum", 0), "ARI"], 0.16),
+    ("WWV lead 0 ARI 0.11", _K.loc[("WWV", 0), "ARI"], 0.11),
+    ("split-sum lead 0 +0.28", _KP.loc["split (lead 0) minus sum (lead 0)", "difference"], 0.28),
+    ("  lower +0.11", _KP.loc["split (lead 0) minus sum (lead 0)", "ci_lo"], 0.11),
+    ("  upper +0.46", _KP.loc["split (lead 0) minus sum (lead 0)", "ci_hi"], 0.46),
+    ("split-WWV lead 0 +0.33", _KP.loc["split (lead 0) minus WWV (lead 0)", "difference"], 0.33),
+    ("  lower +0.22", _KP.loc["split (lead 0) minus WWV (lead 0)", "ci_lo"], 0.22),
+    ("  upper +0.54", _KP.loc["split (lead 0) minus WWV (lead 0)", "ci_hi"], 0.54),
+    ("sum best ARI 0.34", _K.loc["sum"].ARI.max(), 0.34),
+    ("WWV best ARI 0.29", _K.loc["WWV"].ARI.max(), 0.29),
+    ("split-sum(best) +0.10", _KP.loc["split (lead 0) minus sum (lead 3)", "difference"], 0.10),
+    ("  lower +0.01", _KP.loc["split (lead 0) minus sum (lead 3)", "ci_lo"], 0.01),
+    ("  upper +0.36", _KP.loc["split (lead 0) minus sum (lead 3)", "ci_hi"], 0.36),
+    ("split-WWV(best) +0.15", _KP.loc["split (lead 0) minus WWV (lead 3)", "difference"], 0.15),
+    ("  lower +0.07", _KP.loc["split (lead 0) minus WWV (lead 3)", "ci_lo"], 0.07),
+    ("  upper +0.41", _KP.loc["split (lead 0) minus WWV (lead 3)", "ci_hi"], 0.41),
+):
+    chk(_nm, _s, _v, _tv, 0.005)
+chk("sum best lead 3", _s, int(_K.loc["sum"].ARI.idxmax()), 3, 0)
+chk("WWV best lead 3", _s, int(_K.loc["WWV"].ARI.idxmax()), 3, 0)
+chk("split at any lead below its lead-0 score (split best at lead 0)", "better than on their sum or on conventional WWV at any lead", int(_K.loc["split"].ARI.idxmax()), 0, 0)
+chk("abstract: split lead 0 above sum and WWV at every lead", "better than on their sum or on conventional WWV at any lead",
+    int(_K.loc[("split", 0), "ARI"] > max(_K.loc["sum"].ARI.max(), _K.loc["WWV"].ARI.max())), 1, 0)
+_LB = rd("07_additional_analyses/T_leadlag_bootstrap.csv")
+_LB = _LB.set_index(_LB.columns[0]).value.astype(float)
+_s = "Second, the split separates two signals that the sum combines"
+for _nm, _v, _tv, _tol in (
+    ("contrast r lag 0 0.87", _LB["contrast_best_r"], 0.87, 0.005),
+    ("contrast best lag 0", _LB["contrast_best_lag"], 0, 0),
+    ("  lower 0.83", _LB["contrast_r0_lo"], 0.83, 0.005),
+    ("  upper 0.90", _LB["contrast_r0_hi"], 0.90, 0.005),
+    ("contrast best at lag 0 in 99.8%", 100 * _LB["share_contrast_best_lag_0"], 99.8, 0.05),
+    ("sum best r 0.71", _LB["sum_best_r"], 0.71, 0.005),
+    ("sum best lag 3", _LB["sum_best_lag"], 3, 0),
+    ("sum best lag 2-4 in 99.8%", 100 * _LB["share_sum_best_lag_2_to_4"], 99.8, 0.05),
+    ("contrast minus sum at lag 0 +0.30", _LB["contrast_minus_sum_r0"], 0.30, 0.005),
+    ("  lower +0.20", _LB["contrast_minus_sum_r0_lo"], 0.20, 0.005),
+    ("  upper +0.42", _LB["contrast_minus_sum_r0_hi"], 0.42, 0.005),
+    ("r(sum, contrast) 0.63", _LB["r_sum_contrast_same_month"], 0.63, 0.005),
+):
+    chk(_nm, _s, _v, _tv, _tol)
+chk("abstract contrast r 0.87", "varies in phase with Ni\\~no 3.4 ($r=0.87$)", _LB["contrast_best_r"], 0.87, 0.005)
+_ET = rd("07_additional_analyses/T_enso_type_skill.csv").set_index(["target", "predictor"])
+_s = "Third, the split recovers the eastern-Pacific part of ENSO"
+for _nm, _v, _tv in (
+    ("NCT split 0.67", _ET.loc[("NCT", "split"), "skill"], 0.67),
+    ("  lower 0.36", _ET.loc[("NCT", "split"), "ci_lo"], 0.36),
+    ("  upper 0.78", _ET.loc[("NCT", "split"), "ci_hi"], 0.78),
+    ("NCT sum 0.11", _ET.loc[("NCT", "sum"), "skill"], 0.11),
+    ("NCT WWV -0.06", _ET.loc[("NCT", "WWV"), "skill"], -0.06),
+    ("NCT split-sum +0.57", _ET.loc[("NCT", "sum"), "skill_split_minus_this"], 0.57),
+    ("  lower +0.24", _ET.loc[("NCT", "sum"), "diff_ci_lo"], 0.24),
+    ("  upper +0.77", _ET.loc[("NCT", "sum"), "diff_ci_hi"], 0.77),
+    ("NCT split-WWV +0.74", _ET.loc[("NCT", "WWV"), "skill_split_minus_this"], 0.74),
+    ("  lower +0.58", _ET.loc[("NCT", "WWV"), "diff_ci_lo"], 0.58),
+    ("  upper +0.94", _ET.loc[("NCT", "WWV"), "diff_ci_hi"], 0.94),
+    ("NWP split 0.53", _ET.loc[("NWP", "split"), "skill"], 0.53),
+    ("NWP sum 0.49", _ET.loc[("NWP", "sum"), "skill"], 0.49),
+    ("NWP split-sum +0.04", _ET.loc[("NWP", "sum"), "skill_split_minus_this"], 0.04),
+    ("  lower -0.19", _ET.loc[("NWP", "sum"), "diff_ci_lo"], -0.19),
+    ("  upper +0.22", _ET.loc[("NWP", "sum"), "diff_ci_hi"], 0.22),
+    ("n seasons 43", _ET.loc[("NCT", "split"), "n_seasons"], 43),
+):
+    chk(_nm, _s, _v, _tv, 0.005)
+chk("abstract NCT split 0.67", "(cross-validated skill 0.67) that their sum misses (0.11)", _ET.loc[("NCT", "split"), "skill"], 0.67, 0.005)
+chk("abstract NCT sum 0.11", "(cross-validated skill 0.67) that their sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
+
+# ---- Section 3.5, comparison with SST (C2, CD, circularity, P_lagged_v2)
+_s = "None of these volumes replaces SST, which defines the ONI"
+_S0 = rd("02_ari_vs_oni/circularity_results.csv")
+_C2 = rd("07_additional_analyses/C2_own_region_ari_gain.csv")
+_c2 = _C2[(_C2.comparison == "(Nino 1+2 SST, V1) minus (Nino 1+2 SST)") & (_C2.month == "DJF mean") & (_C2.scheme == "per-month")].iloc[0]
+_CD = rd("07_additional_analyses/CD_ari_paired_bootstrap.csv")
+_cd = _CD[(_CD.comparison == "(1+2, 3.4, V1) minus (1+2, 3.4)") & (_CD.month == "DJF mean") & (_CD.scheme == "per-month")].iloc[0]
+_P1 = rd("07_additional_analyses/P_lagged_v1_ari.csv")
+_P2 = rd("07_additional_analyses/P_lagged_v2_ari.csv")
+_p2 = _P2[(_P2.lead_months == 0) & (_P2.region == "Nino1+2")].iloc[0]
+for _nm, _v, _tv in (
+    ("Nino3.4 SST-only K-means ARI 0.63", _S0[(_S0.region == "Nino3.4") & _S0.feature_set.str.contains("SST only")].ARI.mean(), 0.63),
+    ("Nino3.4 SST skill for NCT 0.66", _ET.loc[("NCT", "Nino3.4 SST"), "skill"], 0.66),
+    ("V1 gain Nino1+2 +0.22", _c2["diff"], 0.22), ("  lower +0.08", _c2.ci_lo, 0.08), ("  upper +0.42", _c2.ci_hi, 0.42),
+    ("V2 gain Nino1+2 +0.19", _p2["gain"], 0.19), ("  lower +0.06", _p2.ci_lo, 0.06), ("  upper +0.32", _p2.ci_hi, 0.32),
+    ("V1 with Nino3.4 +0.04", _cd["diff"], 0.04), ("  lower -0.05", _cd.ci_lo, -0.05), ("  upper +0.27", _cd.ci_hi, 0.27),
+    ("V2 with Nino3.4 -0.01", _p2.gain_with_N34, -0.01), ("  lower -0.08", _p2.ci_lo_with_N34, -0.08), ("  upper +0.15", _p2.ci_hi_with_N34, 0.15),
+):
+    chk(_nm, _s, _v, _tv, 0.005)
+_g = pd.concat([_P1, _P2])
+_g = _g[_g.region.isin(["Nino3.4", "Nino4"])]
+chk("no detectable gain for Nino3.4/Nino4 at any lead 0-6 (either layer)", "gives no detectable gain for Ni\\~no 3.4 or Ni\\~no 4 either", int((_g.ci_lo < 0).all()), 1, 0)
+_own = pd.concat([_C2[(_C2.month == "DJF mean") & (_C2.scheme == "per-month")].assign(lo=lambda x: x.ci_lo), _P2[_P2.lead_months == 0].assign(lo=lambda x: x.ci_lo)])
+chk("only Nino1+2 gains exclude zero (same month, either layer)", _s, int(set(_C2[(_C2.month == "DJF mean") & (_C2.scheme == "per-month") & (_C2.ci_lo > 0)].comparison.str.contains("1\\+2")) == {True}
+    and set(_P2[(_P2.lead_months == 0) & (_P2.ci_lo > 0)].region) == {"Nino1+2"}), 1, 0)
 
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)

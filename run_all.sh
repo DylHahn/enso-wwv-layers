@@ -51,9 +51,10 @@ for s in analysis_A_decomposition analysis_A2_symmetric_decomposition analysis_B
 done
 rung 07_additional_analyses/analysis_J_surface_fraction_by_longitude
 rung 07_additional_analyses/analysis_Q_v2_by_longitude
+rung 07_additional_analyses/analysis_S_western_edge
 run  07_additional_analyses/analysis_K_nino34_by_phase_and_crossings
 run  07_additional_analyses/extra_flag_checks
-for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity analysis_O_lag_reselection_bootstrap analysis_P_lagged_v1_ari analysis_R_ari_ceiling; do
+for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity analysis_O_lag_reselection_bootstrap analysis_P_lagged_v1_ari analysis_R_ari_ceiling analysis_T_split_adds; do
   run 07_additional_analyses/$s
 done
 $PY analysis/07_additional_analyses/analysis_P_lagged_v1_ari.py V2   # the same lead analysis for the second layer
@@ -62,8 +63,9 @@ $PY analysis/07_additional_analyses/analysis_P_lagged_v1_ari.py V2   # the same 
 echo "== figures"
 $PY figures/make_ws_figures.py all            # Figures 3, 4, 5 and 6 of the paper; the mechanism figure needs the GODAS composite on first use
 $PY figures/make_fig_layers.py                   # Figure 1
-$PY figures/make_fig_ari.py                      # Figure 7
-$PY figures/make_fig_leadlag.py                  # Figure 8
+$PY figures/make_fig_leadlag.py                  # Figure 7
+$PY figures/make_fig_split.py                    # Figure 8
+$PY figures/make_fig_ari.py                      # ARI against ONI with SST (not in the paper; Section 3.5 text)
 for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
