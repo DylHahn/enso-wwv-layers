@@ -1,7 +1,7 @@
 """Figure 7 of the paper, what the split keeps.  (a) lag correlation (volume leads Nino 3.4 by the lag) for the four combinations of
 temperature threshold (24 or 20 C) and western edge of the box (150E or 120E); (b) cross-validated hindcast skill of the DJF ONI from
-predictors of an earlier month: Nino 3.4 persistence alone and with V1+V2, the conventional WWV or V2 added (V1 alone, close to V1+V2,
-is in the table and the text)
+predictors of an earlier month: Nino 3.4 persistence alone and with V1+V2 or the conventional WWV added, with the skill added by V1+V2
+shaded (V1 and V2 alone are in the table and the text)
 (07_additional_analyses/T_hindcast.csv); filled markers where the 95% season-bootstrap interval of the gain over persistence is above zero.
 Encoding in (a): threshold = hue (24 C blue, 20 C vermillion) AND marker (circle, square); box = solid (150E) or dashed (120E).
 Writes fig_leadlag_ws.png (color, used in the manuscript), fig_leadlag_ws_gray.png (grayscale-safe version), and vector files
@@ -79,7 +79,7 @@ def draw(gray, stem):
         )
     ax.set_xlabel("Lag (months); volume leads Niño 3.4")
     ax.set_ylabel("Correlation with Niño 3.4")
-    ax.set_title("(a) Lead–lag correlation")
+    ax.set_title("(a) How far ahead each volume tracks Niño 3.4")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
@@ -87,34 +87,39 @@ def draw(gray, stem):
             style="italic")
     ax = axs[1]
     hstyle = (
-        ("persistence", BLACK, "-", None, "Niño 3.4 persistence alone"),
-        ("sum", c24, "-", "o", "+ the sum $V_1+V_2$"),
-        ("WWV", c20, "--", "s", "+ conventional WWV"),
-        ("V2", "0.6" if gray else "#56B4E9", ":", "D", "+ $V_2$"),
+        ("persistence", BLACK, "-", None, "Niño 3.4 of that month alone (persistence)"),
+        ("sum", c24, "-", "o", "Niño 3.4 + the sum $V_1+V_2$"),
+        ("WWV", c20, "--", "s", "Niño 3.4 + conventional WWV"),
     )
+    P = HC[HC.added == "persistence"].sort_values("predictor_month")
+    S = HC[HC.added == "sum"].sort_values("predictor_month")
+    ax.fill_between(P.predictor_month, P.skill.values, S.skill.values, color="0.75" if gray else "#cfe3f1", lw=0, zorder=1)
+    ax.text(3.98, 0.215, "added by $V_1+V_2$", fontsize=8.5, ha="center", va="center", color="0.15", zorder=4)
     for key, col, ls, mk, lab in hstyle:
         g = HC[HC.added == key].sort_values("predictor_month")
-        ax.plot(g.predictor_month, g.skill, color=col, ls=ls, lw=1.4, label=lab, zorder=2)
+        ax.plot(g.predictor_month, g.skill, color=col, ls=ls, lw=1.6, zorder=2)
         if mk is None:
             continue
         sig = g.gain_ci_lo > 0
-        ax.scatter(g.predictor_month[~sig], g.skill[~sig], marker=mk, s=22, facecolor="white", edgecolor=col, lw=1.0, zorder=3)
-        ax.scatter(g.predictor_month[sig], g.skill[sig], marker=mk, s=22, color=col, zorder=3)
+        ax.scatter(g.predictor_month[~sig], g.skill[~sig], marker=mk, s=26, facecolor="white", edgecolor=col, lw=1.0, zorder=3)
+        ax.scatter(g.predictor_month[sig], g.skill[sig], marker=mk, s=26, color=col, zorder=3)
     ax.axhline(0, color="k", lw=0.6)
     ax.set_xticks(list(MON))
     ax.set_xticklabels(list(MON.values()))
-    ax.set_xlabel("Month of the predictors (before the DJF winter)")
-    ax.set_ylabel("Hindcast skill for the DJF ONI")
+    ax.set_xlim(2.7, 11.3)
+    ax.set_xlabel("Month in which the predictors are measured")
+    ax.set_ylabel("Skill in predicting the DJF ONI")
     ax.set_ylim(-0.2, 1.0)
-    ax.set_title("(b) Cross-validated hindcast")
+    ax.set_yticks(np.arange(-0.2, 1.01, 0.2))
+    ax.set_title("(b) Predicting the coming winter from an earlier month (cross-validated)")
     from matplotlib.lines import Line2D
 
-    hb = [Line2D([], [], color=col, ls=ls, lw=1.4, marker=mk, ms=5, mfc=col if mk not in (None, "D") else "white", label=lab)
-          for key, col, ls, mk, lab in hstyle]
-    hb.append(Line2D([], [], ls="", marker="o", ms=5, color="0.3", label="filled: gain over persistence excludes zero"))
+    hb = [Line2D([], [], color=col, ls=ls, lw=1.6, marker=mk, ms=5, label=lab) for key, col, ls, mk, lab in hstyle]
+    hb.append(Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="0.3", label="open marker: gain not significant"))
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(handles=hb, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
+    fig.suptitle("What the split keeps: the warm water still leads ENSO", fontsize=12, y=0.955)
     fig.savefig(f"{HERE}/{stem}.png", dpi=DPI, bbox_inches="tight")
     fig.savefig(f"{HERE}/{stem}.pdf", bbox_inches="tight")
     if not gray:

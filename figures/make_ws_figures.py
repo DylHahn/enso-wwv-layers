@@ -317,7 +317,8 @@ if want("5"):
     _mpl.rcParams["hatch.linewidth"] = 0.5
     PC = ccrs.PlateCarree()
     proj = ccrs.PlateCarree(central_longitude=180)
-    fig, axs = plt.subplots(3, 1, figsize=(7.2, 7.0), subplot_kw={"projection": proj}, gridspec_kw={"hspace": 0.42})
+    fig, axs = plt.subplots(3, 1, figsize=(7.4, 7.9), subplot_kw={"projection": proj}, gridspec_kw={"hspace": 0.3})
+    fig.subplots_adjust(left=0.08, right=0.86, top=0.935, bottom=0.1)
     lev = np.arange(0, 130, 10)
     tcm = plt.get_cmap("YlOrBr")
     tnorm = BoundaryNorm(lev, tcm.N, extend="max")
@@ -335,18 +336,16 @@ if want("5"):
         ax.set_yticks([-10, -5, 0, 5, 10], crs=PC)
         ax.xaxis.set_major_formatter(LongitudeFormatter(zero_direction_label=False, dateline_direction_label=False))
         ax.yaxis.set_major_formatter(LatitudeFormatter())
-        ax.tick_params(labelsize=8)
+        ax.tick_params(labelsize=8.5)
         ax.set_aspect(2.0)
 
-    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
+    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña winters"), (axs[1], "ElNino", "(b) El Niño winters")):
         pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
         ax.contourf(mlon, mlat, np.where(np.isnan(sst[t]), np.nan, sst[t]), levels=[-5, 26], colors="none", hatches=["///"],
                     transform=PC)
         ax.contour(mlon, mlat, sst[t], levels=[26], colors="k", linewidths=1.4, transform=PC)
         frame(ax)
-        ax.set_title(nm, fontsize=10)
-    cb = fig.colorbar(pc, ax=axs[:2], shrink=0.85, pad=0.02)
-    cb.set_label("Thickness of the 24–26°C layer (m)", fontsize=8.5)
+        ax.set_title(nm, fontsize=10.5)
     ax = axs[2]
     dlev = np.arange(-80, 81, 20)
     dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")
@@ -354,17 +353,28 @@ if want("5"):
     ax.contour(mlon, mlat, sst["LaNina"], levels=[26], colors="k", linewidths=1.3, linestyles="--", transform=PC)
     ax.contour(mlon, mlat, sst["ElNino"], levels=[26], colors="k", linewidths=1.4, transform=PC)
     frame(ax)
-    ax.set_title("(c) El Niño minus La Niña", fontsize=10)
-    cb2 = fig.colorbar(pc2, ax=axs[2], shrink=0.85, pad=0.02)
-    cb2.set_label("Change in thickness (m)", fontsize=8.5)
+    ax.set_title("(c) Change from La Niña to El Niño (b minus a)", fontsize=10.5)
+    fig.suptitle("Thickness of the 24–26°C layer ($V_2$) in La Niña and El Niño winters", fontsize=11.5, y=0.985)
+    # one colour bar per map, as tall as the map (the map axes shrink to aspect 2, so their size is known only after a draw)
+    fig.canvas.draw()
+    for ax, m, lab in ((axs[0], pc, "Thickness (m)"), (axs[1], pc, "Thickness (m)"), (axs[2], pc2, "Change in thickness (m)")):
+        bb = ax.get_position()
+        cax = fig.add_axes([bb.x1 + 0.015, bb.y0, 0.018, bb.height])
+        cb = fig.colorbar(m, cax=cax)
+        cb.set_label(lab, fontsize=8.5)
+        cb.ax.tick_params(labelsize=8)
+        cb.set_ticks(np.arange(0, 121, 20) if m is pc else np.arange(-80, 81, 20))
+        cb.minorticks_off()
     hl = [
         Patch(facecolor="white", edgecolor="0.2", hatch="///", label="surface cooler than 26°C (a, b)"),
         Line2D([], [], color="k", lw=1.4, label="26°C surface edge (in c, El Niño)"),
         Line2D([], [], color="k", lw=1.3, ls="--", label="26°C surface edge in La Niña (c)"),
         Line2D([], [], color="0.35", lw=1.0, label="box 5°S–5°N, 150°E–80°W"),
+        Line2D([], [], color="k", lw=1.0, ls=":", label="central band 160°W–120°W"),
         Patch(facecolor="#bdbdbd", edgecolor="0.25", lw=0.6, label="land"),
     ]
-    fig.legend(handles=hl, loc="lower center", ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.45, -0.02))
+    bb = axs[2].get_position()
+    fig.legend(handles=hl, loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=((bb.x0 + bb.x1) / 2, bb.y0 - 0.045))
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")
