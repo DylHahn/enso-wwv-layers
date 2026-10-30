@@ -533,36 +533,51 @@ for _k, _v, _tv in (("persistence", "skill", 0.23), ("sum", "skill", 0.60), ("su
 # ---- Section 3.5 and Figure 8: what the split adds (analysis_T_split_adds.py)
 _K = rd("07_additional_analyses/T_kmeans_by_lead.csv").set_index(["feature", "lead_months"])
 _KP = rd("07_additional_analyses/T_kmeans_paired.csv").set_index("comparison")
-_s = "First, K-means on the volumes alone, without SST"
+_s = "First, K-means on one volume alone, without SST"
 for _nm, _v, _tv in (
-    ("split lead 0 ARI 0.44", _K.loc[("split", 0), "ARI"], 0.44),
+    ("V1 lead 0 ARI 0.40", _K.loc[("V1", 0), "ARI"], 0.40),
+    ("V2 lead 0 ARI 0.37", _K.loc[("V2", 0), "ARI"], 0.37),
     ("sum lead 0 ARI 0.16", _K.loc[("sum", 0), "ARI"], 0.16),
     ("WWV lead 0 ARI 0.11", _K.loc[("WWV", 0), "ARI"], 0.11),
-    ("split-sum lead 0 +0.28", _KP.loc["split (lead 0) minus sum (lead 0)", "difference"], 0.28),
-    ("  lower +0.11", _KP.loc["split (lead 0) minus sum (lead 0)", "ci_lo"], 0.11),
-    ("  upper +0.46", _KP.loc["split (lead 0) minus sum (lead 0)", "ci_hi"], 0.46),
-    ("split-WWV lead 0 +0.33", _KP.loc["split (lead 0) minus WWV (lead 0)", "difference"], 0.33),
-    ("  lower +0.22", _KP.loc["split (lead 0) minus WWV (lead 0)", "ci_lo"], 0.22),
-    ("  upper +0.54", _KP.loc["split (lead 0) minus WWV (lead 0)", "ci_hi"], 0.54),
+    ("V1-sum lead 0 +0.25", _KP.loc["V1 (lead 0) minus sum (lead 0)", "difference"], 0.25),
+    ("  lower +0.08", _KP.loc["V1 (lead 0) minus sum (lead 0)", "ci_lo"], 0.08),
+    ("  upper +0.33", _KP.loc["V1 (lead 0) minus sum (lead 0)", "ci_hi"], 0.33),
+    ("V2-sum lead 0 +0.21", _KP.loc["V2 (lead 0) minus sum (lead 0)", "difference"], 0.21),
+    ("  lower +0.01", _KP.loc["V2 (lead 0) minus sum (lead 0)", "ci_lo"], 0.01),
+    ("  upper +0.35", _KP.loc["V2 (lead 0) minus sum (lead 0)", "ci_hi"], 0.35),
     ("sum best ARI 0.34", _K.loc["sum"].ARI.max(), 0.34),
     ("WWV best ARI 0.29", _K.loc["WWV"].ARI.max(), 0.29),
-    ("split-sum(best) +0.10", _KP.loc["split (lead 0) minus sum (lead 3)", "difference"], 0.10),
-    ("  lower +0.01", _KP.loc["split (lead 0) minus sum (lead 3)", "ci_lo"], 0.01),
-    ("  upper +0.36", _KP.loc["split (lead 0) minus sum (lead 3)", "ci_hi"], 0.36),
-    ("split-WWV(best) +0.15", _KP.loc["split (lead 0) minus WWV (lead 3)", "difference"], 0.15),
-    ("  lower +0.07", _KP.loc["split (lead 0) minus WWV (lead 3)", "ci_lo"], 0.07),
-    ("  upper +0.41", _KP.loc["split (lead 0) minus WWV (lead 3)", "ci_hi"], 0.41),
+    ("two layers together lead 0 ARI 0.44", _K.loc[("split", 0), "ARI"], 0.44),
+    ("together-V1 +0.03", _KP.loc["split (lead 0) minus V1 (lead 0)", "difference"], 0.03),
+    ("  lower -0.08", _KP.loc["split (lead 0) minus V1 (lead 0)", "ci_lo"], -0.08),
+    ("  upper +0.25", _KP.loc["split (lead 0) minus V1 (lead 0)", "ci_hi"], 0.25),
+    ("together-V2 +0.07", _KP.loc["split (lead 0) minus V2 (lead 0)", "difference"], 0.07),
+    ("  lower -0.05", _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_lo"], -0.05),
+    ("  upper +0.26", _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_hi"], 0.26),
 ):
     chk(_nm, _s, _v, _tv, 0.005)
 chk("sum best lead 3", _s, int(_K.loc["sum"].ARI.idxmax()), 3, 0)
 chk("WWV best lead 3", _s, int(_K.loc["WWV"].ARI.idxmax()), 3, 0)
-chk("split at any lead below its lead-0 score (split best at lead 0)", "better than on their sum or on conventional WWV at any lead", int(_K.loc["split"].ARI.idxmax()), 0, 0)
-chk("abstract: split lead 0 above sum and WWV at every lead", "better than on their sum or on conventional WWV at any lead",
-    int(_K.loc[("split", 0), "ARI"] > max(_K.loc["sum"].ARI.max(), _K.loc["WWV"].ARI.max())), 1, 0)
+chk("V2 ARI falls with lead", _s, int(_K.loc["V2"].ARI.is_monotonic_decreasing or (_K.loc["V2"].ARI.diff().iloc[1:5] < 0).all()), 1, 0)
+chk("V1 ARI >= 0.37 at leads 0-2", "stays at 0.37 or more for two months", float(_K.loc["V1"].ARI.iloc[:3].min()), 0.375, 0.005)
+chk("V1 and V2 lead-0 intervals vs sum exclude zero", _s,
+    int(_KP.loc["V1 (lead 0) minus sum (lead 0)", "ci_lo"] > 0 and _KP.loc["V2 (lead 0) minus sum (lead 0)", "ci_lo"] > 0), 1, 0)
+chk("together vs either layer: intervals include zero", _s,
+    int(_KP.loc["split (lead 0) minus V1 (lead 0)", "ci_lo"] < 0 < _KP.loc["split (lead 0) minus V1 (lead 0)", "ci_hi"]
+        and _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_lo"] < 0 < _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_hi"]), 1, 0)
+chk("abstract ARI V1 0.40", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("V1", 0), "ARI"], 0.40, 0.005)
+chk("abstract ARI V2 0.37", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("V2", 0), "ARI"], 0.37, 0.005)
+chk("abstract ARI sum 0.16", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("sum", 0), "ARI"], 0.16, 0.005)
 _LB = rd("07_additional_analyses/T_leadlag_bootstrap.csv")
 _LB = _LB.set_index(_LB.columns[0]).value.astype(float)
-_s = "Second, the split separates two signals that the sum combines"
+_LL = rd("07_additional_analyses/T_leadlag.csv").set_index(["series", "lag_months"]).r
+_s = "Second, the layers and the sum differ in timing"
 for _nm, _v, _tv, _tol in (
+    ("V1 r lag 0 0.78", _LL[("V1", 0)], 0.78, 0.005),
+    ("V2 r lag 0 -0.75", _LL[("V2", 0)], -0.75, 0.005),
+    ("V1 peak 0.82 at 1 month", _LL["V1"].max(), 0.82, 0.005),
+    ("V1 peak lag 1", int(_LL["V1"].idxmax()), 1, 0),
+    ("V2 largest magnitude at lag 0", int(_LL["V2"].abs().idxmax()), 0, 0),
     ("contrast r lag 0 0.87", _LB["contrast_best_r"], 0.87, 0.005),
     ("contrast best lag 0", _LB["contrast_best_lag"], 0, 0),
     ("  lower 0.83", _LB["contrast_r0_lo"], 0.83, 0.005),
@@ -574,34 +589,40 @@ for _nm, _v, _tv, _tol in (
     ("contrast minus sum at lag 0 +0.30", _LB["contrast_minus_sum_r0"], 0.30, 0.005),
     ("  lower +0.20", _LB["contrast_minus_sum_r0_lo"], 0.20, 0.005),
     ("  upper +0.42", _LB["contrast_minus_sum_r0_hi"], 0.42, 0.005),
-    ("r(sum, contrast) 0.63", _LB["r_sum_contrast_same_month"], 0.63, 0.005),
 ):
     chk(_nm, _s, _v, _tv, _tol)
-chk("abstract contrast r 0.87", "varies in phase with Ni\\~no 3.4 ($r=0.87$)", _LB["contrast_best_r"], 0.87, 0.005)
+chk("abstract V1 r 0.78", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V1", 0)], 0.78, 0.005)
+chk("abstract V2 r -0.75", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V2", 0)], -0.75, 0.005)
 _ET = rd("07_additional_analyses/T_enso_type_skill.csv").set_index(["target", "predictor"])
-_s = "Third, the split recovers the eastern-Pacific part of ENSO"
+_s = "Third, the two layers carry different types of ENSO"
 for _nm, _v, _tv in (
-    ("NCT split 0.67", _ET.loc[("NCT", "split"), "skill"], 0.67),
-    ("  lower 0.36", _ET.loc[("NCT", "split"), "ci_lo"], 0.36),
-    ("  upper 0.78", _ET.loc[("NCT", "split"), "ci_hi"], 0.78),
+    ("NCT V2 0.69", _ET.loc[("NCT", "V2"), "skill"], 0.69),
+    ("  lower 0.43", _ET.loc[("NCT", "V2"), "ci_lo"], 0.43),
+    ("  upper 0.79", _ET.loc[("NCT", "V2"), "ci_hi"], 0.79),
+    ("NCT V1 0.39", _ET.loc[("NCT", "V1"), "skill"], 0.39),
     ("NCT sum 0.11", _ET.loc[("NCT", "sum"), "skill"], 0.11),
     ("NCT WWV -0.06", _ET.loc[("NCT", "WWV"), "skill"], -0.06),
-    ("NCT split-sum +0.57", _ET.loc[("NCT", "sum"), "skill_split_minus_this"], 0.57),
-    ("  lower +0.24", _ET.loc[("NCT", "sum"), "diff_ci_lo"], 0.24),
-    ("  upper +0.77", _ET.loc[("NCT", "sum"), "diff_ci_hi"], 0.77),
-    ("NCT split-WWV +0.74", _ET.loc[("NCT", "WWV"), "skill_split_minus_this"], 0.74),
-    ("  lower +0.58", _ET.loc[("NCT", "WWV"), "diff_ci_lo"], 0.58),
-    ("  upper +0.94", _ET.loc[("NCT", "WWV"), "diff_ci_hi"], 0.94),
-    ("NWP split 0.53", _ET.loc[("NWP", "split"), "skill"], 0.53),
+    ("NCT V2-sum +0.58", _ET.loc[("NCT", "V2"), "skill_this_minus_sum"], 0.58),
+    ("  lower +0.28", _ET.loc[("NCT", "V2"), "sum_diff_ci_lo"], 0.28),
+    ("  upper +0.77", _ET.loc[("NCT", "V2"), "sum_diff_ci_hi"], 0.77),
+    ("NWP V1 0.57", _ET.loc[("NWP", "V1"), "skill"], 0.57),
+    ("  lower 0.23", _ET.loc[("NWP", "V1"), "ci_lo"], 0.23),
+    ("  upper 0.76", _ET.loc[("NWP", "V1"), "ci_hi"], 0.76),
+    ("NWP V2 0.28", _ET.loc[("NWP", "V2"), "skill"], 0.28),
     ("NWP sum 0.49", _ET.loc[("NWP", "sum"), "skill"], 0.49),
-    ("NWP split-sum +0.04", _ET.loc[("NWP", "sum"), "skill_split_minus_this"], 0.04),
-    ("  lower -0.19", _ET.loc[("NWP", "sum"), "diff_ci_lo"], -0.19),
-    ("  upper +0.22", _ET.loc[("NWP", "sum"), "diff_ci_hi"], 0.22),
-    ("n seasons 43", _ET.loc[("NCT", "split"), "n_seasons"], 43),
+    ("NWP V1-sum +0.08", _ET.loc[("NWP", "V1"), "skill_this_minus_sum"], 0.08),
+    ("  lower -0.12", _ET.loc[("NWP", "V1"), "sum_diff_ci_lo"], -0.12),
+    ("  upper +0.27", _ET.loc[("NWP", "V1"), "sum_diff_ci_hi"], 0.27),
+    ("NCT both layers 0.67", _ET.loc[("NCT", "split"), "skill"], 0.67),
+    ("NWP both layers 0.53", _ET.loc[("NWP", "split"), "skill"], 0.53),
+    ("n seasons 43", _ET.loc[("NCT", "V2"), "n_seasons"], 43),
 ):
     chk(_nm, _s, _v, _tv, 0.005)
-chk("abstract NCT split 0.67", "(cross-validated skill 0.67) that their sum misses (0.11)", _ET.loc[("NCT", "split"), "skill"], 0.67, 0.005)
-chk("abstract NCT sum 0.11", "(cross-validated skill 0.67) that their sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
+chk("both layers not above the better single layer (NCT vs V2, NWP vs V1)", _s,
+    int(_ET.loc[("NCT", "V2"), "skill_split_minus_this"] <= 0.005 and _ET.loc[("NWP", "V1"), "skill_split_minus_this"] <= 0.005), 1, 0)
+chk("abstract NCT V2 0.69", "(cross-validated skill 0.69) that the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
+chk("abstract NCT sum 0.11", "(cross-validated skill 0.69) that the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
+chk("abstract NWP V1 0.57", "the central-Pacific warm-pool index (0.57)", _ET.loc[("NWP", "V1"), "skill"], 0.57, 0.005)
 
 # ---- Section 3.5, comparison with SST (C2, CD, circularity, P_lagged_v2)
 _s = "None of these volumes replaces SST, which defines the ONI"
@@ -616,6 +637,7 @@ _p2 = _P2[(_P2.lead_months == 0) & (_P2.region == "Nino1+2")].iloc[0]
 for _nm, _v, _tv in (
     ("Nino3.4 SST-only K-means ARI 0.63", _S0[(_S0.region == "Nino3.4") & _S0.feature_set.str.contains("SST only")].ARI.mean(), 0.63),
     ("Nino3.4 SST skill for NCT 0.66", _ET.loc[("NCT", "Nino3.4 SST"), "skill"], 0.66),
+    ("V2 skill for NCT comparable 0.69", _ET.loc[("NCT", "V2"), "skill"], 0.69),
     ("V1 gain Nino1+2 +0.22", _c2["diff"], 0.22), ("  lower +0.08", _c2.ci_lo, 0.08), ("  upper +0.42", _c2.ci_hi, 0.42),
     ("V2 gain Nino1+2 +0.19", _p2["gain"], 0.19), ("  lower +0.06", _p2.ci_lo, 0.06), ("  upper +0.32", _p2.ci_hi, 0.32),
     ("V1 with Nino3.4 +0.04", _cd["diff"], 0.04), ("  lower -0.05", _cd.ci_lo, -0.05), ("  upper +0.27", _cd.ci_hi, 0.27),

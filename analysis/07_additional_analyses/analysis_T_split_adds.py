@@ -2,16 +2,18 @@
 The split is (V1, V2); the single volume is V1+V2 (the volume above 24 C in the same box) and, for reference, the conventional WWV
 (T >= 20 C, 120E-80W).  Monthly anomalies are departures from the 1980-2023 calendar-month mean.
   (a) K-means on volumes only (K = 3, standardised, seed 0; point estimates n_init = 10, resamples n_init = 5): ARI against the ONI
-      categories for each DJF month with the volume taken L = 0..7 months before that month, DJF mean.  95% intervals from 1000
+      categories for each DJF month with the volume taken L = 0..7 months before that month, DJF mean, for (V1, V2), V1 alone,
+      V2 alone, V1+V2 and WWV.  95% intervals from 1000
       resamples of the years of each month; paired intervals for the split at L = 0 minus V1+V2 or WWV at L = 0 and at their best
-      lead, on the seasons common to both (T_kmeans_by_lead.csv, T_kmeans_paired.csv).
+      lead, of V1 or V2 alone minus V1+V2, and of (V1, V2) minus V1 or V2 alone, all at L = 0 unless stated, on the seasons
+      common to both (T_kmeans_by_lead.csv, T_kmeans_paired.csv).
   (b) Correlation of anomalies with the Nino 3.4 SST anomaly, volume leading by 0..12 months, for the contrast
       C = z(V1) - z(V2) (standardised anomalies), the sum V1+V2, V1, V2 and WWV; moving-block bootstrap (12-month blocks, 2000
       resamples) of the lag of the largest correlation and of the correlations at lag 0 and at the sum's best lead
       (T_leadlag.csv, T_leadlag_bootstrap.csv).
   (c) ENSO type: DJF-mean anomalies of the 43 complete seasons; the cold-tongue and warm-pool indices of Ren and Jin (2011),
       N_CT = N3 - a N4 and N_WP = N4 - a N3 with a = 2/5 when N3 N4 > 0 and 0 otherwise; leave-one-season-out linear regression
-      skill (1 - MSE / variance) of (V1, V2), V1+V2, WWV and Nino 3.4 SST; 95% intervals from 4000 season resamples of the
+      skill (1 - MSE / variance) of (V1, V2), V1+V2, WWV, Nino 3.4 SST, and V1 and V2 alone; 95% intervals from 4000 season resamples of the
       cross-validated errors, and paired intervals of the MSE difference (T_enso_type_skill.csv).
   (d) Hindcast: DJF ONI predicted from the Nino 3.4 anomaly of an earlier month M (persistence) with and without a volume anomaly
       of the same month, leave-one-season-out linear regression; skill and the paired MSE gain over persistence with a 95% season
@@ -54,7 +56,7 @@ def series():
 
 D = series()
 LAB = load_labels()
-FEATS = {"split": ["V1", "V2"], "sum": ["Vsum"], "WWV": ["WWV"]}
+FEATS = {"split": ["V1", "V2"], "sum": ["Vsum"], "WWV": ["WWV"], "V1": ["V1"], "V2": ["V2"]}  # V1, V2 last: earlier seeds unchanged
 
 
 # ---------------- (a) K-means on volumes only, by lead
@@ -89,13 +91,13 @@ def boot_single(args):
 
 
 def boot_paired(args):
-    other, Lo, seed = args
-    tabs = {m: month_table(m, {"split": 0, other: Lo}) for m in MONTHS}
+    first, Lf, other, Lo, seed = args
+    tabs = {m: month_table(m, {first: Lf, other: Lo}) for m in MONTHS}
     rng = np.random.default_rng(seed)
-    diff = lambda T, n: np.mean([ari(t, "split", n) - ari(t, other, n) for t in T.values()])
+    diff = lambda T, n: np.mean([ari(t, first, n) - ari(t, other, n) for t in T.values()])
     est = diff(tabs, 10)
     bs = [diff({m: t.iloc[rng.integers(0, len(t), len(t))] for m, t in tabs.items()}, 5) for _ in range(B_ARI)]
-    return dict(comparison=f"split (lead 0) minus {other} (lead {Lo})", difference=est, ci_lo=np.percentile(bs, 2.5),
+    return dict(comparison=f"{first} (lead {Lf}) minus {other} (lead {Lo})", difference=est, ci_lo=np.percentile(bs, 2.5),
                 ci_hi=np.percentile(bs, 97.5), n_seasons_Dec=len(tabs[12]))
 
 
@@ -184,6 +186,21 @@ def enso_type():
                 row.update(skill_split_minus_this=(e.mean() - E["split"].mean()) / y.var(), diff_ci_lo=np.percentile(dm, 2.5),
                            diff_ci_hi=np.percentile(dm, 97.5))
             rows.append(row)
+    # each layer alone, on its own random stream so that the intervals above are unchanged: skill, and paired differences
+    # against the sum (this minus sum) and against the two layers together (split minus this)
+    rng2 = np.random.default_rng(12)
+    for tgt in ("NCT", "NWP"):
+        y = S[tgt].values
+        Es, Esum = loo(S[preds["split"]].values, y), loo(S[preds["sum"]].values, y)
+        for k in ("V1", "V2"):
+            e = loo(S[[k + "a"]].values, y)
+            sk, lo, hi, idx = skill_ci(e, y, rng2)
+            dsum = [(Esum[i] - e[i]).mean() / y[i].var() for i in idx]
+            dsp = [(e[i] - Es[i]).mean() / y[i].var() for i in idx]
+            rows.append(dict(target=tgt, predictor=k, n_seasons=len(y), skill=sk, ci_lo=lo, ci_hi=hi,
+                             skill_split_minus_this=(e.mean() - Es.mean()) / y.var(), diff_ci_lo=np.percentile(dsp, 2.5),
+                             diff_ci_hi=np.percentile(dsp, 97.5), skill_this_minus_sum=(Esum.mean() - e.mean()) / y.var(),
+                             sum_diff_ci_lo=np.percentile(dsum, 2.5), sum_diff_ci_hi=np.percentile(dsum, 97.5)))
     return pd.DataFrame(rows)
 
 
@@ -215,8 +232,10 @@ if __name__ == "__main__":
     K.round(4).to_csv(f"{OUT}/T_kmeans_by_lead.csv", index=False)
     print(K.round(3).to_string(index=False))
     best = {f: int(K[K.feature == f].set_index("lead_months").ARI.idxmax()) for f in ("sum", "WWV")}
-    jobs = [("sum", 0, 21), ("WWV", 0, 22), ("sum", best["sum"], 23), ("WWV", best["WWV"], 24)]
-    with Pool(4) as p:
+    jobs = [("split", 0, "sum", 0, 21), ("split", 0, "WWV", 0, 22), ("split", 0, "sum", best["sum"], 23),
+            ("split", 0, "WWV", best["WWV"], 24), ("V1", 0, "sum", 0, 25), ("V2", 0, "sum", 0, 26), ("split", 0, "V1", 0, 27),
+            ("split", 0, "V2", 0, 28)]
+    with Pool(8) as p:
         KP = pd.DataFrame(p.map(boot_paired, jobs))
     KP.round(4).to_csv(f"{OUT}/T_kmeans_paired.csv", index=False)
     print(KP.round(3).to_string(index=False))
