@@ -1,4 +1,5 @@
-"""P. ARI against ONI with the first-layer volume taken L months before the SST month (V1 leading), L = 0..6.
+"""P. ARI against ONI with a layer volume taken L months before the SST month (volume leading), L = 0..6.
+Usage: python analysis_P_lagged_v1_ari.py [V1|V2]   (default V1; V2 writes P_lagged_v2_*.csv with the same layout, V1 replaced by V2)
 For each DJF month m the features are Nino R SST in month m and V1 in month m-L (L = 3 is the 3-month lead of the 24 C volume in
 Figure 8).  Same clustering and paired bootstrap as analysis_C2_own_region_gain.py (K = 3 on standardised features, seed 0; point
 estimates n_init=10, resamples n_init=5; 500 resamples).
@@ -8,7 +9,7 @@ estimates n_init=10, resamples n_init=5; 500 resamples).
                              by region, correlation of the SST with the ONI, skewness of the SST and the mean size of the warmest
                              SST-only and (SST, V1) clusters (DJF means over the three months).
   P_lagged_v1_by_month.csv : point estimates by month for L = 0 and L = 3 (ARI of SST alone and of SST with V1_L).
-L = 0 reproduces C2_own_region_ari_gain.csv.
+L = 0 reproduces C2_own_region_ari_gain.csv (V1) and the SST, V2 row of circularity_results.csv (V2).
 """
 
 import os as _os, sys as _sys
@@ -26,6 +27,9 @@ from multiprocessing import Pool
 from scipy.stats import skew
 
 B = 500
+LAYER = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("V1", "V2") else "V1"
+SEED0 = {"V1": 100, "V2": 600}[LAYER]  # V1 seeds unchanged from the first version of this script
+TAG = LAYER.lower()
 LEADS = range(0, 7)
 SSTR = {"1+2": "Nino1+2", "3": "Nino3", "3.4": "Nino3.4", "4": "Nino4"}
 
@@ -34,8 +38,8 @@ def tables(lead):
     ssts = {k: load_sst(v).rename(columns={"SST": f"SST{k}"}) for k, v in SSTR.items()}
     labels = load_labels()
     ts = load_volumes()
-    v = ts[["time", "V1"]].copy()
-    v["time"] = v.time + pd.DateOffset(months=lead)  # V1 of month t-L is paired with SST of month t
+    v = ts[["time", LAYER]].copy()
+    v["time"] = v.time + pd.DateOffset(months=lead)  # the volume of month t-L is paired with SST of month t
     out = {}
     for m in MONTHS:
         d = ts[["time"]].merge(v, on="time")
@@ -85,13 +89,13 @@ def paired(tabs, colsA, colsB, scheme, seed):
 def task(args):
     lead, k = args
     tabs = tables(lead)
-    s, v = f"SST{k}", "V1"
-    seed = 100 + 10 * lead + list(SSTR).index(k)
+    s, v = f"SST{k}", LAYER
+    seed = SEED0 + 10 * lead + list(SSTR).index(k)
     row = dict(
         lead_months=lead,
         region=SSTR[k],
         ARI_SST=np.mean([ari_rows(tabs[m], [s], 10) for m in MONTHS]),
-        ARI_SST_V1=np.mean([ari_rows(tabs[m], [s, v], 10) for m in MONTHS]),
+        **{f"ARI_SST_{LAYER}": np.mean([ari_rows(tabs[m], [s, v], 10) for m in MONTHS])},
     )
     row["gain"], row["ci_lo"], row["ci_hi"] = paired(tabs, [s, v], [s], "per-month", seed)
     if lead in (0, 3):
@@ -110,11 +114,11 @@ def diagnostics():
         tabs = tables(lead)
         rows.append(
             dict(
-                kind="V1 lead",
+                kind=f"{LAYER} lead",
                 lead_months=lead,
-                r_with_ONI=np.mean([tabs[m][["V1", "oni"]].corr().iloc[0, 1] for m in MONTHS]),
-                skewness=np.mean([skew(tabs[m].V1) for m in MONTHS]),
-                ARI_alone=np.mean([ari_rows(tabs[m], ["V1"], 10) for m in MONTHS]),
+                r_with_ONI=np.mean([tabs[m][[LAYER, "oni"]].corr().iloc[0, 1] for m in MONTHS]),
+                skewness=np.mean([skew(tabs[m][LAYER]) for m in MONTHS]),
+                ARI_alone=np.mean([ari_rows(tabs[m], [LAYER], 10) for m in MONTHS]),
             )
         )
     tabs = tables(0)
@@ -128,7 +132,7 @@ def diagnostics():
                 skewness=np.mean([skew(tabs[m][s]) for m in MONTHS]),
                 ARI_alone=np.mean([ari_rows(tabs[m], [s], 10) for m in MONTHS]),
                 warm_cluster_SST=np.mean([warm_size(tabs[m], [s]) for m in MONTHS]),
-                warm_cluster_SST_V1=np.mean([warm_size(tabs[m], [s, "V1"]) for m in MONTHS]),
+                **{f"warm_cluster_SST_{LAYER}": np.mean([warm_size(tabs[m], [s, LAYER]) for m in MONTHS])},
                 n_ElNino_labels=np.mean([(tabs[m].category == "El Nino").sum() for m in MONTHS]),
             )
         )
@@ -148,7 +152,7 @@ def by_month():
                         month=mn,
                         n=len(tabs[m]),
                         ARI_SST=ari_rows(tabs[m], [f"SST{k}"], 10),
-                        ARI_SST_V1=ari_rows(tabs[m], [f"SST{k}", "V1"], 10),
+                        **{f"ARI_SST_{LAYER}": ari_rows(tabs[m], [f"SST{k}", LAYER], 10)},
                     )
                 )
     return pd.DataFrame(rows)
@@ -156,16 +160,21 @@ def by_month():
 
 if __name__ == "__main__":
     BM = by_month()
-    BM.round(4).to_csv(f"{OUT}/P_lagged_v1_by_month.csv", index=False)
+    BM.round(4).to_csv(f"{OUT}/P_lagged_{TAG}_by_month.csv", index=False)
     print(BM.round(3).to_string())
     D = diagnostics()
-    D.round(4).to_csv(f"{OUT}/P_lagged_v1_diagnostics.csv", index=False)
+    D.round(4).to_csv(f"{OUT}/P_lagged_{TAG}_diagnostics.csv", index=False)
     print(D.round(3).to_string())
     with Pool(min(8, _os.cpu_count() or 1)) as p:
         rows = p.map(task, [(L, k) for L in LEADS for k in SSTR])
     P = pd.DataFrame(rows)
-    P.round(4).to_csv(f"{OUT}/P_lagged_v1_ari.csv", index=False)
+    P.round(4).to_csv(f"{OUT}/P_lagged_{TAG}_ari.csv", index=False)
     print(P.round(3).to_string())
-    C2 = pd.read_csv(f"{OUT}/C2_own_region_ari_gain.csv")
-    C2 = C2[(C2.month == "DJF mean") & (C2.scheme == "per-month")]
-    print("lead 0 matches C2 point estimates:", np.allclose(P[P.lead_months == 0]["gain"].values, C2["diff"].values, atol=1e-4))
+    if LAYER == "V1":
+        C2 = pd.read_csv(f"{OUT}/C2_own_region_ari_gain.csv")
+        C2 = C2[(C2.month == "DJF mean") & (C2.scheme == "per-month")]
+        print("lead 0 matches C2 point estimates:", np.allclose(P[P.lead_months == 0]["gain"].values, C2["diff"].values, atol=1e-4))
+    else:
+        S = pd.read_csv(f"{RESULTS}/02_ari_vs_oni/circularity_results.csv")
+        s2 = S[S.feature_set.str.contains("SST, V2") & ~S.feature_set.str.contains("V1")].groupby("region").ARI.mean()
+        print("lead 0 matches circularity (SST, V2):", np.allclose(P[P.lead_months == 0].set_index("region")["ARI_SST_V2"].reindex(s2.index).values, s2.values, atol=1e-4))

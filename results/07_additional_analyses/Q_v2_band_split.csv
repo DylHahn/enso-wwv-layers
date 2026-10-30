@@ -1,0 +1,5 @@
+band,surface_LaNina,surface_ElNino,surface_change,below_warm_LaNina,below_warm_ElNino,below_warm_change,total_LaNina,total_ElNino,total_change,surface_share_LaNina,surface_share_ElNino
+west,0.06035,0.0,-0.06035,0.11996,0.09205,-0.0279,0.18031,0.09205,-0.08826,0.3347,0.0
+central,0.23877,0.034,-0.20478,0.04147,0.0794,0.03794,0.28024,0.1134,-0.16684,0.85202,0.2998
+east,0.05763,0.08947,0.03183,0.01037,0.03777,0.02739,0.068,0.12723,0.05923,0.84749,0.70318
+box,0.35676,0.12346,-0.23329,0.1718,0.20922,0.03742,0.52856,0.33269,-0.19587,0.67496,0.37111

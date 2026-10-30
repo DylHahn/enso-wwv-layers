@@ -1,0 +1,267 @@
+feature,month,season,ONI,ONI_category,cluster
+SST Nino1+2,December,1980/81,-0.27,Neutral,La Nina-like
+SST Nino1+2,December,1981/82,-0.05,Neutral,La Nina-like
+SST Nino1+2,December,1983/84,-0.63,La Nina,Neutral
+SST Nino1+2,December,1985/86,-0.4,Neutral,La Nina-like
+SST Nino1+2,December,1986/87,1.18,El Nino,Neutral
+SST Nino1+2,December,1987/88,0.63,El Nino,Neutral
+SST Nino1+2,December,1989/90,0.18,Neutral,La Nina-like
+SST Nino1+2,December,1990/91,0.35,Neutral,La Nina-like
+SST Nino1+2,December,1991/92,1.54,El Nino,Neutral
+SST Nino1+2,December,1993/94,0.07,Neutral,La Nina-like
+SST Nino1+2,December,1994/95,0.88,El Nino,Neutral
+SST Nino1+2,December,1996/97,-0.41,Neutral,La Nina-like
+SST Nino1+2,December,1998/99,-1.51,La Nina,Neutral
+SST Nino1+2,December,2001/02,-0.15,Neutral,La Nina-like
+SST Nino1+2,December,2002/03,0.9,El Nino,Neutral
+SST Nino1+2,December,2004/05,0.62,El Nino,Neutral
+SST Nino1+2,December,2006/07,0.62,El Nino,Neutral
+SST Nino1+2,December,2009/10,1.47,El Nino,Neutral
+SST Nino1+2,December,2012/13,-0.24,Neutral,La Nina-like
+SST Nino1+2,December,2013/14,-0.24,Neutral,La Nina-like
+SST Nino1+2,December,2014/15,0.73,El Nino,Neutral
+SST Nino1+2,December,2018/19,0.99,El Nino,Neutral
+SST Nino1+2,December,2019/20,0.71,El Nino,Neutral
+SST Nino1+2,December,2023/24,1.84,El Nino,Neutral
+SST Nino1+2,January,1979/80,0.62,El Nino,La Nina-like
+SST Nino1+2,January,1980/81,-0.27,Neutral,La Nina-like
+SST Nino1+2,January,1981/82,-0.05,Neutral,La Nina-like
+SST Nino1+2,January,1985/86,-0.4,Neutral,La Nina-like
+SST Nino1+2,January,1986/87,1.18,El Nino,Neutral
+SST Nino1+2,January,1987/88,0.63,El Nino,Neutral
+SST Nino1+2,January,1989/90,0.18,Neutral,La Nina-like
+SST Nino1+2,January,1990/91,0.35,Neutral,La Nina-like
+SST Nino1+2,January,1991/92,1.54,El Nino,Neutral
+SST Nino1+2,January,1994/95,0.88,El Nino,Neutral
+SST Nino1+2,January,1996/97,-0.41,Neutral,La Nina-like
+SST Nino1+2,January,2001/02,-0.15,Neutral,La Nina-like
+SST Nino1+2,January,2002/03,0.9,El Nino,La Nina-like
+SST Nino1+2,January,2004/05,0.62,El Nino,Neutral
+SST Nino1+2,January,2006/07,0.62,El Nino,Neutral
+SST Nino1+2,January,2009/10,1.47,El Nino,Neutral
+SST Nino1+2,January,2012/13,-0.24,Neutral,La Nina-like
+SST Nino1+2,January,2014/15,0.73,El Nino,Neutral
+SST Nino1+2,January,2018/19,0.99,El Nino,Neutral
+SST Nino1+2,January,2019/20,0.71,El Nino,Neutral
+SST Nino1+2,February,1979/80,0.62,El Nino,La Nina-like
+SST Nino1+2,February,1980/81,-0.27,Neutral,La Nina-like
+SST Nino1+2,February,1981/82,-0.05,Neutral,La Nina-like
+SST Nino1+2,February,1986/87,1.18,El Nino,Neutral
+SST Nino1+2,February,1987/88,0.63,El Nino,La Nina-like
+SST Nino1+2,February,1988/89,-1.64,La Nina,Neutral
+SST Nino1+2,February,1989/90,0.18,Neutral,La Nina-like
+SST Nino1+2,February,1990/91,0.35,Neutral,La Nina-like
+SST Nino1+2,February,1991/92,1.54,El Nino,Neutral
+SST Nino1+2,February,1993/94,0.07,Neutral,La Nina-like
+SST Nino1+2,February,1994/95,0.88,El Nino,Neutral
+SST Nino1+2,February,1998/99,-1.51,La Nina,Neutral
+SST Nino1+2,February,2002/03,0.9,El Nino,Neutral
+SST Nino1+2,February,2004/05,0.62,El Nino,La Nina-like
+SST Nino1+2,February,2005/06,-0.86,La Nina,Neutral
+SST Nino1+2,February,2006/07,0.62,El Nino,Neutral
+SST Nino1+2,February,2007/08,-1.76,La Nina,Neutral
+SST Nino1+2,February,2009/10,1.47,El Nino,Neutral
+SST Nino1+2,February,2010/11,-1.29,La Nina,Neutral
+SST Nino1+2,February,2011/12,-0.71,La Nina,Neutral
+SST Nino1+2,February,2012/13,-0.24,Neutral,La Nina-like
+SST Nino1+2,February,2013/14,-0.24,Neutral,La Nina-like
+SST Nino1+2,February,2014/15,0.73,El Nino,La Nina-like
+SST Nino1+2,February,2016/17,-0.08,Neutral,El Nino-like
+SST Nino1+2,February,2018/19,0.99,El Nino,Neutral
+SST Nino1+2,February,2019/20,0.71,El Nino,Neutral
+SST Nino1+2,February,2022/23,-0.55,La Nina,Neutral
+SST Nino3,December,1985/86,-0.4,Neutral,La Nina-like
+SST Nino3,December,1986/87,1.18,El Nino,Neutral
+SST Nino3,December,1987/88,0.63,El Nino,Neutral
+SST Nino3,December,1989/90,0.18,Neutral,La Nina-like
+SST Nino3,December,1991/92,1.54,El Nino,Neutral
+SST Nino3,December,1992/93,0.13,Neutral,La Nina-like
+SST Nino3,December,1994/95,0.88,El Nino,Neutral
+SST Nino3,December,1996/97,-0.41,Neutral,La Nina-like
+SST Nino3,December,2001/02,-0.15,Neutral,La Nina-like
+SST Nino3,December,2002/03,0.9,El Nino,Neutral
+SST Nino3,December,2004/05,0.62,El Nino,Neutral
+SST Nino3,December,2006/07,0.62,El Nino,Neutral
+SST Nino3,December,2009/10,1.47,El Nino,Neutral
+SST Nino3,December,2012/13,-0.24,Neutral,La Nina-like
+SST Nino3,December,2014/15,0.73,El Nino,Neutral
+SST Nino3,December,2016/17,-0.08,Neutral,La Nina-like
+SST Nino3,December,2018/19,0.99,El Nino,Neutral
+SST Nino3,December,2019/20,0.71,El Nino,Neutral
+SST Nino3,January,1979/80,0.62,El Nino,Neutral
+SST Nino3,January,1980/81,-0.27,Neutral,La Nina-like
+SST Nino3,January,1985/86,-0.4,Neutral,La Nina-like
+SST Nino3,January,1986/87,1.18,El Nino,Neutral
+SST Nino3,January,1987/88,0.63,El Nino,Neutral
+SST Nino3,January,1989/90,0.18,Neutral,La Nina-like
+SST Nino3,January,1991/92,1.54,El Nino,Neutral
+SST Nino3,January,1994/95,0.88,El Nino,Neutral
+SST Nino3,January,1996/97,-0.41,Neutral,La Nina-like
+SST Nino3,January,2001/02,-0.15,Neutral,La Nina-like
+SST Nino3,January,2002/03,0.9,El Nino,Neutral
+SST Nino3,January,2004/05,0.62,El Nino,Neutral
+SST Nino3,January,2006/07,0.62,El Nino,Neutral
+SST Nino3,January,2009/10,1.47,El Nino,Neutral
+SST Nino3,January,2012/13,-0.24,Neutral,La Nina-like
+SST Nino3,January,2013/14,-0.24,Neutral,La Nina-like
+SST Nino3,January,2014/15,0.73,El Nino,Neutral
+SST Nino3,January,2018/19,0.99,El Nino,Neutral
+SST Nino3,January,2019/20,0.71,El Nino,Neutral
+SST Nino3,February,1979/80,0.62,El Nino,Neutral
+SST Nino3,February,1980/81,-0.27,Neutral,La Nina-like
+SST Nino3,February,1983/84,-0.63,La Nina,Neutral
+SST Nino3,February,1985/86,-0.4,Neutral,La Nina-like
+SST Nino3,February,1986/87,1.18,El Nino,Neutral
+SST Nino3,February,1987/88,0.63,El Nino,Neutral
+SST Nino3,February,1991/92,1.54,El Nino,Neutral
+SST Nino3,February,1994/95,0.88,El Nino,Neutral
+SST Nino3,February,1996/97,-0.41,Neutral,La Nina-like
+SST Nino3,February,2001/02,-0.15,Neutral,La Nina-like
+SST Nino3,February,2002/03,0.9,El Nino,Neutral
+SST Nino3,February,2004/05,0.62,El Nino,Neutral
+SST Nino3,February,2006/07,0.62,El Nino,Neutral
+SST Nino3,February,2009/10,1.47,El Nino,Neutral
+SST Nino3,February,2011/12,-0.71,La Nina,Neutral
+SST Nino3,February,2012/13,-0.24,Neutral,La Nina-like
+SST Nino3,February,2013/14,-0.24,Neutral,La Nina-like
+SST Nino3,February,2014/15,0.73,El Nino,Neutral
+SST Nino3,February,2018/19,0.99,El Nino,Neutral
+SST Nino3,February,2019/20,0.71,El Nino,Neutral
+SST Nino3,February,2022/23,-0.55,La Nina,Neutral
+SST Nino3.4,January,1979/80,0.62,El Nino,Neutral
+SST Nino3.4,January,1980/81,-0.27,Neutral,La Nina-like
+SST Nino3.4,January,1985/86,-0.4,Neutral,La Nina-like
+SST Nino3.4,January,1986/87,1.18,El Nino,Neutral
+SST Nino3.4,January,1987/88,0.63,El Nino,Neutral
+SST Nino3.4,January,1994/95,0.88,El Nino,Neutral
+SST Nino3.4,January,1996/97,-0.41,Neutral,La Nina-like
+SST Nino3.4,January,2002/03,0.9,El Nino,Neutral
+SST Nino3.4,January,2004/05,0.62,El Nino,Neutral
+SST Nino3.4,January,2006/07,0.62,El Nino,Neutral
+SST Nino3.4,January,2012/13,-0.24,Neutral,La Nina-like
+SST Nino3.4,January,2013/14,-0.24,Neutral,La Nina-like
+SST Nino3.4,January,2014/15,0.73,El Nino,Neutral
+SST Nino3.4,January,2016/17,-0.08,Neutral,La Nina-like
+SST Nino3.4,January,2018/19,0.99,El Nino,Neutral
+SST Nino3.4,January,2019/20,0.71,El Nino,Neutral
+SST Nino3.4,February,1979/80,0.62,El Nino,Neutral
+SST Nino3.4,February,1980/81,-0.27,Neutral,La Nina-like
+SST Nino3.4,February,1985/86,-0.4,Neutral,La Nina-like
+SST Nino3.4,February,1987/88,0.63,El Nino,Neutral
+SST Nino3.4,February,1994/95,0.88,El Nino,Neutral
+SST Nino3.4,February,2002/03,0.9,El Nino,Neutral
+SST Nino3.4,February,2004/05,0.62,El Nino,Neutral
+SST Nino3.4,February,2006/07,0.62,El Nino,Neutral
+SST Nino3.4,February,2012/13,-0.24,Neutral,La Nina-like
+SST Nino3.4,February,2013/14,-0.24,Neutral,La Nina-like
+SST Nino3.4,February,2014/15,0.73,El Nino,Neutral
+SST Nino3.4,February,2019/20,0.71,El Nino,Neutral
+SST Nino4,December,1990/91,0.35,Neutral,El Nino-like
+SST Nino4,December,1995/96,-0.88,La Nina,Neutral
+SST Nino4,December,2003/04,0.34,Neutral,El Nino-like
+SST Nino4,December,2005/06,-0.86,La Nina,Neutral
+SST Nino4,December,2017/18,-0.71,La Nina,Neutral
+SST Nino4,December,2022/23,-0.55,La Nina,Neutral
+SST Nino4,January,1984/85,-1.01,La Nina,Neutral
+SST Nino4,January,1990/91,0.35,Neutral,El Nino-like
+SST Nino4,January,1992/93,0.13,Neutral,El Nino-like
+SST Nino4,January,1995/96,-0.88,La Nina,Neutral
+SST Nino4,January,2001/02,-0.15,Neutral,El Nino-like
+SST Nino4,January,2003/04,0.34,Neutral,El Nino-like
+SST Nino4,January,2005/06,-0.86,La Nina,Neutral
+SST Nino4,January,2017/18,-0.71,La Nina,Neutral
+SST Nino4,January,2021/22,-0.76,La Nina,Neutral
+SST Nino4,January,2022/23,-0.55,La Nina,Neutral
+SST Nino4,February,1979/80,0.62,El Nino,Neutral
+SST Nino4,February,1987/88,0.63,El Nino,Neutral
+SST Nino4,February,1990/91,0.35,Neutral,El Nino-like
+SST Nino4,February,2006/07,0.62,El Nino,Neutral
+SST Nino4,February,2017/18,-0.71,La Nina,Neutral
+SST Nino4,February,2021/22,-0.76,La Nina,Neutral
+V1,December,1987/88,0.63,El Nino,Neutral
+V1,December,1990/91,0.35,Neutral,El Nino-like
+V1,December,1994/95,0.88,El Nino,Neutral
+V1,December,2000/01,-0.76,La Nina,Neutral
+V1,December,2005/06,-0.86,La Nina,Neutral
+V1,December,2017/18,-0.71,La Nina,Neutral
+V1,December,2019/20,0.71,El Nino,Neutral
+V1,December,2021/22,-0.76,La Nina,Neutral
+V1,December,2022/23,-0.55,La Nina,Neutral
+V1,January,1987/88,0.63,El Nino,Neutral
+V1,January,1989/90,0.18,Neutral,El Nino-like
+V1,January,1990/91,0.35,Neutral,El Nino-like
+V1,January,1994/95,0.88,El Nino,Neutral
+V1,January,2000/01,-0.76,La Nina,Neutral
+V1,January,2001/02,-0.15,Neutral,El Nino-like
+V1,January,2003/04,0.34,Neutral,El Nino-like
+V1,January,2008/09,-0.89,La Nina,Neutral
+V1,January,2017/18,-0.71,La Nina,Neutral
+V1,January,2021/22,-0.76,La Nina,Neutral
+V1,January,2022/23,-0.55,La Nina,Neutral
+V1,February,1981/82,-0.05,Neutral,El Nino-like
+V1,February,1987/88,0.63,El Nino,Neutral
+V1,February,1989/90,0.18,Neutral,El Nino-like
+V1,February,1990/91,0.35,Neutral,El Nino-like
+V1,February,2000/01,-0.76,La Nina,Neutral
+V1,February,2001/02,-0.15,Neutral,El Nino-like
+V1,February,2003/04,0.34,Neutral,El Nino-like
+V1,February,2005/06,-0.86,La Nina,Neutral
+V1,February,2006/07,0.62,El Nino,Neutral
+V1,February,2008/09,-0.89,La Nina,Neutral
+V1,February,2011/12,-0.71,La Nina,Neutral
+V1,February,2017/18,-0.71,La Nina,Neutral
+V1,February,2021/22,-0.76,La Nina,Neutral
+V1,February,2022/23,-0.55,La Nina,Neutral
+V2,December,1980/81,-0.27,Neutral,La Nina-like
+V2,December,1981/82,-0.05,Neutral,La Nina-like
+V2,December,1985/86,-0.4,Neutral,La Nina-like
+V2,December,1986/87,1.18,El Nino,Neutral
+V2,December,1989/90,0.18,Neutral,La Nina-like
+V2,December,1991/92,1.54,El Nino,Neutral
+V2,December,1992/93,0.13,Neutral,La Nina-like
+V2,December,1994/95,0.88,El Nino,Neutral
+V2,December,1996/97,-0.41,Neutral,La Nina-like
+V2,December,2001/02,-0.15,Neutral,La Nina-like
+V2,December,2002/03,0.9,El Nino,Neutral
+V2,December,2004/05,0.62,El Nino,Neutral
+V2,December,2005/06,-0.86,La Nina,Neutral
+V2,December,2006/07,0.62,El Nino,Neutral
+V2,December,2009/10,1.47,El Nino,Neutral
+V2,December,2014/15,0.73,El Nino,Neutral
+V2,December,2017/18,-0.71,La Nina,Neutral
+V2,December,2018/19,0.99,El Nino,Neutral
+V2,December,2019/20,0.71,El Nino,Neutral
+V2,January,1979/80,0.62,El Nino,Neutral
+V2,January,1980/81,-0.27,Neutral,La Nina-like
+V2,January,1981/82,-0.05,Neutral,La Nina-like
+V2,January,1985/86,-0.4,Neutral,La Nina-like
+V2,January,1986/87,1.18,El Nino,Neutral
+V2,January,1987/88,0.63,El Nino,Neutral
+V2,January,1989/90,0.18,Neutral,La Nina-like
+V2,January,1990/91,0.35,Neutral,La Nina-like
+V2,January,1991/92,1.54,El Nino,Neutral
+V2,January,1992/93,0.13,Neutral,La Nina-like
+V2,January,1994/95,0.88,El Nino,Neutral
+V2,January,1996/97,-0.41,Neutral,La Nina-like
+V2,January,2002/03,0.9,El Nino,Neutral
+V2,January,2004/05,0.62,El Nino,Neutral
+V2,January,2006/07,0.62,El Nino,Neutral
+V2,January,2009/10,1.47,El Nino,Neutral
+V2,January,2013/14,-0.24,Neutral,La Nina-like
+V2,January,2014/15,0.73,El Nino,Neutral
+V2,January,2016/17,-0.08,Neutral,La Nina-like
+V2,January,2017/18,-0.71,La Nina,Neutral
+V2,January,2018/19,0.99,El Nino,Neutral
+V2,January,2019/20,0.71,El Nino,Neutral
+V2,February,1983/84,-0.63,La Nina,Neutral
+V2,February,1985/86,-0.4,Neutral,La Nina-like
+V2,February,1993/94,0.07,Neutral,El Nino-like
+V2,February,1996/97,-0.41,Neutral,La Nina-like
+V2,February,2000/01,-0.76,La Nina,Neutral
+V2,February,2001/02,-0.15,Neutral,El Nino-like
+V2,February,2005/06,-0.86,La Nina,Neutral
+V2,February,2008/09,-0.89,La Nina,Neutral
+V2,February,2011/12,-0.71,La Nina,Neutral
+V2,February,2016/17,-0.08,Neutral,El Nino-like
+V2,February,2017/18,-0.71,La Nina,Neutral
+V2,February,2022/23,-0.55,La Nina,Neutral

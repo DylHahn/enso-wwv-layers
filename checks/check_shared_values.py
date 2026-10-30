@@ -505,8 +505,9 @@ chk(
 chk("El Nino D24 depth about 109 m", "about 88 to 109~m", 5 + th_la + allp.loc["central_D24_swing"].estimate, 109, 0.5)
 Jf = rd("07_additional_analyses/J_surface_below26_by_longitude.csv")
 Jb = rd("07_additional_analyses/J_band_check.csv").set_index("band")
-chk("Fig 5c central La Nina 80%", "(Figure~\\ref{fig:mechanism}c)", 100 * Jb.loc["central"].frac_LaNina, 80, 0.5)
-chk("Fig 5c central El Nino 10%", "(Figure~\\ref{fig:mechanism}c)", 100 * Jb.loc["central"].frac_ElNino, 10, 0.5)
+_s = "falls from 80\\% in La Ni\\~na to 10\\% in El Ni\\~no: in La Ni\\~na"
+chk("central surface<26 La Nina 80% (by longitude)", _s, 100 * Jb.loc["central"].frac_LaNina, 80, 0.5)
+chk("central surface<26 El Nino 10% (by longitude)", _s, 100 * Jb.loc["central"].frac_ElNino, 10, 0.5)
 chk("Fig 5c El Nino maximum 0.53", "never exceeds 0.53", Jf.frac_ElNino.max(), 0.53, 0.005)
 
 
@@ -614,16 +615,8 @@ chk("Nino3.4 Jan lead-3 V1 0.57", "raises it from 0.44 to 0.57", _BM.loc[(3, "Ni
 _D = rd("07_additional_analyses/P_lagged_v1_diagnostics.csv")
 _Dv = _D[_D.kind == "V1 lead"].set_index("lead_months")
 _Ds = _D[_D.kind == "SST"].set_index("region")
-_s = "The region dependence follows instead"
+_s = "The agreement is limited mainly by where K-means places its cluster boundaries"
 for _nm, _v, _tv in (
-    ("r(Nino3.4 SST, ONI) 0.98", _Ds.loc["Nino3.4", "r_with_ONI"], 0.98),
-    ("r(Nino4 SST, ONI) 0.92", _Ds.loc["Nino4", "r_with_ONI"], 0.92),
-    ("r(Nino1+2 SST, ONI) 0.69", _Ds.loc["Nino1+2", "r_with_ONI"], 0.69),
-    ("max r(V1_L, ONI) 0.91", _Dv.r_with_ONI.max(), 0.91),
-    ("r(V1_0, ONI) 0.87", _Dv.loc[0, "r_with_ONI"], 0.87),
-    ("r(V1_1, ONI) 0.91", _Dv.loc[1, "r_with_ONI"], 0.91),
-    ("r(V1_2, ONI) 0.91", _Dv.loc[2, "r_with_ONI"], 0.91),
-    ("r(V1_3, ONI) 0.88", _Dv.loc[3, "r_with_ONI"], 0.88),
     ("skew Nino1+2 1.41", _Ds.loc["Nino1+2", "skewness"], 1.41),
     ("skew Nino3 1.03", _Ds.loc["Nino3", "skewness"], 1.03),
     ("skew Nino3.4 0.18", _Ds.loc["Nino3.4", "skewness"], 0.18),
@@ -639,6 +632,70 @@ for _nm, _v, _tv in (
     ("El Nino labels per month 15", _Ds.loc["Nino3", "n_ElNino_labels"], 15),
 ):
     chk(_nm, _s, _v, _tv, 0.05)
+
+# ---- V2 in Section 3.4 (P_lagged_v2_*.csv) and the agreement ceiling (R_*.csv)
+_P2 = rd("07_additional_analyses/P_lagged_v2_ari.csv")
+_s = "Adding the second-layer volume instead gives the same pattern"
+for _reg, _g, _lo, _hi in (
+    ("Nino1+2", 0.19, 0.06, 0.32),
+    ("Nino3", 0.00, -0.09, 0.16),
+    ("Nino3.4", -0.20, -0.28, 0.13),
+    ("Nino4", -0.10, -0.22, 0.19),
+):
+    _r = _P2[(_P2.lead_months == 0) & (_P2.region == _reg)].iloc[0]
+    chk(f"V2 gain same month {_reg}", _s, _r["gain"], _g, 0.005)
+    chk(f"V2 gain same month {_reg} lower", _s, _r.ci_lo, _lo, 0.005)
+    chk(f"V2 gain same month {_reg} upper", _s, _r.ci_hi, _hi, 0.005)
+_r = _P2[(_P2.lead_months == 0) & (_P2.region == "Nino1+2")].iloc[0]
+_s = "likewise gives $-0.01$ ($-0.08$ to $+0.15$)"
+chk("V2 added to Nino1+2 and Nino3.4 SST", _s, _r.gain_with_N34, -0.01, 0.005)
+chk("  lower", _s, _r.ci_lo_with_N34, -0.08, 0.005)
+chk("  upper", _s, _r.ci_hi_with_N34, 0.15, 0.005)
+_s = "at a 3-month lead the changes are $-0.07$, $-0.08$, $-0.27$ and $-0.18$"
+for _reg, _g in (("Nino1+2", -0.07), ("Nino3", -0.08), ("Nino3.4", -0.27), ("Nino4", -0.18)):
+    chk(f"V2 lead-3 gain {_reg}", _s, _P2[(_P2.lead_months == 3) & (_P2.region == _reg)].iloc[0]["gain"], _g, 0.005)
+_D2 = rd("07_additional_analyses/P_lagged_v2_diagnostics.csv")
+_D2v = _D2[_D2.kind == "V2 lead"].set_index("lead_months")
+_s = "(within-month correlation $-0.90$, against $-0.59$ at a 3-month lead)"
+chk("r(V2_0, ONI) -0.90", _s, _D2v.loc[0, "r_with_ONI"], -0.90, 0.005)
+chk("r(V2_3, ONI) -0.59", _s, _D2v.loc[3, "r_with_ONI"], -0.59, 0.005)
+_RC = rd("07_additional_analyses/R_ari_ceiling.csv").set_index("feature")
+_RM = rd("07_additional_analyses/R_ari_ceiling_by_month.csv").set_index(["feature", "month"])
+_RW = rd("07_additional_analyses/R_misclassified_seasons.csv")
+_s = "The agreement is limited mainly by where K-means places its cluster boundaries"
+for _nm, _v, _tv in (
+    ("ceiling Nino3.4 SST 0.92", _RC.loc["SST Nino3.4", "ARI_best_cut"], 0.92),
+    ("K-means Nino3.4 SST 0.63", _RC.loc["SST Nino3.4", "ARI_kmeans"], 0.63),
+    ("detrended K-means Nino3.4 0.73", _RC.loc["SST Nino3.4", "ARI_kmeans_detrended"], 0.73),
+    ("ceiling Nino1+2 SST 0.31", _RC.loc["SST Nino1+2", "ARI_best_cut"], 0.31),
+    ("ceiling Nino4 SST 0.80", _RC.loc["SST Nino4", "ARI_best_cut"], 0.80),
+    ("ceiling V1 0.64", _RC.loc["V1", "ARI_best_cut"], 0.64),
+    ("ceiling V2 0.57", _RC.loc["V2", "ARI_best_cut"], 0.57),
+    ("median |ONI| misclassified (SST) 0.62", _RW[_RW.feature.str.startswith("SST")].ONI.abs().median(), 0.62),
+    ("share |ONI| < 1 misclassified (SST) 0.85", (_RW[_RW.feature.str.startswith("SST")].ONI.abs() < 1).mean(), 0.85),
+    ("Nino3.4 errors one category too cold", _RC.loc["SST Nino3.4", "share_one_category_too_cold"], 1.0),
+):
+    chk(_nm, _s, _v, _tv, 0.005)
+chk("Nino3.4 Jan warm cluster 5", _s, _RM.loc[("SST Nino3.4", "January"), "size_warm"], 5, 0)
+chk("Nino3.4 Feb warm cluster 7", _s, _RM.loc[("SST Nino3.4", "February"), "size_warm"], 7, 0)
+
+# ---- Figure 6 and the central-band sentence of Section 3.3 (Q_v2_band_split.csv, 10^6 km^3)
+_Q = rd("07_additional_analyses/Q_v2_band_split.csv").set_index("band")
+_s = "In the central band 85\\% of the La Ni\\~na second layer reaches the surface"
+for _nm, _v, _tv, _tol in (
+    ("central share at surface La Nina 85%", 100 * _Q.loc["central", "surface_share_LaNina"], 85, 0.5),
+    ("central share at surface El Nino 30%", 100 * _Q.loc["central", "surface_share_ElNino"], 30, 0.5),
+    ("central V2 surface La Nina 0.239", _Q.loc["central", "surface_LaNina"], 0.239, 0.0005),
+    ("central V2 total La Nina 0.280", _Q.loc["central", "total_LaNina"], 0.280, 0.0005),
+    ("central V2 surface El Nino 0.034", _Q.loc["central", "surface_ElNino"], 0.034, 0.0005),
+    ("central V2 total El Nino 0.113", _Q.loc["central", "total_ElNino"], 0.113, 0.0005),
+    ("central surface part change -0.205", _Q.loc["central", "surface_change"], -0.205, 0.0005),
+    ("central below-warm change +0.038", _Q.loc["central", "below_warm_change"], 0.038, 0.0005),
+    ("Q box surface La Nina = Table 4 0.357", _Q.loc["box", "surface_LaNina"], 0.357, 0.0005),
+    ("Q box below-warm El Nino = Table 4 0.209", _Q.loc["box", "below_warm_ElNino"], 0.209, 0.0005),
+    ("Q central total change = Table 3 -0.167", _Q.loc["central", "total_change"], -0.167, 0.0005),
+):
+    chk(_nm, _s, _v, _tv, _tol)
 
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)

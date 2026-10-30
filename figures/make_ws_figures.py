@@ -1,7 +1,9 @@
 """Main-text Figures 2-5, sized for the journal column (about 5 in text width; canvas 6.5-7.5 in wide so the lettering is >= 6 pt after reduction).
 Usage: python make_ws_figures.py [all|2|3|4|5]
 Fig 2 composites (fig_composites_ws.png), Fig 3 anomalies (fig_anomalies_ws.png), Fig 4 K-means/SVM for Nino 3.4 (fig_svm34_ws.png; also _12 and _4),
-Fig 5 mechanism (fig_mechanism_ws.png; panel c reads 07_additional_analyses/J_surface_below26_by_longitude.csv).  Figure 5 needs GODAS_DIR the first time.
+Fig 5 = paper Figure 6, second-layer volume by longitude split by surface temperature (fig_mechanism_ws.png; reads
+07_additional_analyses/Q_v2_by_longitude.csv and Q_v2_band_split.csv).  Option 5 also builds figures/mechanism_composite.npz (DJF composite
+sections, used by Figure 1 and analysis N) from GODAS on first use.
 """
 
 import os as _os, sys as _sys
@@ -23,7 +25,7 @@ from matplotlib.colors import BoundaryNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, V1C, V2LINE, apply_style
+from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, V1C, V2LINE, apply_style, lon_ticks, mark_bands
 
 R = RESULTS + ""
 sys.path.insert(0, f"{ANALYSIS}/02_ari_vs_oni")
@@ -299,107 +301,65 @@ if want("5"):
             Tel=np.nanmean(Tz[djf_ & (cat_ == "El Nino")], axis=0),
             Tla=np.nanmean(Tz[djf_ & (cat_ == "La Nina")], axis=0),
         )
-    d = np.load(CACHE)
-    lon, depth, Tel, Tla = d["lon"], d["depth"], d["Tel"], d["Tla"]
-    diff = Tel - Tla
-    iso = {(t, s): isotherm_depth_2d(T2, depth, t) for t in (24, 26) for s, T2 in (("el", Tel), ("la", Tla))}
-    thick = {s: iso[(24, s)] - iso[(26, s)] for s in ("el", "la")}
-    fig = plt.figure(figsize=(7.2, 10.6))
-    gs = fig.add_gridspec(3, 2, width_ratios=[1, 0.03], height_ratios=[1.45, 1, 0.95], hspace=0.62, wspace=0.04)
-    a = fig.add_subplot(gs[0, 0])
-    b = fig.add_subplot(gs[1, 0], sharex=a)
-    c = fig.add_subplot(gs[2, 0], sharex=a)
-    cax = fig.add_subplot(gs[0, 1])
-    SF = pd.read_csv(
-        f"{RESULTS}/07_additional_analyses/J_surface_below26_by_longitude.csv"
-    )  # analysis_J_surface_fraction_by_longitude.py
-    levels = np.arange(-6, 7, 1)
-    norm = BoundaryNorm(levels, ncolors=plt.get_cmap("RdBu_r").N)
-    pc = a.pcolormesh(lon, depth, diff, cmap="RdBu_r", norm=norm, shading="auto")
-    cb = fig.colorbar(pc, cax=cax, ticks=levels[::2])
-    cb.set_label("El Niño − La Niña temperature (°C)", fontsize=8.5)
-    for t, s, ls in [(24, "el", "-"), (26, "el", "--"), (24, "la", "-"), (26, "la", "--")]:
-        a.plot(lon, iso[(t, s)], color=RED if s == "el" else BLUE, ls=ls, lw=2.3 if s == "el" else 1.4)
-    a.set_ylim(250, 0)
-    a.set_ylabel("Depth (m)")
-    a.set_title("(a) Temperature change and isotherms (DJF, 5°S–5°N)", pad=18, fontsize=9.5)
-    for ax in (a, b, c):
-        for x in (200, 240):
-            ax.axvline(x, color="k", ls=":", lw=1.1)
-    for lo, hi, name in [(150, 200, "West"), (200, 240, "Central"), (240, 280, "East")]:
-        a.annotate(
-            name,
-            xy=((lo + hi) / 2, 1.0),
-            xycoords=("data", "axes fraction"),
-            xytext=(0, 3),
-            textcoords="offset points",
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            weight="bold",
-            annotation_clip=False,
+    # Figure 6: second-layer volume at each longitude, split by surface temperature (07_additional_analyses/analysis_Q_v2_by_longitude.py)
+    import matplotlib as _mpl
+
+    Q = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_by_longitude.csv")
+    QB = pd.read_csv(f"{RESULTS}/07_additional_analyses/Q_v2_band_split.csv").set_index("band")
+    SURF, SURFH, SUB = "#fdd49e", "#b35806", "#d95f0e"  # V2 reaching the surface (pale orange, hatched, as V2 in Figure 1); below a warm surface
+    _mpl.rcParams["hatch.color"] = SURFH
+    lon = Q.lon.values
+    fig = plt.figure(figsize=(7.2, 7.8))
+    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.05], hspace=0.55)
+    axs = [fig.add_subplot(gs[0]), fig.add_subplot(gs[1])]
+    for ax, tag, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
+        o, s_ = Q[f"V2_surface_{tag}"].values / 1e12, Q[f"V2_below_warm_{tag}"].values / 1e12  # 10^3 km^3 per 1-degree column
+        ax.fill_between(lon, 0, o, facecolor=SURF, edgecolor=SURFH, hatch="///", lw=0, zorder=2)
+        ax.fill_between(lon, o, o + s_, color=SUB, lw=0, zorder=2)
+        ax.plot(lon, o + s_, color="k", lw=1.0, zorder=3)
+        c = QB.loc["central"]
+        ax.set_title(
+            f"{nm}: central-band $V_2$ = {c[f'total_{tag}']:.2f}×10$^6$ km$^3$, "
+            f"{100 * c[f'surface_share_{tag}']:.0f}% reaching the surface",
+            fontsize=9.5,
+            pad=16,
         )
-    b.axvspan(200, 240, color=CENTRAL, alpha=0.35, lw=0)
-    b.plot(lon, thick["la"], color=BLUE, lw=1.9, ls="--")
-    b.plot(lon, thick["el"], color=RED, lw=1.9)
-    b.set_ylabel("24–26°C layer thickness (m)", fontsize=8.5)
-    cen = (lon >= 200) & (lon <= 240)
-    tl, te = np.nanmean(thick["la"][cen]), np.nanmean(thick["el"][cen])
-    b.set_title(f"(b) Second-layer thickness; central band {tl:.0f} m → {te:.0f} m", fontsize=9.5)
-    b.set_ylim(0, 130)
-    b.grid(alpha=0.3)
-    xt = [150, 180, 210, 240, 270]
-    c.set_xticks(xt)
-    c.set_xticklabels([f"{v}°E" if v < 180 else ("180°" if v == 180 else f"{360 - v}°W") for v in xt])
-    c.axvspan(200, 240, color=CENTRAL, alpha=0.35, lw=0)
-    c.plot(SF.lon, SF.frac_LaNina, color=BLUE, lw=1.9, ls="--")
-    c.plot(SF.lon, SF.frac_ElNino, color=RED, lw=1.9)
-    cc = (SF.lon >= 200) & (SF.lon < 240)
-    c.set_ylim(0, 1.02)
-    c.set_ylabel("Fraction of columns", fontsize=8.5)
-    c.grid(alpha=0.3)
-    c.set_title(
-        f"(c) Surface cooler than 26°C; central band {SF.frac_LaNina[cc].mean() * 100:.0f}% → {SF.frac_ElNino[cc].mean() * 100:.0f}%",
-        fontsize=9.5,
-    )
-    a.tick_params(labelbottom=False)
-    b.tick_params(labelbottom=False)
-    c.set_xlabel("Longitude")
-    c.set_xlim(150, 280)
-    b.set_xlim(150, 280)
-    hA = [
-        Line2D([], [], color=RED, lw=2.3, ls="-", label="El Niño, 24°C"),
-        Line2D([], [], color=RED, lw=2.3, ls="--", label="El Niño, 26°C"),
-        Line2D([], [], color=BLUE, lw=1.4, ls="-", label="La Niña, 24°C"),
-        Line2D([], [], color=BLUE, lw=1.4, ls="--", label="La Niña, 26°C"),
-    ]
-    a.legend(
-        handles=hA,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.07),
-        ncol=4,
-        frameon=True,
+        ax.set_ylim(0, 11)
+        ax.set_xlim(150, 280)
+        ax.set_ylabel("$V_2$ (10$^3$ km$^3$\nper degree longitude)", fontsize=8.5)
+        ax.grid(axis="y", alpha=0.3)
+        lon_ticks(ax)
+    mark_bands(axs, names_on=axs[0])
+    axs[1].set_title(axs[1].get_title(), fontsize=9.5, pad=6)
+    axs[0].tick_params(labelbottom=False)
+    axs[1].set_xlabel("Longitude")
+    axs[0].legend(
+        handles=[
+            Patch(facecolor=SURF, edgecolor=SURFH, hatch="///", label="$V_2$ reaching the surface (surface < 26°C)"),
+            Patch(facecolor=SUB, label="$V_2$ below a warm surface (surface ≥ 26°C)"),
+        ],
+        loc="upper right",
         fontsize=7.5,
-        columnspacing=1.0,
-        title="Isotherms in (a)",
-        title_fontsize=7.5,
-    )
-    hB = [
-        Line2D([], [], color=RED, lw=1.9, ls="-", label="El Niño"),
-        Line2D([], [], color=BLUE, lw=1.9, ls="--", label="La Niña"),
-        Patch(facecolor=CENTRAL, edgecolor="k", linestyle=":", label="Central band (160°W–120°W)"),
-    ]
-    c.legend(
-        handles=hB,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.3),
-        ncol=3,
         frameon=True,
-        fontsize=7.5,
-        columnspacing=1.0,
-        title="Thickness in (b) and surface fraction in (c)",
-        title_fontsize=7.5,
     )
+    ax = fig.add_subplot(gs[2])
+    x = np.arange(3)
+    bands = ["west", "central", "east"]
+    dsurf = QB.loc[bands, "surface_change"].values
+    dsub = QB.loc[bands, "below_warm_change"].values
+    ax.bar(x - 0.2, dsurf, 0.36, facecolor=SURF, edgecolor=SURFH, hatch="///", label="reaching the surface")
+    ax.bar(x + 0.2, dsub, 0.36, color=SUB, edgecolor="k", lw=0.6, label="below a warm surface")
+    ax.scatter(x, dsurf + dsub, marker="D", s=40, color="k", zorder=4, label="net $V_2$ change")
+    for xi, v in zip(x, dsurf + dsub):
+        ax.annotate(f"{v:+.3f}".replace("-", "−"), (xi, v), xytext=(14, -4 if v < 0 else 2), textcoords="offset points", fontsize=8)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(["West\n150°E–160°W", "Central\n160°W–120°W", "East\n120°W–80°W"], fontsize=8.5)
+    ax.set_ylabel("El Niño − La Niña\n(10$^6$ km$^3$)", fontsize=8.5)
+    ax.set_ylim(-0.25, 0.1)
+    ax.grid(axis="y", alpha=0.3)
+    ax.set_title("(c) Change in $V_2$ by band, split by surface temperature", fontsize=9.5)
+    ax.legend(loc="lower right", fontsize=7.5)
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")
