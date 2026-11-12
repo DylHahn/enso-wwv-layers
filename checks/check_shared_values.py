@@ -594,7 +594,7 @@ for _nm, _v, _tv, _tol in (
 chk("abstract V1 r 0.78", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V1", 0)], 0.78, 0.005)
 chk("abstract V2 r -0.75", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V2", 0)], -0.75, 0.005)
 _ET = rd("07_additional_analyses/T_enso_type_skill.csv").set_index(["target", "predictor"])
-_s = "Third, the two layers carry different types of ENSO"
+_s = "Third, the cooler layer tracks the eastern-Pacific part of ENSO that the sum misses"
 for _nm, _v, _tv in (
     ("NCT V2 0.69", _ET.loc[("NCT", "V2"), "skill"], 0.69),
     ("  lower 0.43", _ET.loc[("NCT", "V2"), "ci_lo"], 0.43),
@@ -618,11 +618,21 @@ for _nm, _v, _tv in (
     ("n seasons 43", _ET.loc[("NCT", "V2"), "n_seasons"], 43),
 ):
     chk(_nm, _s, _v, _tv, 0.005)
+chk("warm-pool: V1 minus sum interval includes zero (sum captures it about as well)", _s,
+    int(_ET.loc[("NWP", "V1"), "sum_diff_ci_lo"] < 0 < _ET.loc[("NWP", "V1"), "sum_diff_ci_hi"]), 1, 0)
 chk("both layers not above the better single layer (NCT vs V2, NWP vs V1)", _s,
     int(_ET.loc[("NCT", "V2"), "skill_split_minus_this"] <= 0.005 and _ET.loc[("NWP", "V1"), "skill_split_minus_this"] <= 0.005), 1, 0)
-chk("abstract NCT V2 0.69", "(cross-validated skill 0.69) that the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
-chk("abstract NCT sum 0.11", "(cross-validated skill 0.69) that the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
-chk("abstract NWP V1 0.57", "the central-Pacific warm-pool index (0.57)", _ET.loc[("NWP", "V1"), "skill"], 0.57, 0.005)
+chk("abstract NCT V2 0.69", "(cross-validated skill 0.69), which the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
+chk("abstract NCT sum 0.11", "(cross-validated skill 0.69), which the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
+
+# ---- V1 carries the precursor (Sections 3.4 and 3.5)
+_s = "peaking at a 1-month lead (0.82) and still at 0.78 three months ahead"
+chk("Sec 3.4: V1 peak 0.82", _s, _LL["V1"].max(), 0.82, 0.005)
+chk("Sec 3.4: V1 peak at 1 month", _s, int(_LL["V1"].idxmax()), 1, 0)
+chk("Sec 3.4: V1 at 3 months 0.78", _s, _LL[("V1", 3)], 0.78, 0.005)
+_s = "in the hindcast adds as much skill to persistence as the sum"
+chk("May hindcast gain V1 vs sum within 0.02", _s, float(abs(_H.loc[(5, "V1"), "gain_over_persistence"] - _H.loc[(5, "sum"), "gain_over_persistence"]) <= 0.02), 1, 0)
+chk("V1 at 3 months 0.78 (Sec 3.5)", _s, _LL[("V1", 3)], 0.78, 0.005)
 
 # ---- Section 3.5 explanations (T_kmeans_ceiling_by_lead.csv; analysis_U_v2_mechanism.py)
 _KC = rd("07_additional_analyses/T_kmeans_ceiling_by_lead.csv").set_index(["feature", "lead_months"])
