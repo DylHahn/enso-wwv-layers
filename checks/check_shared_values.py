@@ -622,8 +622,8 @@ chk("warm-pool: V1 minus sum interval includes zero (sum captures it about as we
     int(_ET.loc[("NWP", "V1"), "sum_diff_ci_lo"] < 0 < _ET.loc[("NWP", "V1"), "sum_diff_ci_hi"]), 1, 0)
 chk("both layers not above the better single layer (NCT vs V2, NWP vs V1)", _s,
     int(_ET.loc[("NCT", "V2"), "skill_split_minus_this"] <= 0.005 and _ET.loc[("NWP", "V1"), "skill_split_minus_this"] <= 0.005), 1, 0)
-chk("abstract NCT V2 0.69", "(cross-validated skill 0.69), which the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
-chk("abstract NCT sum 0.11", "(cross-validated skill 0.69), which the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
+chk("abstract NCT V2 0.69", "(cross-validated skill 0.69; 0.59 in EN4), which the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
+chk("abstract NCT sum 0.11", "(cross-validated skill 0.69; 0.59 in EN4), which the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
 
 # ---- V1 carries the precursor (Sections 3.4 and 3.5)
 _s = "peaking at a 1-month lead (0.82) and still at 0.78 three months ahead"
@@ -652,6 +652,42 @@ _s = "adding $V_1$ or $V_2$ to Ni\\~no 3.4 SST does not detectably improve"
 chk("V1 or V2 added to Nino 3.4 SST: all four gain intervals include zero", _s,
     int(all(_UE.loc[(t, p), "gain_ci_lo"] <= 0 <= _UE.loc[(t, p), "gain_ci_hi"]
             for t in ("NCT", "NWP") for p in ("Nino3.4 SST + V1", "Nino3.4 SST + V2"))), 1, 0)
+
+# ---- Section 3.5: the cold-tongue signal is the outcrop area; EN4 repeat (analysis_V_surface_fraction.py)
+_VE = rd("07_additional_analyses/V_enso_type.csv")
+_VR = rd("07_additional_analyses/V_relations.csv")
+def _v(data, tgt, kind, what, col="value"):
+    q = _VE[(_VE.data == data) & (_VE.target == tgt) & (_VE.kind == kind) & (_VE.what == what)]
+    assert len(q) == 1, (data, tgt, kind, what)
+    return q.iloc[0][col]
+_s = "The signal is essentially the area of outcropping water"
+for _nm, _val, _tv in (
+    ("DJF r(surface fraction, V2) 0.95", _VR[(_VR.scale == "DJF") & (_VR.x == "cool26_box") & (_VR.y == "V2a")].r.iloc[0], 0.95),
+    ("surface fraction NCT skill 0.76", _v("GODAS", "NCT", "single", "cool26_box"), 0.76),
+    ("  lower 0.57", _v("GODAS", "NCT", "single", "cool26_box", "ci_lo"), 0.57),
+    ("  upper 0.81", _v("GODAS", "NCT", "single", "cool26_box", "ci_hi"), 0.81),
+    ("fraction minus V2 +0.07", _v("GODAS", "NCT", "difference", "cool26_box minus V2"), 0.07),
+    ("  lower -0.02", _v("GODAS", "NCT", "difference", "cool26_box minus V2", "ci_lo"), -0.02),
+    ("  upper +0.21", _v("GODAS", "NCT", "difference", "cool26_box minus V2", "ci_hi"), 0.21),
+    ("V2 added to fraction -0.02", _v("GODAS", "NCT", "added", "V2 added to cool26_box"), -0.02),
+    ("V2 NCT skill in this run equals Figure 8c (0.69)", _v("GODAS", "NCT", "single", "V2"), 0.69),
+):
+    chk(_nm, _s, _val, _tv, 0.005)
+chk("V2 added to fraction: interval does not exceed zero", _s, int(_v("GODAS", "NCT", "added", "V2 added to cool26_box", "ci_hi") <= 0.0049), 1, 0)
+_s = "In EN4, $V_2$ again tracks the cold-tongue index far better than the sum"
+for _nm, _val, _tv in (
+    ("EN4 V2 NCT 0.59", _v("EN4", "NCT", "single", "V2"), 0.59),
+    ("  lower 0.35", _v("EN4", "NCT", "single", "V2", "ci_lo"), 0.35),
+    ("  upper 0.70", _v("EN4", "NCT", "single", "V2", "ci_hi"), 0.70),
+    ("EN4 sum NCT 0.06", _v("EN4", "NCT", "single", "sum"), 0.06),
+    ("EN4 V2 minus sum +0.53", _v("EN4", "NCT", "difference", "V2 minus sum"), 0.53),
+    ("  lower +0.30", _v("EN4", "NCT", "difference", "V2 minus sum", "ci_lo"), 0.30),
+    ("  upper +0.72", _v("EN4", "NCT", "difference", "V2 minus sum", "ci_hi"), 0.72),
+):
+    chk(_nm, _s, _val, _tv, 0.005)
+chk("abstract EN4 V2 NCT 0.59", "(cross-validated skill 0.69; 0.59 in EN4)", _v("EN4", "NCT", "single", "V2"), 0.59, 0.005)
+chk("Methods: EN4 cold-tongue regression uses the same 43 seasons", "with the same 43 seasons, leave-one-season-out cross-validation and 4000 season resamples",
+    int(_VE[_VE.data == "EN4"].n_seasons.unique().tolist() == [43]), 1, 0)
 
 # ---- Section 3.5, comparison with SST (C2, CD, circularity, P_lagged_v2)
 _s = "None of these volumes replaces SST, which defines the ONI"
