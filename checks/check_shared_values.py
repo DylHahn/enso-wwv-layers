@@ -624,6 +624,25 @@ chk("abstract NCT V2 0.69", "(cross-validated skill 0.69) that the sum misses (0
 chk("abstract NCT sum 0.11", "(cross-validated skill 0.69) that the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
 chk("abstract NWP V1 0.57", "the central-Pacific warm-pool index (0.57)", _ET.loc[("NWP", "V1"), "skill"], 0.57, 0.005)
 
+# ---- Section 3.5 explanations (T_kmeans_ceiling_by_lead.csv; analysis_U_v2_mechanism.py)
+_KC = rd("07_additional_analyses/T_kmeans_ceiling_by_lead.csv").set_index(["feature", "lead_months"])
+_s = "The decline with lead reflects a loss of information rather than a limitation of the clustering"
+chk("V2 best cut lead 0 0.57", _s, _KC.loc[("V2", 0), "ARI_best_cut"], 0.57, 0.005)
+chk("V2 best cut lead 3 0.23", _s, _KC.loc[("V2", 3), "ARI_best_cut"], 0.23, 0.005)
+chk("K-means below the best cut at every lead (all volumes)", _s, int((_KC.ARI_kmeans < _KC.ARI_best_cut).all()), 1, 0)
+chk("best cut declines with lead for V1 and V2 (leads 0-5)", _s,
+    int(all((_KC.loc[f].ARI_best_cut.iloc[:6].diff().iloc[1:] < 0.005).all() for f in ("V1", "V2"))), 1, 0)
+_UI = rd("07_additional_analyses/U_identity.csv").set_index("lag_months")
+_s = "The second layer carries little lead information because it is the difference of two volumes"
+chk("V1 r at 3 months 0.78", _s, _UI.loc[3, "r_V1"], 0.78, 0.005)
+chk("sum r at 3 months 0.71", _s, _UI.loc[3, "r_sum"], 0.71, 0.005)
+chk("identity reproduces V2 lag correlations within 0.01", _s, float((_UI.r_V2 - _UI.r_V2_from_identity).abs().max() < 0.01), 1, 0)
+_UE = rd("07_additional_analyses/U_enso_type.csv").set_index(["target", "predictors"])
+_s = "adding $V_1$ or $V_2$ to Ni\\~no 3.4 SST does not detectably improve"
+chk("V1 or V2 added to Nino 3.4 SST: all four gain intervals include zero", _s,
+    int(all(_UE.loc[(t, p), "gain_ci_lo"] <= 0 <= _UE.loc[(t, p), "gain_ci_hi"]
+            for t in ("NCT", "NWP") for p in ("Nino3.4 SST + V1", "Nino3.4 SST + V2"))), 1, 0)
+
 # ---- Section 3.5, comparison with SST (C2, CD, circularity, P_lagged_v2)
 _s = "None of these volumes replaces SST, which defines the ONI"
 _S0 = rd("02_ari_vs_oni/circularity_results.csv")

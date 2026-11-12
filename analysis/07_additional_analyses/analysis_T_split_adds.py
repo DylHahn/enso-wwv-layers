@@ -6,7 +6,9 @@ The split is (V1, V2); the single volume is V1+V2 (the volume above 24 C in the 
       V2 alone, V1+V2 and WWV.  95% intervals from 1000
       resamples of the years of each month; paired intervals for the split at L = 0 minus V1+V2 or WWV at L = 0 and at their best
       lead, of V1 or V2 alone minus V1+V2, and of (V1, V2) minus V1 or V2 alone, all at L = 0 unless stated, on the seasons
-      common to both (T_kmeans_by_lead.csv, T_kmeans_paired.csv).
+      common to both (T_kmeans_by_lead.csv, T_kmeans_paired.csv).  For each single volume and lead, the K-means ARI is set
+      against the best ARI of any two-threshold division of the same volume, the ceiling for a one-variable classification
+      (T_kmeans_ceiling_by_lead.csv).
   (b) Correlation of anomalies with the Nino 3.4 SST anomaly, volume leading by 0..12 months, for the contrast
       C = z(V1) - z(V2) (standardised anomalies), the sum V1+V2, V1, V2 and WWV; moving-block bootstrap (12-month blocks, 2000
       resamples) of the lag of the largest correlation and of the correlations at lag 0 and at the sum's best lead
@@ -78,6 +80,28 @@ def month_table(m, lead_by_feat):
 def ari(t, f, n_init):
     Z = StandardScaler().fit_transform(t[[f"{f}:{c}" for c in FEATS[f]]].values)
     return adjusted_rand_score(t.c, KMeans(n_clusters=3, random_state=0, n_init=n_init).fit_predict(Z))
+
+
+def best_cut(x, c):
+    """largest ARI of any division of a single volume into three classes by two thresholds, in either orientation"""
+    xs = np.unique(x)
+    best = 0.0
+    for i in range(len(xs)):
+        for j in range(i + 1, len(xs)):
+            lab = np.digitize(x, [xs[i], xs[j]])
+            best = max(best, adjusted_rand_score(c, lab), adjusted_rand_score(c, 2 - lab))
+    return best
+
+
+def ceiling_by_lead():
+    """K-means ARI against the best two-threshold ARI of the same single volume, by lead (DJF mean)"""
+    rows = []
+    for f in ("V1", "V2", "sum", "WWV"):
+        for L in LEADS:
+            tabs = [month_table(m, {f: L}) for m in MONTHS]
+            rows.append(dict(feature=f, lead_months=L, ARI_kmeans=np.mean([ari(t, f, 10) for t in tabs]),
+                             ARI_best_cut=np.mean([best_cut(t[f"{f}:{FEATS[f][0]}"].values, t.c.values) for t in tabs])))
+    return pd.DataFrame(rows)
 
 
 def boot_single(args):
@@ -238,6 +262,9 @@ if __name__ == "__main__":
     with Pool(8) as p:
         KP = pd.DataFrame(p.map(boot_paired, jobs))
     KP.round(4).to_csv(f"{OUT}/T_kmeans_paired.csv", index=False)
+    KC = ceiling_by_lead()
+    KC.round(4).to_csv(f"{OUT}/T_kmeans_ceiling_by_lead.csv", index=False)
+    print(KC.round(3).to_string(index=False))
     print(KP.round(3).to_string(index=False))
     LL, bestlag, LB = leadlag()
     LL.round(4).to_csv(f"{OUT}/T_leadlag.csv", index=False)

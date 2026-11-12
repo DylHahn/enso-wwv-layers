@@ -45,8 +45,8 @@ LAB = {
     "WWV": "conventional WWV ($T\\geq20$°C)",
 }
 
-fig, axs = plt.subplots(3, 1, figsize=(7.2, 9.6), gridspec_kw={"hspace": 0.5})
-fig.subplots_adjust(top=0.925)
+fig, axs = plt.subplots(3, 1, figsize=(7.2, 8.5), gridspec_kw={"hspace": 0.48})
+fig.subplots_adjust(top=0.91)
 ax = axs[0]
 for f in ORDER:
     q = K[K.feature == f].sort_values("lead_months")
