@@ -25,7 +25,7 @@ from matplotlib.colors import BoundaryNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, V1C, V2LINE, apply_style, lon_ticks, mark_bands
+from paper_style import RED, BLUE, GRAY, DPI, CENTRAL, V1C, V2LINE, apply_style, lon_ticks, mark_bands, panel_letters
 
 R = RESULTS + ""
 sys.path.insert(0, f"{ANALYSIS}/02_ari_vs_oni")
@@ -63,8 +63,8 @@ if want("2"):
         "El Nino": ("#fc9272", "#ef3b2c", "#a50f15"),
     }
     n = {k: len(v) for k, v in seas.items()}
-    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.9), gridspec_kw={"wspace": 0.42})
-    titles = ["(a) First layer $V_1$", "(b) Second layer $V_2$", "(c) Sum $V_1+V_2$"]
+    fig, axs = plt.subplots(1, 3, figsize=(7.6, 2.9), gridspec_kw={"wspace": 0.6})
+    titles = ["First layer $V_1$", "Second layer $V_2$", "Sum $V_1+V_2$"]
     for j, ax in enumerate(axs):
         means, sems = [], []
         for key, _, _ in order:
@@ -103,6 +103,7 @@ if want("2"):
         )
         ax.set_ylim(0, max(np.array(seas[k])[:, j].max() / 1e15 for k in seas) * 1.25)
     axs[0].set_ylabel(r"DJF volume ($10^{6}$ km$^3$)")
+    panel_letters(fig, zip(axs, "abc"))
     fig.savefig(f"{HERE}/fig_composites_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 2 saved")
@@ -119,8 +120,8 @@ if want("3"):
     print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.4f}  V2 {r2:+.4f}  (shown to two decimals)")
     assert round(r1, 2) == 0.78 and round(r2, 2) == -0.75
     for ax, col, ttl, lim, r, lc in (
-        (axs[0], "V1a", "(a) First layer $V_1$ and Niño 3.4", 0.6, r1, V1C),
-        (axs[1], "V2a", "(b) Second layer $V_2$ and Niño 3.4", 0.32, r2, V2LINE),
+        (axs[0], "V1a", "First layer $V_1$ and Niño 3.4", 0.6, r1, V1C),
+        (axs[1], "V2a", "Second layer $V_2$ and Niño 3.4", 0.32, r2, V2LINE),
     ):
         for y in el:
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor=RED, alpha=0.2, lw=0)
@@ -151,6 +152,7 @@ if want("3"):
         Patch(facecolor="#bcd5e8", lw=0, label="Strong La Niña year"),
     ]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.075))
+    panel_letters(fig, zip(axs, "ab"))
     fig.savefig(f"{HERE}/fig_anomalies_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 3 saved")
@@ -178,8 +180,7 @@ if want("4"):
         df = ts[["time", "V1", "V2"]].merge(load_sst(REGIONS[region]), on="time")
         df["year"] = df.time.dt.year
         df["month"] = df.time.dt.month
-        fig, axs = plt.subplots(3, 2, figsize=(7.4, 8.9), gridspec_kw={"hspace": 0.4, "wspace": 0.28})
-        panel = iter("abcdef")
+        fig, axs = plt.subplots(3, 2, figsize=(7.6, 8.9), gridspec_kw={"hspace": 0.4, "wspace": 0.42})
         for i, m in enumerate((12, 1, 2)):
             sub = df[df.month == m].reset_index(drop=True)
             for j, L in enumerate(("V1", "V2")):
@@ -254,7 +255,7 @@ if want("4"):
                     iter_lim=400,
                     arrowprops=dict(arrowstyle="-", color="0.4", lw=0.5),
                 )
-                ax.set_title(f"({next(panel)}) {MON[m]}, {'first' if L == 'V1' else 'second'} layer", fontsize=9.5)
+                ax.set_title(f"{MON[m]}, {'first' if L == 'V1' else 'second'} layer", fontsize=9.5)
                 ax.grid(alpha=0.3)
                 ax.set_xlabel(f"{nice} index (°C)", fontsize=8.5)
                 ax.set_ylabel(r"Volume ($10^{6}$ km$^3$)", fontsize=8.5)
@@ -268,6 +269,7 @@ if want("4"):
         for c, nme in zip(CL, ("La Niña-like", "Neutral", "El Niño-like")):
             handles.append(Patch(facecolor=c, alpha=0.4, label=nme + " cluster"))
         fig.legend(handles=handles, loc="lower center", ncol=4, frameon=True, fontsize=7.5, bbox_to_anchor=(0.5, 0.0))
+        panel_letters(fig, zip(axs.ravel(), "abcdef"))
         fig.savefig(f"{HERE}/{out}", dpi=DPI, bbox_inches="tight")
         plt.close(fig)
         print(out, "saved")
@@ -335,7 +337,7 @@ if want("5"):
         ax.tick_params(labelsize=8.5)
         ax.set_aspect(2.0)
 
-    for ax, t, nm in ((axs[0], "LaNina", "(a) La Niña"), (axs[1], "ElNino", "(b) El Niño")):
+    for ax, t, nm in ((axs[0], "LaNina", "La Niña"), (axs[1], "ElNino", "El Niño")):
         pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
         frame(ax)
         ax.set_title(nm, fontsize=10.5)
@@ -344,7 +346,7 @@ if want("5"):
     dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")
     pc2 = ax.pcolormesh(mlon, mlat, thk["ElNino"] - thk["LaNina"], cmap="RdBu", norm=dnorm, shading="nearest", transform=PC)
     frame(ax)
-    ax.set_title("(c) El Niño minus La Niña", fontsize=10.5)
+    ax.set_title("El Niño minus La Niña", fontsize=10.5)
     fig.suptitle("DJF composite thickness of the 24–26°C layer", fontsize=11.5, y=0.985)
     # one colour bar per map, as tall as the map (the map axes shrink to aspect 2, so their size is known only after a draw)
     fig.canvas.draw()
@@ -356,6 +358,7 @@ if want("5"):
         cb.ax.tick_params(labelsize=8)
         cb.set_ticks(np.arange(0, 121, 20) if m is pc else np.arange(-80, 81, 20))
         cb.minorticks_off()
+    panel_letters(fig, zip(axs, "abc"))
     fig.savefig(f"{HERE}/fig_mechanism_ws.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("fig 5 saved")

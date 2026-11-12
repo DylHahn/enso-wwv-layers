@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
 V1C = "#b2182b"  # first layer: dark red (warmest, darkest)
-from paper_style import DPI, apply_style, lon_ticks, mark_bands, smooth_section
+from paper_style import DPI, apply_style, lon_ticks, mark_bands, smooth_section, panel_letters
 V2W = "#fdd49e"  # second layer: light orange (both layers are warm water)
 
 apply_style()
@@ -26,8 +26,8 @@ lon, depth = c["lon"], c["depth"]
 
 fig, axs = plt.subplots(2, 1, figsize=(7.0, 5.8), sharex=True)
 for ax, T, title in (
-    (axs[0], c["Tla"], "(a) La Ni\u00f1a composite (DJF)"),
-    (axs[1], c["Tel"], "(b) El Ni\u00f1o composite (DJF)"),
+    (axs[0], c["Tla"], "La Ni\u00f1a composite (DJF)"),
+    (axs[1], c["Tel"], "El Ni\u00f1o composite (DJF)"),
 ):
     zl, zd, Z = smooth_section(T, lon, depth)
     ax.contourf(zl, zd, Z, levels=[-10, 24, 26, 40], colors=[(1, 1, 1, 0), V2W, V1C], hatches=[None, "///", None])
@@ -58,5 +58,6 @@ fig.legend(
     bbox_to_anchor=(0.5, -0.02),
 )
 fig.tight_layout(rect=(0, 0.1, 1, 1))
+panel_letters(fig, zip(axs, "ab"))
 fig.savefig(f"{HERE}/fig_layers_ws.png", dpi=DPI, bbox_inches="tight")
 print("saved fig_layers_ws.png")

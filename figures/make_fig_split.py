@@ -23,7 +23,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from paper_style import TH24, TH20, DPI, apply_style
+from paper_style import TH24, TH20, DPI, apply_style, panel_letters
 
 apply_style()
 HERE = _d
@@ -58,7 +58,7 @@ ax.set_ylim(0, 0.5)
 ax.set_yticks(np.arange(0, 0.51, 0.1))
 ax.grid(alpha=0.3)
 ax.legend(loc="upper right", fontsize=8, frameon=False)
-ax.set_title("(a) K-means classification of DJF ENSO phase from one volume", fontsize=10)
+ax.set_title("K-means classification of DJF ENSO phase from one volume", fontsize=10)
 
 ax = axs[1]
 for f in ORDER:
@@ -72,7 +72,7 @@ ax.set_ylim(-1, 1)
 ax.set_yticks(np.arange(-1, 1.01, 0.25))
 ax.grid(alpha=0.3)
 ax.legend(loc="lower right", ncol=2, fontsize=8, frameon=False)
-ax.set_title("(b) Lead–lag correlation with Niño 3.4", fontsize=10)
+ax.set_title("Lead–lag correlation with Niño 3.4", fontsize=10)
 
 ax = axs[2]
 x = np.arange(2)
@@ -91,7 +91,8 @@ ax.set_yticks(np.arange(-0.4, 1.21, 0.2))
 ax.grid(axis="y", alpha=0.3)
 ax.set_axisbelow(True)
 ax.legend(loc="upper center", ncol=2, fontsize=8, frameon=False)
-ax.set_title("(c) Cross-validated skill for DJF ENSO-type indices", fontsize=10)
+ax.set_title("Cross-validated skill for DJF ENSO-type indices", fontsize=10)
 fig.suptitle("Individual layer volumes compared with integrated warm-water volumes", fontsize=12)
+panel_letters(fig, zip(axs, "abc"))
 fig.savefig(f"{HERE}/fig_split_ws.png", dpi=DPI, bbox_inches="tight")
 print("saved fig_split_ws.png")

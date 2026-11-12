@@ -40,9 +40,9 @@ PALETTES = {
 }
 COLORS = PALETTES[palette]
 CASES = [
-    (1985, "(a) December 1985 (neutral)"),
-    (1997, "(b) December 1997 (El Niño)"),
-    (1988, "(c) December 1988 (La Niña)"),
+    (1985, "December 1985 (neutral)"),
+    (1997, "December 1997 (El Niño)"),
+    (1988, "December 1988 (La Niña)"),
 ]
 LON0, LON1, LAT1, ZMAX = 140.0, 300.0, 60.0, 250.0
 SIGMA = (0.7, 1.0, 1.2)  # Gaussian smoothing in (depth level, lat cell, lon cell) before interpolation
@@ -203,13 +203,16 @@ def section(ax, d, last=False, first=False):
 
 fig = plt.figure(figsize=(7.4, 9.6))
 gs = fig.add_gridspec(
-    3, 2, width_ratios=[1.3, 1.0], hspace=0.26, wspace=0.14, left=0.03, right=0.955, top=0.96, bottom=0.13
+    3, 2, width_ratios=[1.3, 1.0], hspace=0.26, wspace=0.14, left=0.075, right=0.955, top=0.96, bottom=0.13
 )
 for i, (yr, title) in enumerate(CASES):
     d = fields(yr)
     ax3 = fig.add_subplot(gs[i, 0], projection="3d")
     block(ax3, d)
     ax3.text2D(0.0, 1.07, title, transform=ax3.transAxes, fontsize=FS + 1, va="top")
+    # panel letter for the row, at the left edge of the figure, outside both panels of the row
+    pos = ax3.get_position()
+    fig.text(0.012, pos.y0 + 1.07 * pos.height, f"({'abc'[i]})", fontsize=11, fontweight="bold", va="top", ha="left")
     ax2 = fig.add_subplot(gs[i, 1])
     section(ax2, d, last=(i == 2), first=(i == 0))
     if i == 0:

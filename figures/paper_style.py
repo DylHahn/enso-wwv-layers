@@ -85,3 +85,22 @@ def smooth_section(T, lon, depth, fac=5):
     zl = np.interp(np.linspace(0, lon.size - 1, Z.shape[1]), np.arange(lon.size), lon)
     zd = np.interp(np.linspace(0, d.size - 1, Z.shape[0]), np.arange(d.size), d)
     return zl, zd, np.where(M, Z, np.nan)
+
+
+def panel_letters(fig, pairs, pad_pt=5, fontsize=11):
+    """Label panels (a), (b), ... outside each panel: to the left of its y-axis label and tick labels, level with its title
+    (or with the top of the frame when the panel has no title).  A panel cropped at its frame and labels then carries no
+    letter.  pairs: iterable of (axes, letter).  Call after the layout is final and before saving with bbox_inches="tight"."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    pad = pad_pt * fig.dpi / 72.0
+    for ax, letter in pairs:
+        left = min(b.x0 for b in (ax.bbox, ax.yaxis.get_tightbbox(r)) if b is not None)
+        if ax.title.get_text():
+            tb = ax.title.get_window_extent(r)
+            y, va = (tb.y0 + tb.y1) / 2, "center"
+        else:
+            y, va = ax.bbox.y1, "top"
+        x, y = inv.transform((left - pad, y))
+        fig.text(x, y, f"({letter})", ha="right", va=va, fontsize=fontsize, fontweight="bold")

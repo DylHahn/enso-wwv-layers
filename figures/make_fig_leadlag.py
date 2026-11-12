@@ -22,7 +22,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from paper_style import BLACK, MID, TH24, TH20, DPI, apply_style
+from paper_style import BLACK, MID, TH24, TH20, DPI, apply_style, panel_letters
 
 _sys.path.insert(0, f"{ANALYSIS}/07_additional_analyses")
 from common import load_sst
@@ -78,7 +78,7 @@ def draw(gray, stem):
         )
     ax.set_xlabel("Lag (months); volume leads Niño 3.4")
     ax.set_ylabel("Correlation with Niño 3.4")
-    ax.set_title("(a) Lead–lag correlation with Niño 3.4")
+    ax.set_title("Lead–lag correlation with Niño 3.4")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8)
@@ -100,11 +100,12 @@ def draw(gray, stem):
     ax.set_ylabel("Skill added to persistence")
     ax.set_ylim(-0.2, 0.7)
     ax.set_yticks(np.arange(-0.2, 0.71, 0.1))
-    ax.set_title("(b) Cross-validated hindcast skill added to Niño 3.4 persistence")
+    ax.set_title("Cross-validated hindcast skill added to Niño 3.4 persistence")
     ax.grid(color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(loc="upper right", ncol=1, frameon=False, fontsize=8)
     fig.suptitle("Lead–lag correlation and hindcast skill of warm-water volume indices", fontsize=12, y=0.955)
+    panel_letters(fig, zip(axs, "ab"))
     fig.savefig(f"{HERE}/{stem}.png", dpi=DPI, bbox_inches="tight")
     fig.savefig(f"{HERE}/{stem}.pdf", bbox_inches="tight")
     if not gray:
