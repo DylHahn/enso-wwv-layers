@@ -4,8 +4,8 @@ Code, derived data and figure scripts for
 
 > Hahn, D. S., Bucich, M., Lafarga, D., and Shen, S. S. P. *Layer-Resolved Warm Water Volume Reveals a Central-Pacific Outcropping Component in ENSO.* (submitted to *Advances in Data Science and Adaptive Analysis*).
 
-The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a first layer
-(V1: T ≥ 26 °C) and a second layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
+The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a warm layer
+(V1: T ≥ 26 °C) and a cooler layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
 within-month correlations, composites, an outcrop split, an area–thickness decomposition, bootstrap tests and lead-lag correlations.
 Every number, table and figure of the paper can be regenerated from this repository; the tables behind the robustness and sensitivity tests that the paper only summarizes are in `results/`.
 
