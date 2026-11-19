@@ -200,7 +200,7 @@ chk(
 )
 chk(
     "threshold 25: only Nino3 Feb V1 below 1",
-    "first layer in Ni\\~no 3 in February",
+    "except for $V_1$ in Ni\\~no 3 in February",
     float(
         T[
             (T.upper_threshold == 25) & (T.layer == "V1") & ((T.region != "Nino3") | (T.month != "February"))
@@ -485,7 +485,7 @@ for _nm, _cl, _tv, _snip in (
 
 # ---- Figure 6 and the central-band sentence of Section 3.3 (Q_v2_band_split.csv, 10^6 km^3)
 _Q = rd("07_additional_analyses/Q_v2_band_split.csv").set_index("band")
-_s = "In the central band 85\\% of the La Ni\\~na second layer reaches the surface"
+_s = "In the central band 85\\% of the La Ni\\~na $V_2$ reaches the surface"
 for _nm, _v, _tv, _tol in (
     ("central share at surface La Nina 85%", 100 * _Q.loc["central", "surface_share_LaNina"], 85, 0.5),
     ("central share at surface El Nino 30%", 100 * _Q.loc["central", "surface_share_ElNino"], 30, 0.5),

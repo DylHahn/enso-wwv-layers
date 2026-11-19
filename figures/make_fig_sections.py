@@ -51,8 +51,8 @@ lon_ticks(axs[2])
 axs[2].set_xlabel("Longitude")
 fig.legend(
     handles=[
-        Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
-        Patch(fc=V2C, ec="#3b6f94", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
+        Patch(fc=V1C, ec="k", lw=0.5, label="warm layer $V_1$ ($T\\geq26^\\circ$C)"),
+        Patch(fc=V2C, ec="#3b6f94", hatch="///", lw=0.5, label="cooler layer $V_2$ ($24\\leq T<26^\\circ$C)"),
         Patch(fc="white", ec="0.5", lw=0.5, label="$T<24^\\circ$C"),
         plt.Line2D([], [], color="k", ls="--", lw=1.2, label="26$^\\circ$C isotherm"),
         plt.Line2D([], [], color="k", ls="-", lw=1.2, label="24$^\\circ$C isotherm"),

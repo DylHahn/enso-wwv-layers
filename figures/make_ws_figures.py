@@ -1,7 +1,7 @@
 """Main-text Figures 2-5, sized for the journal column (about 5 in text width; canvas 6.5-7.5 in wide so the lettering is >= 6 pt after reduction).
 Usage: python make_ws_figures.py [all|2|3|4|5]
 Fig 2 composites (fig_composites_ws.png), Fig 3 anomalies (fig_anomalies_ws.png), Fig 4 K-means/SVM for Nino 3.4 (fig_svm34_ws.png; also _12 and _4),
-Fig 5 = paper Figure 6, second-layer volume by longitude split by surface temperature (fig_mechanism_ws.png; reads
+Fig 5 = paper Figure 6, cooler-layer volume by longitude split by surface temperature (fig_mechanism_ws.png; reads
 07_additional_analyses/Q_v2_by_longitude.csv and Q_v2_band_split.csv).  Option 5 also builds figures/mechanism_composite.npz (DJF composite
 sections, used by Figure 1 and analysis N) from GODAS on first use.
 """
@@ -64,7 +64,7 @@ if want("2"):
     }
     n = {k: len(v) for k, v in seas.items()}
     fig, axs = plt.subplots(1, 3, figsize=(7.6, 2.9), gridspec_kw={"wspace": 0.6})
-    titles = ["First layer $V_1$", "Second layer $V_2$", "Sum $V_1+V_2$"]
+    titles = ["Warm layer $V_1$", "Cooler layer $V_2$", "Sum $V_1+V_2$"]
     for j, ax in enumerate(axs):
         means, sems = [], []
         for key, _, _ in order:
@@ -120,8 +120,8 @@ if want("3"):
     print(f"fig anomalies: pooled correlations with Nino 3.4  V1 {r1:+.4f}  V2 {r2:+.4f}  (shown to two decimals)")
     assert round(r1, 2) == 0.78 and round(r2, 2) == -0.75
     for ax, col, ttl, lim, r, lc in (
-        (axs[0], "V1a", "First layer $V_1$ and Niño 3.4", 0.6, r1, V1C),
-        (axs[1], "V2a", "Second layer $V_2$ and Niño 3.4", 0.32, r2, V2LINE),
+        (axs[0], "V1a", "Warm layer $V_1$ and Niño 3.4", 0.6, r1, V1C),
+        (axs[1], "V2a", "Cooler layer $V_2$ and Niño 3.4", 0.32, r2, V2LINE),
     ):
         for y in el:
             ax.axvspan(pd.Timestamp(y, 1, 1), pd.Timestamp(y, 12, 31), facecolor=RED, alpha=0.2, lw=0)
@@ -255,7 +255,7 @@ if want("4"):
                     iter_lim=400,
                     arrowprops=dict(arrowstyle="-", color="0.4", lw=0.5),
                 )
-                ax.set_title(f"{MON[m]}, {'first' if L == 'V1' else 'second'} layer", fontsize=9.5)
+                ax.set_title(f"{MON[m]}, {'warm' if L == 'V1' else 'cooler'} layer", fontsize=9.5)
                 ax.grid(alpha=0.3)
                 ax.set_xlabel(f"{nice} index (°C)", fontsize=8.5)
                 ax.set_ylabel(r"Volume ($10^{6}$ km$^3$)", fontsize=8.5)

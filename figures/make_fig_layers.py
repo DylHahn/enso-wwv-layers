@@ -1,5 +1,5 @@
 """Figure 1 of the paper: definition of the two layers on the DJF composite equatorial sections (5S-5N mean) for La Nina and El Nino.
-First layer V1 (T >= 26 C), second layer V2 (24 <= T < 26 C), water colder than 24 C blank; dotted lines mark the west, central and east
+Warm layer V1 (T >= 26 C), cooler layer V2 (24 <= T < 26 C), water colder than 24 C blank; dotted lines mark the west, central and east
 bands.  The composite sections are interpolated to a finer grid (cubic) for display only.  Reads mechanism_composite.npz (built by
 make_ws_figures.py 5).  Writes fig_layers_ws.png."""
 
@@ -14,9 +14,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy.ndimage import zoom
-V1C = "#b2182b"  # first layer: dark red (warmest, darkest)
+V1C = "#b2182b"  # warm layer: dark red (warmest, darkest)
 from paper_style import DPI, apply_style, lon_ticks, mark_bands, smooth_section, panel_letters
-V2W = "#fdd49e"  # second layer: light orange (both layers are warm water)
+V2W = "#fdd49e"  # cooler layer: light orange (both layers are warm water)
 
 apply_style()
 plt.rcParams["hatch.color"] = "#b35806"
@@ -45,8 +45,8 @@ axs[0].set_xlabel("Longitude")
 fig.subplots_adjust(hspace=0.38)
 fig.legend(
     handles=[
-        Patch(fc=V1C, ec="k", lw=0.5, label="first layer $V_1$ ($T\\geq26^\\circ$C)"),
-        Patch(fc=V2W, ec="#b35806", hatch="///", lw=0.5, label="second layer $V_2$ ($24\\leq T<26^\\circ$C)"),
+        Patch(fc=V1C, ec="k", lw=0.5, label="warm layer $V_1$ ($T\\geq26^\\circ$C)"),
+        Patch(fc=V2W, ec="#b35806", hatch="///", lw=0.5, label="cooler layer $V_2$ ($24\\leq T<26^\\circ$C)"),
         Patch(fc="white", ec="0.5", lw=0.5, label="$T<24^\\circ$C"),
         plt.Line2D([], [], color="k", ls="--", lw=1.2, label="26$^\\circ$C isotherm"),
         plt.Line2D([], [], color="k", ls="-", lw=1.2, label="24$^\\circ$C isotherm"),
