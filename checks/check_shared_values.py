@@ -643,7 +643,7 @@ chk("K-means below the best cut at every lead (all volumes)", _s, int((_KC.ARI_k
 chk("best cut declines with lead for V1 and V2 (leads 0-5)", _s,
     int(all((_KC.loc[f].ARI_best_cut.iloc[:6].diff().iloc[1:] < 0.005).all() for f in ("V1", "V2"))), 1, 0)
 _UI = rd("07_additional_analyses/U_identity.csv").set_index("lag_months")
-_s = "The second layer carries little lead information because it is the difference of two volumes"
+_s = "The cooler layer carries little lead information because it is the difference of two volumes"
 chk("V1 r at 3 months 0.78", _s, _UI.loc[3, "r_V1"], 0.78, 0.005)
 chk("sum r at 3 months 0.71", _s, _UI.loc[3, "r_sum"], 0.71, 0.005)
 chk("identity reproduces V2 lag correlations within 0.01", _s, float((_UI.r_V2 - _UI.r_V2_from_identity).abs().max() < 0.01), 1, 0)
@@ -660,7 +660,7 @@ def _v(data, tgt, kind, what, col="value"):
     q = _VE[(_VE.data == data) & (_VE.target == tgt) & (_VE.kind == kind) & (_VE.what == what)]
     assert len(q) == 1, (data, tgt, kind, what)
     return q.iloc[0][col]
-_s = "The signal is essentially the area of outcropping water"
+_s = "The cold-tongue signal of $V_2$ is essentially the area of outcropping water"
 for _nm, _val, _tv in (
     ("DJF r(surface fraction, V2) 0.95", _VR[(_VR.scale == "DJF") & (_VR.x == "cool26_box") & (_VR.y == "V2a")].r.iloc[0], 0.95),
     ("surface fraction NCT skill 0.76", _v("GODAS", "NCT", "single", "cool26_box"), 0.76),
