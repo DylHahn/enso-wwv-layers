@@ -58,6 +58,9 @@ for s in analysis_L_complete_vs_all_seasons analysis_M_ari_seed_sensitivity anal
   run 07_additional_analyses/$s
 done
 $PY analysis/07_additional_analyses/analysis_P_lagged_v1_ari.py V2   # the same lead analysis for the second layer
+# 09 linear inverse model (Sections 2.5 and 3.5; results/09_lim/LIM_SUMMARY.md). Stage 2 reuses the EN4 and 25/27 C layer series cached in
+# results/09_lim/layer_series_*.csv; delete them to rebuild from GODAS (GODAS_DIR) and EN4 (data/EN4_data, from 08_en4_check).
+run  09_lim/wwv_lim
 
 # figures (outputs are written next to the scripts)
 echo "== figures"

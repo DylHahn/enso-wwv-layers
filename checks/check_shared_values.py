@@ -716,6 +716,40 @@ _own = pd.concat([_C2[(_C2.month == "DJF mean") & (_C2.scheme == "per-month")].a
 chk("only Nino1+2 gains exclude zero (same month, either layer)", _s, int(set(_C2[(_C2.month == "DJF mean") & (_C2.scheme == "per-month") & (_C2.ci_lo > 0)].comparison.str.contains("1\\+2")) == {True}
     and set(_P2[(_P2.lead_months == 0) & (_P2.ci_lo > 0)].region) == {"Nino1+2"}), 1, 0)
 
+# ---- Section 2.5 (LIM methods) and the end of Section 3.5 (LIM results): analysis/09_lim/wwv_lim.py, results/09_lim
+_LE = rd("09_lim/lim_eigen_summary.csv")
+_lb = _LE[(_LE.variant == "detrended") & (_LE.model == "B") & (_LE.enso_mode.astype(str) == "True")].iloc[0]
+_LC = rd("09_lim/lim_stage2_comparison.csv").set_index("run")
+_s = "with $\\tau_0=3$ months, and obtain 95\\% intervals from a year-block bootstrap (2000 resamples; Section~\\ref{sec:adds})"
+chk("LIM tau0 = 3 months", _s, _lb.tau0, 3, 0)
+chk("LIM bootstrap 2000 resamples", _s, _lb.boot_n_used + _lb.boot_n_logm_complex, 2000, 0)
+chk("LIM main run detrended", "to standardized, detrended monthly anomalies", int(_lb.variant == "detrended"), 1, 0)
+_s = "a single ENSO mode with a period of about 3.4 years"
+chk("LIM paragraph points to the method section", "A linear inverse model (Section~\\ref{sec:uncertainty})", int("\\label{sec:uncertainty}" in TEX), 1, 0)
+chk("LIM ENSO period about 3.4 yr", _s, _lb.period_months / 12, 3.4, 0.05)
+chk("LIM ENSO mode oscillatory in every resample", _s, _lb.boot_frac_oscillatory, 1, 0)
+chk("LIM V1 leads N34 by about five months", "the warm layer leads Ni\\~no 3.4 by about five months", _lb.V1_lead_months, 5, 0.5)
+chk("LIM V2 nearly anti-phase", "the cooler layer varies nearly in anti-phase", int(bool(_lb.V2_antiphase) and abs(abs(_lb.V2_phase_deg) - 180) < 20), 1, 0)
+_s = "with opposite signs in every resample where the fit is valid (1891 of 2000)"
+chk("LIM V1/V2 opposite in every valid resample", _s, _lb.boot_frac_V1_V2_opposite, 1, 0)
+chk("LIM valid fits 1891", _s, _lb.boot_n_used, 1891, 0)
+chk("LIM resamples 2000 (valid + logm not real)", _s, _lb.boot_n_used + _lb.boot_n_logm_complex, 2000, 0)
+_s = "cancels 50\\% (41\\% to 68\\%) of the warm layer's same-month signal while keeping its lead"
+chk("LIM cancellation 50%", _s, 100 * _lb.cancel_inphase, 50, 0.5)
+chk("LIM cancellation lower 41%", _s, 100 * _lb.cancel_inphase_lo, 41, 0.5)
+chk("LIM cancellation upper 68%", _s, 100 * _lb.cancel_inphase_hi, 68, 0.5)
+chk("LIM lead kept (quadrature not reduced, lower bound > 0)", _s, int(_lb.quad_ratio_lo > 0), 1, 0)
+chk("LIM cancellation EN4 42%", "The cancellation holds in EN4 (42\\%)", 100 * _LC.loc["EN4 26 C", "cancel"], 42, 0.5)
+_s = "boundaries of 25$^\\circ$C and 27$^\\circ$C (44\\% and 50\\%)"
+chk("LIM cancellation 25 C 44%", _s, 100 * _LC.loc["GODAS 25 C", "cancel"], 44, 0.5)
+chk("LIM cancellation 27 C 50%", _s, 100 * _LC.loc["GODAS 27 C", "cancel"], 50, 0.5)
+_fd = _LC.loc["GODAS fixed depth 0-50 / 50-150 m"]
+_s = "the mean temperatures of fixed-depth layers (0--50~m and 50--150~m) rise together with Ni\\~no 3.4 and do not cancel"
+chk("LIM fixed depth: both layers load positively", _s, int(_fd.L1_inphase > 0 and _fd.L2_inphase > 0 and _fd.L1_lo > 0 and _fd.L2_lo > 0), 1, 0)
+chk("LIM fixed depth: opposite signs in < 1% of resamples", _s, int(_fd.boot_frac_opposite < 0.01), 1, 0)
+chk("LIM fixed depth: no cancellation (upper bound < 0)", _s, int(_fd.cancel_hi < 0), 1, 0)
+chk("LIM fixed depth layers are 0-50 and 50-150 m", _s, int(_fd.layer1 == "T050" and _fd.layer2 == "T50150"), 1, 0)
+
 R = pd.DataFrame(checks)
 R.to_csv(f"{HERE}/shared_value_check.csv", index=False)
 print(R.status.value_counts().to_string())
