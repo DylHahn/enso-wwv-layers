@@ -1,0 +1,6 @@
+variable,sigma,units
+N34,0.7618,deg C
+V1,0.17906,1e6 km3
+V2,0.070808,1e6 km3
+Vsum,0.15194,1e6 km3
+NCT,0.68975,deg C
