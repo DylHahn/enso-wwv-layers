@@ -724,7 +724,7 @@ _s = "with $\\tau_0=3$ months, and obtain 95\\% intervals from a year-block boot
 chk("LIM tau0 = 3 months", _s, _lb.tau0, 3, 0)
 chk("LIM bootstrap 2000 resamples", _s, _lb.boot_n_used + _lb.boot_n_logm_complex, 2000, 0)
 chk("LIM main run detrended", "to standardized, detrended monthly anomalies", int(_lb.variant == "detrended"), 1, 0)
-_s = "a single ENSO mode with a period of about 3.4 years"
+_s = "In the LIM's ENSO mode, which has a period of about 3.4 years"
 chk("LIM paragraph points to the method section", "A linear inverse model (Section~\\ref{sec:uncertainty})", int("\\label{sec:uncertainty}" in TEX), 1, 0)
 chk("LIM ENSO period about 3.4 yr", _s, _lb.period_months / 12, 3.4, 0.05)
 chk("LIM ENSO mode oscillatory in every resample", _s, _lb.boot_frac_oscillatory, 1, 0)
