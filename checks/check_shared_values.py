@@ -483,7 +483,7 @@ chk("text: volume above 20 C rises +0.104", "rises by only $+0.104", _cv.loc["su
 for _nm, _cl, _tv, _snip in (
     ("V1 gain 0.41", ["26-28", ">=28"], 0.41, "gains $0.41\\times10^{6}$"),
     ("V2 loss 0.20", ["24-26"], -0.20, "loses $0.20\\times10^{6}$"),
-    ("V_total change +0.21", ["24-26", "26-28", ">=28"], 0.21, "($+0.21\\times10^{6}$"),
+    ("V_total change +0.21", ["24-26", "26-28", ">=28"], 0.21, "changes by only $+0.21\\times10^{6}$"),
 ):
     chk(f"headline {_nm}", _snip, sum(_cv.loc[c, "El Nino minus La Nina"] for c in _cl), _tv, 0.005)
 
@@ -569,9 +569,6 @@ chk("V1 and V2 lead-0 intervals vs sum exclude zero", _s,
 chk("together vs either layer: intervals include zero", _s,
     int(_KP.loc["split (lead 0) minus V1 (lead 0)", "ci_lo"] < 0 < _KP.loc["split (lead 0) minus V1 (lead 0)", "ci_hi"]
         and _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_lo"] < 0 < _KP.loc["split (lead 0) minus V2 (lead 0)", "ci_hi"]), 1, 0)
-chk("abstract ARI V1 0.40", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("V1", 0), "ARI"], 0.40, 0.005)
-chk("abstract ARI V2 0.37", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("V2", 0), "ARI"], 0.37, 0.005)
-chk("abstract ARI sum 0.16", "(ARI 0.40 and 0.37 against 0.16)", _K.loc[("sum", 0), "ARI"], 0.16, 0.005)
 _LB = rd("07_additional_analyses/T_leadlag_bootstrap.csv")
 _LB = _LB.set_index(_LB.columns[0]).value.astype(float)
 _LL = rd("07_additional_analyses/T_leadlag.csv").set_index(["series", "lag_months"]).r
@@ -595,8 +592,8 @@ for _nm, _v, _tv, _tol in (
     ("  upper +0.42", _LB["contrast_minus_sum_r0_hi"], 0.42, 0.005),
 ):
     chk(_nm, _s, _v, _tv, _tol)
-chk("abstract V1 r 0.78", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V1", 0)], 0.78, 0.005)
-chk("abstract V2 r -0.75", "in opposite directions ($r=0.78$ and $-0.75$)", _LL[("V2", 0)], -0.75, 0.005)
+chk("abstract V1 r 0.78", "(correlations 0.78 and $-0.75$)", _LL[("V1", 0)], 0.78, 0.005)
+chk("abstract V2 r -0.75", "(correlations 0.78 and $-0.75$)", _LL[("V2", 0)], -0.75, 0.005)
 _ET = rd("07_additional_analyses/T_enso_type_skill.csv").set_index(["target", "predictor"])
 _s = "Third, the cooler layer tracks the eastern-Pacific part of ENSO that the sum misses"
 for _nm, _v, _tv in (
@@ -626,8 +623,6 @@ chk("warm-pool: V1 minus sum interval includes zero (sum captures it about as we
     int(_ET.loc[("NWP", "V1"), "sum_diff_ci_lo"] < 0 < _ET.loc[("NWP", "V1"), "sum_diff_ci_hi"]), 1, 0)
 chk("both layers not above the better single layer (NCT vs V2, NWP vs V1)", _s,
     int(_ET.loc[("NCT", "V2"), "skill_split_minus_this"] <= 0.005 and _ET.loc[("NWP", "V1"), "skill_split_minus_this"] <= 0.005), 1, 0)
-chk("abstract NCT V2 0.69", "(cross-validated skill 0.69; 0.59 in EN4), which the sum misses (0.11)", _ET.loc[("NCT", "V2"), "skill"], 0.69, 0.005)
-chk("abstract NCT sum 0.11", "(cross-validated skill 0.69; 0.59 in EN4), which the sum misses (0.11)", _ET.loc[("NCT", "sum"), "skill"], 0.11, 0.005)
 
 # ---- V1 carries the precursor (Sections 3.4 and 3.5)
 _s = "peaking at a 1-month lead (0.82) and still at 0.78 three months ahead"
@@ -689,7 +684,6 @@ for _nm, _val, _tv in (
     ("  upper +0.72", _v("EN4", "NCT", "difference", "V2 minus sum", "ci_hi"), 0.72),
 ):
     chk(_nm, _s, _val, _tv, 0.005)
-chk("abstract EN4 V2 NCT 0.59", "(cross-validated skill 0.69; 0.59 in EN4)", _v("EN4", "NCT", "single", "V2"), 0.59, 0.005)
 chk("Methods: EN4 cold-tongue regression uses the same 43 seasons", "with the same 43 seasons, leave-one-season-out cross-validation and 4000 season resamples",
     int(_VE[_VE.data == "EN4"].n_seasons.unique().tolist() == [43]), 1, 0)
 
@@ -740,6 +734,7 @@ chk("LIM valid fits 1891", _s, _lb.boot_n_used, 1891, 0)
 chk("LIM resamples 2000 (valid + logm not real)", _s, _lb.boot_n_used + _lb.boot_n_logm_complex, 2000, 0)
 _s = "cancels 50\\% (41\\% to 68\\%) of the warm layer's same-month signal while keeping its lead"
 chk("LIM cancellation 50%", _s, 100 * _lb.cancel_inphase, 50, 0.5)
+chk("abstract: LIM cancels about half, lead kept", "adding the layers cancels about half of the warm layer's same-month signal while keeping its lead", int(0.45 <= _lb.cancel_inphase <= 0.55 and _lb.quad_ratio_lo > 0), 1, 0)
 chk("LIM cancellation lower 41%", _s, 100 * _lb.cancel_inphase_lo, 41, 0.5)
 chk("LIM cancellation upper 68%", _s, 100 * _lb.cancel_inphase_hi, 68, 0.5)
 chk("LIM lead kept (quadrature not reduced, lower bound > 0)", _s, int(_lb.quad_ratio_lo > 0), 1, 0)
