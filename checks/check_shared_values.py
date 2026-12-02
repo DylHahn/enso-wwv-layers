@@ -260,11 +260,15 @@ chk("2000-2023 El Nino seasons = 9", "9 El Ni\\~no and 11 La Ni\\~na seasons", P
 chk("2000-2023 La Nina = 11", "9 El Ni\\~no and 11 La Ni\\~na seasons", PC.loc[(h2, "La Nina")].labelled, 11, 0)
 chk(
     "complete El Nino seasons = 14",
-    "the 43 complete seasons (14 El Ni\\~no, 16 La Ni\\~na)",
+    "the 43 complete seasons (14 El Ni\\~no, 13 Neutral, 16 La Ni\\~na)",
     PC.loc[("all", "El Nino")].complete_DJF,
     14,
     0,
 )
+_s43 = "the 43 complete seasons (14 El Ni\\~no, 13 Neutral, 16 La Ni\\~na)"
+chk("complete Neutral seasons = 13", _s43, PC.loc[("all", "Neutral")].complete_DJF, 13, 0)
+chk("complete La Nina seasons = 16", _s43, PC.loc[("all", "La Nina")].complete_DJF, 16, 0)
+chk("complete seasons total = 43", _s43, sum(PC.loc[("all", k)].complete_DJF for k in ("El Nino", "Neutral", "La Nina")), 43, 0)
 # ---- Section 3.3 period results vs G2
 for per, key, tv, tol in (
     ("1980-1999", "central_thick_change", -38, 0.5),
@@ -521,7 +525,7 @@ chk("150E edge reproduces V1 gain 0.409", _s, _SW.loc[150, "V1_change"], 0.409, 
 
 # ---- Section 3.4 hindcast (T_hindcast.csv)
 _H = rd("07_additional_analyses/T_hindcast.csv").set_index(["predictor_month", "added"])
-_s = "Lead correlation is not forecast skill, so we also hindcast the DJF ONI"
+_s = "so we also run a hindcast, a forecast of past winters that uses only what was known at the time of the forecast"
 chk("persistence from September 0.82", _s, _H.loc[(9, "persistence"), "skill"], 0.82, 0.005)
 chk("persistence from Sep-Nov >= 0.82", _s, float(min(_H.loc[(m, "persistence"), "skill"] for m in (9, 10, 11)) >= 0.815), 1, 0)
 chk("no volume adds detectable skill from Sep-Nov", _s, int(max(_H.loc[(m, k), "gain_ci_lo"] for m in (9, 10, 11) for k in ("V1", "V2", "sum", "WWV", "split")) <= 0), 1, 0)
@@ -643,7 +647,7 @@ chk("K-means below the best cut at every lead (all volumes)", _s, int((_KC.ARI_k
 chk("best cut declines with lead for V1 and V2 (leads 0-5)", _s,
     int(all((_KC.loc[f].ARI_best_cut.iloc[:6].diff().iloc[1:] < 0.005).all() for f in ("V1", "V2"))), 1, 0)
 _UI = rd("07_additional_analyses/U_identity.csv").set_index("lag_months")
-_s = "The cooler layer carries little lead information because it is the difference of two volumes"
+_s = "It carries little lead information because it is the difference of two volumes"
 chk("V1 r at 3 months 0.78", _s, _UI.loc[3, "r_V1"], 0.78, 0.005)
 chk("sum r at 3 months 0.71", _s, _UI.loc[3, "r_sum"], 0.71, 0.005)
 chk("identity reproduces V2 lag correlations within 0.01", _s, float((_UI.r_V2 - _UI.r_V2_from_identity).abs().max() < 0.01), 1, 0)
