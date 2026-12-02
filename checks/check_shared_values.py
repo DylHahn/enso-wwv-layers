@@ -240,7 +240,7 @@ G1 = rd("07_additional_analyses/G1_sign_test_by_period.csv")
 for per in ("1980-1999", "2000-2023"):
     chk(
         f"period split {per}: 24 of 24",
-        "all 24 cases have the expected sign in every one of 50 initializations",
+        "All 24 cases have the expected sign in every one of 50 initializations",
         int((G1[G1.subset == per].frac_expected_sign_50seeds == 1).sum()),
         24,
         0,
@@ -300,7 +300,9 @@ EL = rd("07_additional_analyses/E_lag_correlations.csv").set_index("series")
 EB = rd("07_additional_analyses/E_block_bootstrap_differences.csv")
 E1 = EB[EB.lags == "own best lag"]
 for s, tv in (("V24_box150", 0.71), ("V20_box150", 0.66), ("V24_box120", 0.54), ("V20_box120", 0.52)):
-    chk(f"best lead r {s}", "best lead correlation: ", EL.loc[s].r_best, tv, 0.005)
+    _snip = {"V24_box150": "0.71 for $24^\\circ$C and 150$^\\circ$E", "V20_box150": "0.66 for $20^\\circ$C and 150$^\\circ$E",
+             "V24_box120": "0.54 for $24^\\circ$C and 120$^\\circ$E", "V20_box120": "0.52 for $20^\\circ$C and 120$^\\circ$E"}[s]
+    chk(f"best lead r {s}", _snip, EL.loc[s].r_best, tv, 0.005)
 hd = E1[E1.comparison == "V24_box150 - V20_box120"]
 for boot, blk, lo, hi in (("pair-intact", 12, 0.119, 0.274),):
     r = hd[(hd.bootstrap == boot) & (hd.block_months == blk)].iloc[0]
@@ -341,7 +343,7 @@ for c, tv, lo, hi in (
 V1 = rd("04_lead_lag/lagcorr_V1.csv")
 chk(
     "V1 best r 1-month lead (0.82, lag +1)",
-    "$V_1$ correlates most strongly",
+    "The warm layer correlates most strongly, peaking at a 1-month lead (0.82)",
     V1.loc[V1.r.abs().idxmax()].r,
     0.82,
     0.005,
@@ -383,7 +385,7 @@ chk(
 )
 chk(
     "actual mean gradient El Nino 0.098",
-    "$0.098^\\circ$C~m$^{-1}$ in El Ni\\~no",
+    "In El Ni\\~no it is $0.098^\\circ$C~m$^{-1}$",
     Ng.loc[("El Nino", "central"), "mean_dTdz_C_per_m"],
     0.098,
     0.0005,
@@ -408,7 +410,7 @@ chk(
 chk("El Nino D24 depth about 109 m", "about 88 to 109~m", 5 + th_la + allp.loc["central_D24_swing"].estimate, 109, 0.5)
 Jf = rd("07_additional_analyses/J_surface_below26_by_longitude.csv")
 Jb = rd("07_additional_analyses/J_band_check.csv").set_index("band")
-_s = "falls from 80\\% in La Ni\\~na to 10\\% in El Ni\\~no: in La Ni\\~na"
+_s = "falls from 80\\% in La Ni\\~na to 10\\% in El Ni\\~no. In La Ni\\~na more than half"
 chk("central surface<26 La Nina 80% (by longitude)", _s, 100 * Jb.loc["central"].frac_LaNina, 80, 0.5)
 chk("central surface<26 El Nino 10% (by longitude)", _s, 100 * Jb.loc["central"].frac_ElNino, 10, 0.5)
 chk("Fig 5c El Nino maximum 0.53", "never exceeds 0.53", Jf.frac_ElNino.max(), 0.53, 0.005)
