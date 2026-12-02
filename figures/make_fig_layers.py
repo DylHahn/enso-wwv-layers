@@ -1,4 +1,4 @@
-"""Figure 1 of the paper: definition of the two layers on the DJF composite equatorial sections (5S-5N mean) for La Nina and El Nino.
+"""Figure 2 of the paper: definition of the two layers on the DJF composite equatorial sections (5S-5N mean) for La Nina and El Nino.
 Warm layer V1 (T >= 26 C), cooler layer V2 (24 <= T < 26 C), water colder than 24 C blank; dotted lines mark the west, central and east
 bands.  The composite sections are interpolated to a finer grid (cubic) for display only.  Reads mechanism_composite.npz (built by
 make_ws_figures.py 5).  Writes fig_layers_ws.png."""

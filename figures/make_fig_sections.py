@@ -1,5 +1,5 @@
-"""Figure 2 of the paper: equatorial longitude-depth sections (5S-5N mean) of GODAS temperature in December 1985 (neutral), December 1997
-(El Nino) and December 1988 (La Nina), drawn with the layer definitions of Figure 1 plus the 20 C isotherm.  Needs GODAS_DIR.
+"""Flat-section alternative to Figure 1 (not in the paper): equatorial longitude-depth sections (5S-5N mean) of GODAS temperature in December 1985 (neutral), December 1997
+(El Nino) and December 1988 (La Nina), drawn with the layer definitions of Figure 2 plus the 20 C isotherm.  Needs GODAS_DIR.
 Writes fig_examples_ws.png."""
 
 import os as _os, sys as _sys

@@ -133,7 +133,7 @@ if want("3"):
         ax.set_ylim(-lim, lim)
         ax.set_ylabel(r"Volume anomaly ($10^{6}$ km$^3$)", fontsize=8.5)
         ax.grid(color="#dcdcdc", lw=0.6)
-        ax.set_title((ttl + f" (correlation {r:+.2f})").replace("-", "−"), fontsize=10)
+        ax.set_title(ttl, fontsize=10)  # the correlations are given in the text, not in the title
         tw = ax.twinx()
         tw.plot(d.time, d.SSTa, "k", lw=1.2, ls=":")
         tw.set_ylim(-2.5, 2.5)
@@ -330,6 +330,8 @@ if want("5"):
         ax.add_feature(cfeature.NaturalEarthFeature("physical", "land", "50m"), facecolor="#bdbdbd", edgecolor="none", zorder=4)
         ax.coastlines("50m", lw=0.6, color="0.25", zorder=5)
         ax.add_patch(Rectangle((150, -5), 130, 10, fill=False, ec="0.45", lw=0.8, transform=PC, zorder=6))
+        for xb in (200, 240):  # band borders inside the box: west 150E-160W, central 160W-120W, east 120W-80W
+            ax.plot([xb, xb], [-5, 5], color="0.2", lw=0.9, ls="--", transform=PC, zorder=6)
         ax.set_xticks([150, 180, 210, 240, 270], crs=PC)
         ax.set_yticks([-10, -5, 0, 5, 10], crs=PC)
         ax.xaxis.set_major_formatter(LongitudeFormatter(zero_direction_label=False, dateline_direction_label=False))
@@ -341,6 +343,9 @@ if want("5"):
         pc = ax.pcolormesh(mlon, mlat, thk[t], cmap=tcm, norm=tnorm, shading="nearest", transform=PC)
         frame(ax)
         ax.set_title(nm, fontsize=10.5)
+    for xc, nm in ((175, "West"), (220, "Central"), (260, "East")):  # band names inside the top map, above the box
+        axs[0].text(xc, 7.3, nm, transform=PC, ha="center", va="center", fontsize=8.5, fontweight="bold", zorder=7,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     ax = axs[2]
     dlev = np.arange(-80, 81, 20)
     dnorm = BoundaryNorm(dlev, plt.get_cmap("RdBu").N, extend="both")

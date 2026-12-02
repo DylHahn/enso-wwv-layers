@@ -596,6 +596,8 @@ for _nm, _v, _tv, _tol in (
     chk(_nm, _s, _v, _tv, _tol)
 chk("abstract V1 r 0.78", "(correlations 0.78 and $-0.75$)", _LL[("V1", 0)], 0.78, 0.005)
 chk("abstract V2 r -0.75", "(correlations 0.78 and $-0.75$)", _LL[("V2", 0)], -0.75, 0.005)
+chk("Figure 4 caption V1 r +0.78", "is $+0.78$ for $V_1$ and $-0.75$ for $V_2$", _LL[("V1", 0)], 0.78, 0.005)
+chk("Figure 4 caption V2 r -0.75", "is $+0.78$ for $V_1$ and $-0.75$ for $V_2$", _LL[("V2", 0)], -0.75, 0.005)
 _ET = rd("07_additional_analyses/T_enso_type_skill.csv").set_index(["target", "predictor"])
 _s = "Third, the cooler layer tracks the eastern-Pacific part of ENSO that the sum misses"
 for _nm, _v, _tv in (

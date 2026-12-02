@@ -65,15 +65,15 @@ run  09_lim/wwv_lim
 # figures (outputs are written next to the scripts)
 echo "== figures"
 $PY figures/make_ws_figures.py all            # Figures 3, 4, 5 and 6 of the paper; the mechanism figure needs the GODAS composite on first use
-$PY figures/make_fig_layers.py                   # Figure 1
+$PY figures/make_fig_layers.py                   # Figure 2
 $PY figures/make_fig_leadlag.py                  # Figure 7
 $PY figures/make_fig_split.py                    # Figure 8
 $PY figures/make_fig_ari.py                      # ARI against ONI with SST (not in the paper; Section 3.5 text)
 for r in Nino1+2 Nino4; do $PY figures/make_fig_svm.py $r; done
 $PY figures/make_fig_kmeans_k345.py
 $PY figures/make_fig_raw_series.py
-[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 2
-[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig_sections.py            # optional flat-section alternative to Figure 2 (not in the paper)
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig1_3d_temperature.py     # Figure 1
+[[ $NOGODAS -eq 0 ]] && $PY figures/make_fig_sections.py            # optional flat-section alternative to Figure 1 (not in the paper)
 
 run  07_additional_analyses/analysis_N_layer_gradient     # reads figures/mechanism_composite.npz, built by the figure scripts above
 
