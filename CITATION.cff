@@ -11,5 +11,4 @@ authors:
   - family-names: Shen
     given-names: Samuel S. P.
 license: MIT
-repository-code: "TODO: GitHub URL"
-doi: "TODO: Zenodo DOI after the first release"
+repository-code: "https://github.com/DylHahn/enso-wwv-layers"
