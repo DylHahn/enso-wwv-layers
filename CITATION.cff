@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper (and the archived release, once a DOI exists)."
-title: "Code and derived data for: Layer-Resolved Warm Water Volume Reveals a Central-Pacific Outcropping Component in ENSO"
+title: "Code and derived data for: Machine Learning and Composite Analysis of Warm Water Volume Variations in Different Temperature Intervals over the Tropical Pacific: A Complementary Approach to El Niño–Southern Oscillation Signal Analysis"
 authors:
   - family-names: Hahn
     given-names: Dylan S.
