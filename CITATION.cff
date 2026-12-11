@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper (and the archived release, once a DOI exists)."
-title: "Code and derived data for: Machine Learning and Composite Analysis of Warm Water Volume Variations in Different Temperature Intervals over the Tropical Pacific: A Complementary Approach to El Niño–Southern Oscillation Signal Analysis"
+title: "Code and derived data for: Tropical Pacific Warm Water Volume in Temperature Intervals: A Machine Learning and Composite Analysis of El Niño–Southern Oscillation"
 authors:
   - family-names: Hahn
     given-names: Dylan S.
