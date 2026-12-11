@@ -1,4 +1,4 @@
-# Layer-resolved warm water volume reveals a central-Pacific outcropping component in ENSO — code and derived data
+# Tropical Pacific warm water volume in temperature intervals — code and derived data
 
 Code, derived data and figure scripts for
 
@@ -98,7 +98,7 @@ Figures that are not in the paper (the ARI comparison with SST by region and lea
 
 - With the pinned index files, every script reproduces the stored results to 1e-9 (checked by running `run_all.sh` on a clean copy of the repository).
 - The first run of `figures/make_ws_figures.py 5` and of `06/bootstrap_and_thresholds.py` reads GODAS once and writes a small cache next to its outputs.
-- `checks/check_shared_values.py` compares more than 200 numbers quoted in `adsaa/wwv_adsaa.tex` with the result files; run it after any change.
+- `checks/check_shared_values.py` compares the 389 numbers quoted in the paper with the result files; pass the path of the paper's LaTeX source (`python checks/check_shared_values.py path/to/wwv_adsaa.tex`) and run it after any change.
 - Python scripts are formatted with `black` (line length 120).
 
 ## License and citation

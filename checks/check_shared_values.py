@@ -102,7 +102,7 @@ for b, p, q, tv, snip in (
     ("basin", "outcropping (surface < 26 C)", "area_term", -0.237, "($-0.237$ of $-0.233$)"),
     ("basin", "below a warm surface (>= 26 C)", "dV", 0.037, "($+0.037$; interval"),
     ("basin", "total V2 (sum of both parts)", "dV", -0.196, "of the total $-0.196$"),
-    ("basin", "total V2 (sum of both parts)", "area_term", -0.107, "the area term is $-0.107\\times10^{6}$"),
+    ("basin", "total V2 (sum of both parts)", "area_term", -0.107, "the area term is $-0.107$ (95"),
     ("basin", "total V2 (sum of both parts)", "thickness_term", -0.042, "the thickness term $-0.042$"),
     ("basin", "total V2 (sum of both parts)", "cross_term", -0.047, "the cross term $-0.047$"),
     ("central", "total V2 (sum of both parts)", "cross_term", -0.122, "$-0.122$ (73\\%) cross term"),
@@ -256,8 +256,8 @@ chk(
 )
 chk("1980-1999 La Nina = 5", "7 El Ni\\~no and 5 La Ni\\~na seasons", PC.loc[("1980-1999", "La Nina")].labelled, 5, 0)
 h2 = [i for i in PC.index.get_level_values(0).unique() if i.startswith("2000")][0]
-chk("2000-2023 El Nino seasons = 9", "9 El Ni\\~no and 11 La Ni\\~na seasons", PC.loc[(h2, "El Nino")].labelled, 9, 0)
-chk("2000-2023 La Nina = 11", "9 El Ni\\~no and 11 La Ni\\~na seasons", PC.loc[(h2, "La Nina")].labelled, 11, 0)
+chk("2000-2023 El Nino seasons = 9", "the second 9 El Ni\\~no seasons (including 2023/24", PC.loc[(h2, "El Nino")].labelled, 9, 0)
+chk("2000-2023 La Nina = 11", "and 11 La Ni\\~na seasons.", PC.loc[(h2, "La Nina")].labelled, 11, 0)
 chk(
     "complete El Nino seasons = 14",
     "the 43 complete seasons (14 El Ni\\~no, 13 Neutral, 16 La Ni\\~na)",
