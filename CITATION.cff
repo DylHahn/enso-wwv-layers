@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this code or data, please cite the paper (and the archived release, once a DOI exists)."
+message: "If you use this code or data, please cite the paper and this archived release."
 title: "Code and derived data for: Tropical Pacific Warm Water Volume in Temperature Intervals: A Machine Learning and Composite Analysis of El Niño–Southern Oscillation"
 authors:
   - family-names: Hahn
@@ -12,3 +12,5 @@ authors:
     given-names: Samuel S. P.
 license: MIT
 repository-code: "https://github.com/DylHahn/enso-wwv-layers"
+version: "v1.0.0"
+doi: "10.5281/zenodo.25077382"

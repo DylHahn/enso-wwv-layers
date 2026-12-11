@@ -7,6 +7,8 @@ Code, derived data and figure scripts for
 The paper splits equatorial Pacific warm water volume (WWV) from GODAS (1980–2023, 5°S–5°N, 150°E–80°W, upper 250 m) into a warm layer
 (V1: T ≥ 26 °C) and a cooler layer (V2: 24 °C ≤ T < 26 °C), and analyses how they respond to ENSO with K-means clustering, linear SVMs,
 within-month correlations, composites, an outcrop split, an area–thickness decomposition, bootstrap tests and lead-lag correlations.
+Archived version (v1.0.0): Zenodo, https://doi.org/10.5281/zenodo.25077382
+
 Every number, table and figure of the paper can be regenerated from this repository; the tables behind the robustness and sensitivity tests that the paper only summarizes are in `results/`.
 
 ## Quick start
@@ -103,5 +105,5 @@ Figures that are not in the paper (the ARI comparison with SST by region and lea
 
 ## License and citation
 
-Code and derived data: MIT license (`LICENSE`); the NOAA input files remain under NOAA's terms. Please cite the paper and, once archived, the Zenodo record (`CITATION.cff`).
+Code and derived data: MIT license (`LICENSE`); the NOAA input files remain under NOAA's terms. Please cite the paper and the Zenodo record, https://doi.org/10.5281/zenodo.25077382 (`CITATION.cff`).
 Contact: Samuel S. P. Shen, sshen@sdsu.edu (corresponding author); Dylan S. Hahn, dhahn4065@sdsu.edu.
